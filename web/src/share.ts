@@ -1,7 +1,18 @@
+import { Capacitor } from '@capacitor/core';
+
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
-/** 참여자 주소 (QR·공유·복사 공통). mock 모드면 ?mock=1 유지 */
+export const DEFAULT_PUBLIC_WEB_URL = 'https://jiho755.github.io/Would-U-Like/';
+
+/** 참여자가 여는 공개 웹 주소. 앱(WebView)은 https://localhost 라서 이 주소를 대신 쓴다 */
+function publicWebUrl(): string {
+  const v = (import.meta.env?.VITE_PUBLIC_WEB_URL as string | undefined)?.trim();
+  return v || DEFAULT_PUBLIC_WEB_URL;
+}
+
+/** 참여자 주소 (QR·공유·복사 공통). 네이티브 앱이면 항상 공개 웹 주소, 웹이면 현재 주소(mock 모드면 ?mock=1 유지) */
 export function joinUrl(code: string, loc: Pick<Location, 'origin' | 'pathname' | 'search'> = window.location): string {
+  if (Capacitor.isNativePlatform()) return `${publicWebUrl()}#/j/${code}`;
   const mock = new URLSearchParams(loc.search).has('mock') ? '?mock=1' : '';
   return `${loc.origin}${loc.pathname}${mock}#/j/${code}`;
 }

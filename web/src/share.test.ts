@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { joinUrl, shareInvite } from './share';
 
 const setLoc = (search = '') =>
@@ -10,6 +11,16 @@ describe('joinUrl', () => {
   });
   it('mock 쿼리 유지, 다른 쿼리는 버림', () => {
     expect(joinUrl('ABCD', { origin: 'http://l', pathname: '/', search: '?mock=1&a=2' })).toBe('http://l/?mock=1#/j/ABCD');
+  });
+});
+
+describe('joinUrl (네이티브 앱)', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('localhost 대신 공개 웹 주소 기준, mock 쿼리 무시', () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    expect(joinUrl('ABCD', { origin: 'https://localhost', pathname: '/', search: '?mock=1' })).toBe(
+      'https://jiho755.github.io/Would-U-Like/#/j/ABCD',
+    );
   });
 });
 

@@ -1,0 +1,71 @@
+name: Build Android debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'data/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-debug
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # 공개용 값 (deploy.yml 과 동일). service_role/secret 키는 절대 넣지 않는다.
+      VITE_SUPABASE_URL: https://jkhlttxlchclfjfjkadx.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_oqwsJH4h8zrnI8Yu--RAPw_1Qt6HRsp
+      VITE_PUBLIC_WEB_URL: https://jiho755.github.io/Would-U-Like/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # Capacitor 8 / Android Gradle Plugin 은 JDK 21 필요
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: web/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/wouldulike-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wouldulike-debug-apk
+          path: ${{ runner.temp }}/wouldulike-debug.apk
+          if-no-files-found: error
+      # 고정 태그 android-debug 의 prerelease 를 매번 갱신 (태그는 이번 커밋으로 이동)
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-debug
+          name: Android 디버그 APK (최신)
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          overwrite_files: true
+          body: |
+            main 최신 빌드의 디버그 APK (방장용). 커밋: ${{ github.sha }}
+            설치 시 '출처를 알 수 없는 앱' 허용이 필요합니다.
+          files: ${{ runner.temp }}/wouldulike-debug.apk
