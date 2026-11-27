@@ -42,7 +42,7 @@ create index answers_room_round_idx on public.answers (room_code, round_key);
 
 -- updated_at 자동 갱신 (버려진 방 정리에 사용)
 create function public.touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;
@@ -73,6 +73,12 @@ create function public.current_round_key(p_room text) returns text
 language sql stable security definer set search_path = public as $$
   select target_index || '-' || q_index from rooms where code = p_room;
 $$;
+
+-- 도우미 함수는 로그인한 사용자(익명 포함)만 호출
+revoke execute on function public.is_room_host(text), public.is_room_player(text),
+  public.room_status(text), public.current_round_key(text) from public, anon;
+grant execute on function public.is_room_host(text), public.is_room_player(text),
+  public.room_status(text), public.current_round_key(text) to authenticated;
 
 -- ───────────────────────── RLS ─────────────────────────
 
