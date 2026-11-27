@@ -57,7 +57,11 @@ jobs:
           name: wouldulike-debug-apk
           path: ${{ runner.temp }}/wouldulike-debug.apk
           if-no-files-found: error
-      # 고정 태그 android-debug 의 prerelease 를 매번 갱신 (태그는 이번 커밋으로 이동)
+      # 고정 태그 android-debug 를 이번 커밋으로 옮긴 뒤 prerelease 를 갱신
+      - name: Move android-debug tag
+        run: |
+          git tag -f android-debug "$GITHUB_SHA"
+          git push -f origin refs/tags/android-debug
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: android-debug
