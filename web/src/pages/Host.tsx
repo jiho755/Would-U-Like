@@ -1,0 +1,315 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import QRCode from 'qrcode';
+import { getApi } from '../api';
+import {
+  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmitted, applyScores, canStart, followUpKind,
+  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, startGamePatch,
+} from '../game/logic';
+import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
+import type { Room, RoomPatch } from '../game/types';
+import { useRoomData } from '../useRoomData';
+
+const usedKey = (code: string) => `wul:used:${code}`;
+const loadUsed = (code: string): string[] => {
+  try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
+};
+
+/** QR/공유용 참여자 주소 (mock 모드의 ?mock=1 도 그대로 유지) */
+function joinUrl(code: string): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${search}#/j/${code}`;
+}
+
+function Qr({ url }: { url: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let alive = true;
+    void QRCode.toDataURL(url, { margin: 1, width: 360 }).then((d) => alive && setSrc(d));
+    return () => { alive = false; };
+  }, [url]);
+  return src ? <img className="qr" src={src} alt="참여 QR" data-testid="qr" /> : <div className="qr" />;
+}
+
+export default function Host() {
+  const code = normalizeRoomCode(useParams().code ?? '');
+  const { room, players, answers, myId, error, refresh } = useRoomData(code);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  const key = room ? roundKey(room.target_index, room.q_index) : '';
+  const status = room?.status;
+
+  // 선택 중 경과 시간 (방장 화면이 켜진 시점부터)
+  useEffect(() => {
+    if (status !== 'choosing') return;
+    setElapsed(0);
+    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [status, key]);
+
+  const nameOf = useMemo(() => {
+    const m = new Map(players.map((p) => [p.id, p.name]));
+    return (id: string) => m.get(id) ?? '(나간 사람)';
+  }, [players]);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await fn();
+      await refresh();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (room === undefined) return <main className="page host"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
+  if (room === null)
+    return (
+      <main className="page host">
+        <h1>방을 찾을 수 없어요</h1>
+        <Link className="btn big" to="/">처음으로</Link>
+      </main>
+    );
+  if (myId && room.host_id !== myId)
+    return (
+      <main className="page host">
+        <h1>이 방의 방장이 아니에요</h1>
+        <p className="muted">방장이 만든 브라우저에서 열어야 해요. 참여자는 QR로 입장해 주세요.</p>
+        <Link className="btn big" to={`/j/${code}`}>참여자로 입장</Link>
+      </main>
+    );
+
+  const update = (patch: RoomPatch) => run(async () => { await getApi().updateRoom(code, patch); });
+
+  /** 질문을 뽑아 choosing 으로 (이 방에서 안 나온 질문 우선, 다 쓰면 처음부터) */
+  const beginChoosing = async (targetIndex: number, qIndex: number, r: Room) => {
+    const used = loadUsed(code);
+    const opts = { pack: r.pack_id, level: r.level };
+    const q = pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: used }) ?? pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: [] });
+    if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
+    localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
+    await getApi().updateRoom(code, { status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id });
+  };
+
+  const playerIds = players.map((p) => p.id);
+  const targetId = room.target_order[room.target_index];
+  const target = players.find((p) => p.id === targetId);
+  const question = getQuestion(room.question_id);
+
+  const reveal = () =>
+    run(async () => {
+      const api = getApi();
+      const fresh = await api.listAnswers(code, key); // 방장은 전부 보인다
+      const result = scoreRound(targetId, playerIds, fresh);
+      if (!result.targetChoice) throw new Error('대상자가 아직 안 냈어요');
+      await api.setScores(code, applyScores(players, result)); // 점수 먼저
+      await api.updateRoom(code, { status: 'reveal' });
+    });
+
+  const position = {
+    targetIndex: room.target_index, qIndex: room.q_index,
+    perTarget: room.per_target, targetCount: room.target_order.length,
+  };
+
+  const next = () =>
+    run(async () => {
+      const n = nextPosition(position);
+      if (n.status === 'choosing') await beginChoosing(n.targetIndex, n.qIndex, room);
+      else if (n.status === 'intro')
+        await getApi().updateRoom(code, { status: 'intro', target_index: n.targetIndex, q_index: 0, question_id: null });
+      else await getApi().updateRoom(code, { status: 'ended' });
+    });
+
+  const result = scoreRound(targetId ?? '', playerIds, answers);
+  const submittedIds = new Set(answers.map((a) => a.player_id));
+  const notSubmitted = players.filter((p) => !submittedIds.has(p.id));
+  const everyone = allSubmitted(playerIds, answers);
+  const nextStatus = nextPosition(position).status;
+  const nextLabel = nextStatus === 'choosing' ? '다음 질문' : nextStatus === 'intro' ? '다음 주인공' : '결과 보기';
+
+  let body: React.ReactNode;
+
+  if (room.status === 'lobby') {
+    const url = joinUrl(code);
+    body = (
+      <div className="lobby">
+        <div className="lobby-left">
+          <Qr url={url} />
+          <p className="code" data-testid="room-code">{code}</p>
+          <p className="muted small" data-testid="join-url">{url}</p>
+        </div>
+        <div className="lobby-right">
+          <h2>참여자 {players.length}명</h2>
+          <ul className="names" data-testid="player-list">
+            {players.map((p) => <li key={p.id}>{p.name}</li>)}
+            {players.length === 0 && <li className="muted">QR을 찍거나 코드를 입력해 입장해 주세요</li>}
+          </ul>
+          <div className="settings">
+            <label>
+              팩
+              <select value={room.pack_id} onChange={(e) => void update({ pack_id: e.target.value })} data-testid="pack-select">
+                {PACK_IDS.map((id) => <option key={id} value={id}>{packLabel(id)}</option>)}
+              </select>
+            </label>
+            <label>
+              수위
+              <select value={room.level} onChange={(e) => void update({ level: Number(e.target.value) })} data-testid="level-select">
+                {[1, 2, 3].map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}{l > 1 ? ' 이하' : ''}</option>)}
+              </select>
+            </label>
+            <label>
+              대상자당 질문
+              <select value={room.per_target} onChange={(e) => void update({ per_target: Number(e.target.value) })} data-testid="per-target-select">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}개</option>)}
+              </select>
+            </label>
+          </div>
+          <button
+            className="btn primary huge-btn"
+            disabled={busy || !canStart(players.length)}
+            onClick={() => void update(startGamePatch(playerIds))}
+            data-testid="start-game"
+          >
+            시작하기
+          </button>
+          {players.length < RECOMMENDED_PLAYERS && (
+            <p className="muted">{canStart(players.length) ? '3명 이상이면 더 재밌어요' : '2명 이상 모이면 시작할 수 있어요'}</p>
+          )}
+        </div>
+      </div>
+    );
+  } else if (room.status === 'intro') {
+    body = (
+      <div className="center-col">
+        <p className="muted">이번 주인공은</p>
+        <h1 className="giant" data-testid="intro-target">{target?.name ?? '?'}!</h1>
+        <button className="btn primary huge-btn" disabled={busy} onClick={() => void run(() => beginChoosing(room.target_index, 0, room))} data-testid="show-question">
+          질문 보기
+        </button>
+      </div>
+    );
+  } else if (room.status === 'choosing') {
+    const targetDone = submittedIds.has(targetId);
+    const canForce = !everyone && elapsed >= REVEAL_WAIT_SEC && targetDone;
+    body = (
+      <div className="center-col">
+        <p className="muted">{target?.name}의 선택은?</p>
+        {question && (
+          <div className="ab">
+            <div className="ab-item a"><span className="tag">A</span>{question.a}</div>
+            <div className="ab-item b"><span className="tag">B</span>{question.b}</div>
+          </div>
+        )}
+        <p className="progress" data-testid="progress">제출 {answers.length}/{players.length}</p>
+        {everyone ? (
+          <p className="ok lead" data-testid="all-submitted">모두 제출!</p>
+        ) : (
+          <p className="muted lead" data-testid="waiting">
+            기다리는 중: {notSubmitted.map((p) => p.name).join(', ')}
+          </p>
+        )}
+        {everyone && (
+          <button className="btn primary huge-btn" disabled={busy} onClick={() => void reveal()} data-testid="reveal">공개하기</button>
+        )}
+        {canForce && (
+          <button className="btn huge-btn" disabled={busy} onClick={() => void reveal()} data-testid="reveal-partial">안 낸 사람 빼고 공개</button>
+        )}
+        {!everyone && !canForce && (
+          <p className="muted small">
+            {targetDone ? `${Math.max(REVEAL_WAIT_SEC - elapsed, 0)}초 뒤 안 낸 사람 빼고 공개할 수 있어요` : '대상자가 제출해야 공개할 수 있어요'}
+          </p>
+        )}
+      </div>
+    );
+  } else if (room.status === 'reveal' || room.status === 'talk') {
+    const talk = room.status === 'talk';
+    const kind = followUpKind(result);
+    body = (
+      <div className="center-col">
+        {question && (
+          <>
+            <p className="muted">{target?.name}의 선택</p>
+            <div className="ab">
+              <div className={`ab-item a ${result.targetChoice === 'A' ? 'picked' : 'dim'}`}><span className="tag">A</span>{question.a}</div>
+              <div className={`ab-item b ${result.targetChoice === 'B' ? 'picked' : 'dim'}`}><span className="tag">B</span>{question.b}</div>
+            </div>
+          </>
+        )}
+        <div className="verdicts">
+          <div>
+            <h3 className="ok">맞힌 사람</h3>
+            <p data-testid="correct-list">{result.correct.map(nameOf).join(', ') || '없어요'}</p>
+          </div>
+          <div>
+            <h3 className="bad">틀린 사람</h3>
+            <p data-testid="wrong-list">{result.wrong.map(nameOf).join(', ') || '없어요'}</p>
+          </div>
+          {result.missing.length > 0 && (
+            <div>
+              <h3 className="muted">안 낸 사람</h3>
+              <p>{result.missing.map(nameOf).join(', ')}</p>
+            </div>
+          )}
+        </div>
+        {talk && question && (
+          <div className="talk" data-testid="talk">
+            <h2>이야기 타임</h2>
+            {kind === 'wrong' ? (
+              <p className="bigtext"><strong>{result.wrong.map(nameOf).join(', ')}</strong>님, {question.followWrong}</p>
+            ) : (
+              <p className="bigtext"><strong>{target?.name}</strong>님, {question.followTarget}</p>
+            )}
+          </div>
+        )}
+        <Scoreboard players={players} />
+        {talk ? (
+          <button className="btn primary huge-btn" disabled={busy} onClick={() => void next()} data-testid="next">{nextLabel}</button>
+        ) : (
+          <button className="btn primary huge-btn" disabled={busy} onClick={() => void update({ status: 'talk' })} data-testid="to-talk">이야기 타임</button>
+        )}
+      </div>
+    );
+  } else {
+    body = (
+      <div className="center-col">
+        <h1 className="giant">게임 끝!</h1>
+        <ol className="ranking" data-testid="ranking">
+          {ranking(players).map(({ player, rank }) => (
+            <li key={player.id}><span className="rank">{rank}등</span> {player.name} <strong>{player.score}점</strong></li>
+          ))}
+        </ol>
+        <Link className="btn huge-btn" to="/">처음으로</Link>
+      </div>
+    );
+  }
+
+  return (
+    <main className="page host" data-testid="host-page">
+      <header className="host-head">
+        <span>방 코드 <strong>{code}</strong></span>
+        {room.status !== 'lobby' && room.status !== 'ended' && (
+          <span className="muted">
+            {target?.name} {room.q_index + 1}/{room.per_target}번째 질문 · {room.target_index + 1}/{room.target_order.length}번째 주인공
+          </span>
+        )}
+      </header>
+      {body}
+      {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
+    </main>
+  );
+}
+
+function Scoreboard({ players }: { players: { id: string; name: string; score: number }[] }) {
+  return (
+    <ul className="scoreboard" data-testid="scoreboard">
+      {players.map((p) => (
+        <li key={p.id} data-testid={`score-${p.name}`}>{p.name} <strong>{p.score}</strong></li>
+      ))}
+    </ul>
+  );
+}

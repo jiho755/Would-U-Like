@@ -1,0 +1,174 @@
+import type { Answer, Choice, Player, Question, RoomPatch } from './types';
+
+/** 헷갈리는 0/O/1/I 제외 */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_LENGTH = 4;
+/** 이 시간이 지나면 "안 낸 사람 빼고 공개" 버튼을 보여준다 */
+export const REVEAL_WAIT_SEC = 60;
+export const MIN_PLAYERS = 2;
+export const RECOMMENDED_PLAYERS = 3;
+
+type Rand = () => number;
+
+export function generateRoomCode(rand: Rand = Math.random): string {
+  let code = '';
+  for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
+    code += ROOM_CODE_ALPHABET[Math.floor(rand() * ROOM_CODE_ALPHABET.length)];
+  }
+  return code;
+}
+
+export function normalizeRoomCode(input: string): string {
+  return input.trim().toUpperCase();
+}
+
+/** DB check 제약(^[A-Z0-9]{4}$)과 우리 알파벳을 모두 만족하는지 */
+export function isValidRoomCode(code: string): boolean {
+  return (
+    code.length === ROOM_CODE_LENGTH && [...code].every((c) => ROOM_CODE_ALPHABET.includes(c))
+  );
+}
+
+export function shuffle<T>(items: readonly T[], rand: Rand = Math.random): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export const canStart = (playerCount: number) => playerCount >= MIN_PLAYERS;
+
+export const roundKey = (targetIndex: number, qIndex: number) => `${targetIndex}-${qIndex}`;
+
+/** 참여자 이름 검증: 공백 제거 후 1~10자 */
+export function cleanName(name: string): string | null {
+  const n = name.trim();
+  return n.length >= 1 && [...n].length <= 10 ? n : null;
+}
+
+/**
+ * 질문 뽑기: 팩 일치 + 수위 ≤ level + 아직 안 나온 질문 중 무작위.
+ * 안 나온 질문이 없으면(소진) null.
+ */
+export function pickQuestion(
+  pool: readonly Question[],
+  opts: { pack: string; level: number; usedIds: readonly string[] },
+  rand: Rand = Math.random,
+): Question | null {
+  const used = new Set(opts.usedIds);
+  const candidates = pool.filter(
+    (q) => q.pack === opts.pack && q.level <= opts.level && !used.has(q.id),
+  );
+  if (candidates.length === 0) return null;
+  return candidates[Math.floor(rand() * candidates.length)];
+}
+
+/** 시작: 참여자 순서를 무작위로 섞고 첫 대상자 소개로 */
+export function startGamePatch(playerIds: readonly string[], rand: Rand = Math.random): RoomPatch {
+  return {
+    status: 'intro',
+    target_order: shuffle(playerIds, rand),
+    target_index: 0,
+    q_index: 0,
+    question_id: null,
+  };
+}
+
+export interface RoundResult {
+  targetId: string;
+  /** 대상자의 선택. 대상자가 안 냈으면 null (점수 계산 불가) */
+  targetChoice: Choice | null;
+  correct: string[];
+  wrong: string[];
+  /** 예측자 중 안 낸 사람 */
+  missing: string[];
+  /** 이번 라운드에서 얻는 점수 (맞힌 사람 +1) */
+  deltas: Record<string, number>;
+}
+
+/** 점수 계산: 대상자와 같은 답을 낸 예측자 +1, 대상자는 점수 없음 */
+export function scoreRound(
+  targetId: string,
+  playerIds: readonly string[],
+  answers: readonly Pick<Answer, 'player_id' | 'choice'>[],
+): RoundResult {
+  const byPlayer = new Map<string, Choice>();
+  for (const a of answers) byPlayer.set(a.player_id, a.choice);
+  const targetChoice = byPlayer.get(targetId) ?? null;
+  const correct: string[] = [];
+  const wrong: string[] = [];
+  const missing: string[] = [];
+  const deltas: Record<string, number> = {};
+  for (const id of playerIds) {
+    deltas[id] = 0;
+    if (id === targetId) continue;
+    const c = byPlayer.get(id);
+    if (!c) missing.push(id);
+    else if (targetChoice && c === targetChoice) {
+      correct.push(id);
+      deltas[id] = 1;
+    } else if (targetChoice) wrong.push(id);
+  }
+  return { targetId, targetChoice, correct, wrong, missing, deltas };
+}
+
+export function applyScores(players: readonly Player[], result: RoundResult): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const p of players) out[p.id] = p.score + (result.deltas[p.id] ?? 0);
+  return out;
+}
+
+export function allSubmitted(
+  playerIds: readonly string[],
+  answers: readonly Pick<Answer, 'player_id'>[],
+): boolean {
+  const got = new Set(answers.map((a) => a.player_id));
+  return playerIds.length > 0 && playerIds.every((id) => got.has(id));
+}
+
+/** 이야기 타임에서 던질 꼬리 질문: 틀린 사람이 있으면 followWrong, 모두 맞혔으면 followTarget */
+export function followUpKind(result: RoundResult): 'wrong' | 'target' {
+  return result.wrong.length > 0 ? 'wrong' : 'target';
+}
+
+export interface Position {
+  targetIndex: number;
+  qIndex: number;
+  perTarget: number;
+  targetCount: number;
+}
+
+/**
+ * 다음 상태. 질문 뽑기는 호출한 쪽에서 (status가 'choosing'이면 새 질문이 필요).
+ * - 대상자당 질문이 남았으면 q_index+1 후 choosing
+ * - 아니면 다음 대상자 intro (q_index=0)
+ * - 대상자를 다 돌았으면 ended
+ */
+export function nextPosition(p: Position): {
+  status: 'intro' | 'choosing' | 'ended';
+  targetIndex: number;
+  qIndex: number;
+} {
+  if (p.qIndex + 1 < p.perTarget) {
+    return { status: 'choosing', targetIndex: p.targetIndex, qIndex: p.qIndex + 1 };
+  }
+  if (p.targetIndex + 1 < p.targetCount) {
+    return { status: 'intro', targetIndex: p.targetIndex + 1, qIndex: 0 };
+  }
+  return { status: 'ended', targetIndex: p.targetIndex, qIndex: p.qIndex };
+}
+
+export function ranking(players: readonly Player[]): { player: Player; rank: number }[] {
+  const sorted = [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'ko'));
+  let prev = -1;
+  let rank = 0;
+  return sorted.map((player, i) => {
+    if (player.score !== prev) {
+      rank = i + 1;
+      prev = player.score;
+    }
+    return { player, rank };
+  });
+}

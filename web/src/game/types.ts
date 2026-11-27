@@ -1,0 +1,48 @@
+export type Status = 'lobby' | 'intro' | 'choosing' | 'reveal' | 'talk' | 'ended';
+export type Choice = 'A' | 'B';
+
+export interface Question {
+  id: string;
+  pack: string;
+  level: 1 | 2 | 3;
+  a: string;
+  b: string;
+  followWrong: string;
+  followTarget: string;
+}
+
+/** rooms 테이블 행 (camelCase 변환 없이 DB 컬럼 이름 그대로) */
+export interface Room {
+  code: string;
+  host_id: string;
+  status: Status;
+  pack_id: string;
+  per_target: number;
+  level: number;
+  target_order: string[];
+  target_index: number;
+  q_index: number;
+  question_id: string | null;
+}
+
+export interface Player {
+  room_code: string;
+  id: string;
+  name: string;
+  score: number;
+}
+
+export interface Answer {
+  room_code: string;
+  round_key: string;
+  player_id: string;
+  choice: Choice;
+}
+
+/** 방장이 바꿀 수 있는 rooms 컬럼 */
+export type RoomPatch = Partial<
+  Pick<
+    Room,
+    'status' | 'pack_id' | 'per_target' | 'level' | 'target_order' | 'target_index' | 'q_index' | 'question_id'
+  >
+>;

@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ApiError, getApi } from '../api';
+import { cleanName, normalizeRoomCode, ranking, scoreRound } from '../game/logic';
+import { getQuestion } from '../game/questions';
+import type { Choice } from '../game/types';
+import { roundKey } from '../game/logic';
+import { useRoomData } from '../useRoomData';
+
+export default function Join() {
+  const code = normalizeRoomCode(useParams().code ?? '');
+  const { room, players, answers, myId, error, refresh } = useRoomData(code);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await fn();
+      await refresh();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (room === undefined) {
+    return <main className="page player"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
+  }
+  if (room === null) {
+    return (
+      <main className="page player">
+        <h1>방을 찾을 수 없어요</h1>
+        <p className="muted">코드 {code} 를 다시 확인해 주세요.</p>
+        <Link className="btn big" to="/">처음으로</Link>
+      </main>
+    );
+  }
+
+  const me = players.find((p) => p.id === myId);
+  const target = players.find((p) => p.id === room.target_order[room.target_index]);
+  const isTarget = !!me && target?.id === me.id;
+  const question = getQuestion(room.question_id);
+  const key = roundKey(room.target_index, room.q_index);
+  const myAnswer = answers.find((a) => a.player_id === myId && a.round_key === key);
+
+  const join = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cleanName(name)) { setActionError('이름은 1~10자로 적어주세요'); return; }
+    void run(async () => { await getApi().joinRoom(code, name); });
+  };
+
+  const submit = (choice: Choice) =>
+    run(async () => {
+      try {
+        await getApi().submitAnswer(code, key, choice);
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'conflict') return; // 이미 제출
+        throw e;
+      }
+    });
+
+  let body: React.ReactNode;
+
+  if (!me) {
+    body = room.status === 'lobby' ? (
+      <form onSubmit={join} className="stack">
+        <h1>이름을 알려주세요</h1>
+        <input
+          className="input big"
+          placeholder="이름 (10자 이내)"
+          value={name}
+          maxLength={10}
+          onChange={(e) => setName(e.target.value)}
+          data-testid="name-input"
+          autoFocus
+        />
+        <button className="btn primary big" type="submit" disabled={busy} data-testid="join-btn">입장하기</button>
+      </form>
+    ) : (
+      <div className="stack">
+        <h1>이미 시작된 방이에요</h1>
+        <p className="muted">다음 판에 함께해요.</p>
+      </div>
+    );
+  } else if (room.status === 'lobby') {
+    body = (
+      <div className="stack center">
+        <h1>{me.name}님, 입장했어요</h1>
+        <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
+        <p className="muted">지금 {players.length}명</p>
+      </div>
+    );
+  } else if (room.status === 'intro') {
+    body = (
+      <div className="stack center">
+        <p className="muted">이번 주인공은</p>
+        <h1 className="huge">{isTarget ? '바로 나!' : target?.name}</h1>
+        <p className="lead">{isTarget ? '다음 질문에서 솔직하게 골라주세요' : '잠시 후 질문이 나와요'}</p>
+      </div>
+    );
+  } else if (room.status === 'choosing') {
+    if (!question) {
+      body = <p className="muted">질문을 불러오는 중...</p>;
+    } else if (myAnswer) {
+      body = (
+        <div className="stack center" data-testid="submitted">
+          <h1>제출 완료!</h1>
+          <p className="lead">공용 화면을 봐주세요</p>
+          <p className="muted">내가 고른 것: {myAnswer.choice === 'A' ? question.a : question.b}</p>
+        </div>
+      );
+    } else {
+      body = (
+        <div className="stack">
+          <p className="lead center">{isTarget ? '솔직하게 골라주세요' : `${target?.name}는 뭘 골랐을까?`}</p>
+          <button className="btn choice a" disabled={busy} onClick={() => void submit('A')} data-testid="choice-A">
+            <span className="tag">A</span>{question.a}
+          </button>
+          <button className="btn choice b" disabled={busy} onClick={() => void submit('B')} data-testid="choice-B">
+            <span className="tag">B</span>{question.b}
+          </button>
+        </div>
+      );
+    }
+  } else if (room.status === 'reveal' || room.status === 'talk') {
+    const result = scoreRound(target?.id ?? '', players.map((p) => p.id), answers);
+    const mine = answers.find((a) => a.player_id === myId);
+    let verdict: React.ReactNode;
+    if (isTarget) verdict = <h1>{result.correct.length}명이 맞혔어요</h1>;
+    else if (!mine) verdict = <h1>이번엔 못 냈어요</h1>;
+    else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">맞았어요!</h1>;
+    else verdict = <h1 className="bad" data-testid="verdict">틀렸어요</h1>;
+    body = (
+      <div className="stack center">
+        {verdict}
+        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점</p>
+        <p className="muted">{room.status === 'talk' ? '이야기 타임! 공용 화면을 봐주세요' : '공용 화면을 봐주세요'}</p>
+      </div>
+    );
+  } else {
+    const rank = ranking(players).find((r) => r.player.id === me.id);
+    body = (
+      <div className="stack center">
+        <h1>게임 끝!</h1>
+        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점 ({rank?.rank}등)</p>
+      </div>
+    );
+  }
+
+  return (
+    <main className="page player" data-testid="player-page">
+      <header className="room-tag">방 {code}{me ? ` · ${me.name}` : ''}</header>
+      {body}
+      {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
+    </main>
+  );
+}

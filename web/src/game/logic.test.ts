@@ -1,0 +1,193 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ROOM_CODE_ALPHABET,
+  allSubmitted,
+  applyScores,
+  canStart,
+  cleanName,
+  followUpKind,
+  generateRoomCode,
+  isValidRoomCode,
+  nextPosition,
+  pickQuestion,
+  ranking,
+  roundKey,
+  scoreRound,
+  shuffle,
+  startGamePatch,
+} from './logic';
+import type { Player, Question } from './types';
+import { ALL_QUESTIONS, PACK_IDS } from './questions';
+
+const seq = (...vals: number[]) => {
+  let i = 0;
+  return () => vals[i++ % vals.length];
+};
+
+describe('방 코드', () => {
+  it('4자리이고 헷갈리는 문자(0 O 1 I)가 없다', () => {
+    for (let i = 0; i < 500; i++) {
+      const c = generateRoomCode();
+      expect(c).toMatch(/^[A-Z0-9]{4}$/);
+      expect(c).not.toMatch(/[01OI]/);
+      expect(isValidRoomCode(c)).toBe(true);
+    }
+    expect(ROOM_CODE_ALPHABET).toHaveLength(32);
+  });
+  it('난수 0과 ~1 경계에서도 범위를 벗어나지 않는다', () => {
+    expect(generateRoomCode(() => 0)).toBe('AAAA');
+    expect(generateRoomCode(() => 0.999999)).toBe('9999');
+  });
+  it('검증', () => {
+    expect(isValidRoomCode('AB2C')).toBe(true);
+    expect(isValidRoomCode('AB0C')).toBe(false);
+    expect(isValidRoomCode('ABC')).toBe(false);
+    expect(isValidRoomCode('abcd')).toBe(false);
+  });
+});
+
+describe('셔플/시작', () => {
+  it('원본을 바꾸지 않고 모든 원소를 보존한다', () => {
+    const src = ['a', 'b', 'c', 'd'];
+    const out = shuffle(src);
+    expect(src).toEqual(['a', 'b', 'c', 'd']);
+    expect([...out].sort()).toEqual(src);
+  });
+  it('시작 패치', () => {
+    const p = startGamePatch(['x', 'y', 'z']);
+    expect(p.status).toBe('intro');
+    expect([...(p.target_order ?? [])].sort()).toEqual(['x', 'y', 'z']);
+    expect(p.target_index).toBe(0);
+    expect(p.q_index).toBe(0);
+  });
+  it('최소 인원', () => {
+    expect(canStart(1)).toBe(false);
+    expect(canStart(2)).toBe(true);
+  });
+  it('이름 검증', () => {
+    expect(cleanName('  지호 ')).toBe('지호');
+    expect(cleanName('   ')).toBeNull();
+    expect(cleanName('열한글자이름이에요요요')).toBeNull();
+    expect(cleanName('열글자이름이에요요요')).toBe('열글자이름이에요요요');
+  });
+});
+
+describe('질문 뽑기', () => {
+  const mk = (id: string, pack: string, level: 1 | 2 | 3): Question => ({
+    id, pack, level, a: 'a', b: 'b', followWrong: 'w', followTarget: 't',
+  });
+  const pool = [mk('d1', 'daily', 1), mk('d2', 'daily', 2), mk('d3', 'daily', 3), mk('w1', 'work', 1)];
+
+  it('팩과 수위(이하)로 거른다', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 50; i++) seen.add(pickQuestion(pool, { pack: 'daily', level: 2, usedIds: [] })!.id);
+    expect([...seen].sort()).toEqual(['d1', 'd2']);
+  });
+  it('이미 나온 질문은 다시 안 나오고, 소진되면 null', () => {
+    const used: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const q = pickQuestion(pool, { pack: 'daily', level: 3, usedIds: used })!;
+      expect(used).not.toContain(q.id);
+      used.push(q.id);
+    }
+    expect(used.sort()).toEqual(['d1', 'd2', 'd3']);
+    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: used })).toBeNull();
+  });
+  it('난수에 따라 선택한다', () => {
+    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0))!.id).toBe('d1');
+    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0.99))!.id).toBe('d3');
+  });
+  it('실제 질문 데이터: 모든 팩에서 수위 1만으로도 질문이 나온다', () => {
+    expect(PACK_IDS.length).toBeGreaterThanOrEqual(6);
+    for (const pack of PACK_IDS) {
+      const q = pickQuestion(ALL_QUESTIONS, { pack, level: 1, usedIds: [] });
+      expect(q, pack).not.toBeNull();
+      expect(q!.level).toBe(1);
+    }
+  });
+});
+
+describe('점수 계산', () => {
+  const ids = ['t', 'a', 'b', 'c'];
+  it('대상자와 같은 답을 낸 예측자 +1, 대상자는 점수 없음', () => {
+    const r = scoreRound('t', ids, [
+      { player_id: 't', choice: 'A' },
+      { player_id: 'a', choice: 'A' },
+      { player_id: 'b', choice: 'B' },
+      { player_id: 'c', choice: 'A' },
+    ]);
+    expect(r.targetChoice).toBe('A');
+    expect(r.correct).toEqual(['a', 'c']);
+    expect(r.wrong).toEqual(['b']);
+    expect(r.deltas).toEqual({ t: 0, a: 1, b: 0, c: 1 });
+    expect(followUpKind(r)).toBe('wrong');
+  });
+  it('모두 맞히면 followTarget', () => {
+    const r = scoreRound('t', ids, ids.map((id) => ({ player_id: id, choice: 'B' as const })));
+    expect(r.wrong).toEqual([]);
+    expect(followUpKind(r)).toBe('target');
+  });
+  it('안 낸 사람은 맞음도 틀림도 아니고 0점', () => {
+    const r = scoreRound('t', ids, [
+      { player_id: 't', choice: 'B' },
+      { player_id: 'a', choice: 'B' },
+    ]);
+    expect(r.missing).toEqual(['b', 'c']);
+    expect(r.wrong).toEqual([]);
+    expect(r.deltas.b).toBe(0);
+  });
+  it('대상자가 안 냈으면 아무도 점수를 못 받는다', () => {
+    const r = scoreRound('t', ids, [{ player_id: 'a', choice: 'A' }]);
+    expect(r.targetChoice).toBeNull();
+    expect(Object.values(r.deltas).every((d) => d === 0)).toBe(true);
+  });
+  it('누적 점수 반영', () => {
+    const players: Player[] = ids.map((id, i) => ({ room_code: 'ABCD', id, name: id, score: i }));
+    const r = scoreRound('t', ids, [
+      { player_id: 't', choice: 'A' },
+      { player_id: 'a', choice: 'A' },
+    ]);
+    expect(applyScores(players, r)).toEqual({ t: 0, a: 2, b: 2, c: 3 });
+  });
+  it('제출 완료 판정', () => {
+    expect(allSubmitted(ids, [{ player_id: 't' }, { player_id: 'a' }])).toBe(false);
+    expect(allSubmitted(ids, ids.map((p) => ({ player_id: p })))).toBe(true);
+    expect(allSubmitted([], [])).toBe(false);
+  });
+});
+
+describe('다음 상태', () => {
+  it('대상자당 질문이 남으면 같은 대상자의 다음 질문', () => {
+    expect(nextPosition({ targetIndex: 0, qIndex: 0, perTarget: 3, targetCount: 3 })).toEqual({
+      status: 'choosing', targetIndex: 0, qIndex: 1,
+    });
+  });
+  it('질문이 끝나면 다음 대상자 소개', () => {
+    expect(nextPosition({ targetIndex: 0, qIndex: 2, perTarget: 3, targetCount: 3 })).toEqual({
+      status: 'intro', targetIndex: 1, qIndex: 0,
+    });
+  });
+  it('모두 돌면 ended', () => {
+    expect(nextPosition({ targetIndex: 2, qIndex: 2, perTarget: 3, targetCount: 3 }).status).toBe('ended');
+  });
+  it('전체 흐름: 3명 x 2문항 = 6라운드', () => {
+    let pos = { targetIndex: 0, qIndex: 0 };
+    let rounds = 1; // 첫 대상자 소개 뒤 첫 질문
+    for (;;) {
+      const n = nextPosition({ ...pos, perTarget: 2, targetCount: 3 });
+      if (n.status === 'ended') break;
+      pos = { targetIndex: n.targetIndex, qIndex: n.qIndex };
+      rounds += 1; // choosing이면 바로 질문, intro면 소개 뒤 첫 질문
+    }
+    expect(rounds).toBe(6);
+    expect(roundKey(2, 1)).toBe('2-1');
+  });
+});
+
+describe('순위', () => {
+  it('동점은 같은 순위', () => {
+    const mk = (id: string, score: number): Player => ({ room_code: 'ABCD', id, name: id, score });
+    const r = ranking([mk('a', 1), mk('b', 3), mk('c', 3), mk('d', 0)]);
+    expect(r.map((x) => [x.player.id, x.rank])).toEqual([['b', 1], ['c', 1], ['a', 3], ['d', 4]]);
+  });
+});

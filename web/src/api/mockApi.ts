@@ -1,0 +1,211 @@
+import { generateRoomCode, cleanName } from '../game/logic';
+import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
+import { ApiError, type CreateRoomInput, type GameApi } from './GameApi';
+
+/**
+ * localStorage + BroadcastChannel 기반 테스트용 백엔드.
+ * supabase/migrations/0001_init.sql 의 RLS 규칙을 코드로 흉내 낸다.
+ * 같은 출처(origin)의 탭끼리 상태를 공유하고, 사용자 id는 탭(sessionStorage)별 uuid.
+ */
+const PREFIX = 'wul:mock:v2:';
+const UID_KEY = 'wul:mock:uid';
+const CHANNEL = 'wul-mock';
+
+/*
+ * 저장 방식: 행마다 localStorage 키 하나 (room:CODE / player:CODE:ID / answer:CODE:ROUND:ID).
+ * 통째로 JSON 하나에 읽고-쓰기를 하면, Chrome의 localStorage가 탭(프로세스) 사이에 비동기로
+ * 동기화되기 때문에 동시에 쓴 탭의 변경을 덮어쓰는 일이 생긴다. 행 단위 키는 쓰는 주체가
+ * 겹치지 않아(답=본인, 방=방장) 이 문제를 피한다.
+ */
+const rowKey = (kind: 'room' | 'player' | 'answer', ...parts: string[]) => `${PREFIX}${kind}:${parts.join(':')}`;
+
+function getRow<T>(key: string): T | null {
+  const raw = localStorage.getItem(key);
+  return raw ? (JSON.parse(raw) as T) : null;
+}
+function setRow(key: string, value: unknown) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+function listRows<T>(prefix: string): T[] {
+  const out: T[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(prefix)) {
+      const v = getRow<T>(k);
+      if (v) out.push(v);
+    }
+  }
+  return out;
+}
+
+const STATUSES: Status[] = ['lobby', 'intro', 'choosing', 'reveal', 'talk', 'ended'];
+
+function uuid(): string {
+  return crypto.randomUUID();
+}
+
+export class MockApi implements GameApi {
+  readonly kind = 'mock' as const;
+  private channel = new BroadcastChannel(CHANNEL);
+  private listeners = new Set<(room: string) => void>();
+
+  constructor() {
+    this.channel.onmessage = (e) => {
+      const code = e.data as string;
+      this.emit(code);
+      // 다른 탭의 localStorage 쓰기가 이쪽에 반영되기까지 잠깐 걸릴 수 있어 한 번 더 알린다
+      setTimeout(() => this.emit(code), 150);
+    };
+    window.addEventListener('storage', (e) => {
+      if (e.key?.startsWith(PREFIX)) this.emit('*');
+    });
+  }
+
+  private emit(room: string) {
+    this.listeners.forEach((l) => l(room));
+  }
+
+  private notify(code: string) {
+    this.channel.postMessage(code);
+    this.emit(code);
+  }
+
+  async getUserId(): Promise<string> {
+    let id = sessionStorage.getItem(UID_KEY);
+    if (!id) {
+      id = uuid();
+      sessionStorage.setItem(UID_KEY, id);
+    }
+    return id;
+  }
+
+  private room(code: string) {
+    return getRow<Room>(rowKey('room', code));
+  }
+  private players(code: string) {
+    return listRows<Player>(rowKey('player', code, ''));
+  }
+  // ── RLS 도우미 (private.is_room_host / is_room_player 에 해당) ──
+  private isHost(code: string, uid: string) {
+    return this.room(code)?.host_id === uid;
+  }
+  private isPlayer(code: string, uid: string) {
+    return getRow<Player>(rowKey('player', code, uid)) !== null;
+  }
+
+  private checkRoomValues(v: { per_target?: number; level?: number; status?: Status }) {
+    if (v.per_target !== undefined && !(Number.isInteger(v.per_target) && v.per_target >= 1 && v.per_target <= 10))
+      throw new ApiError('invalid', 'per_target는 1~10');
+    if (v.level !== undefined && ![1, 2, 3].includes(v.level)) throw new ApiError('invalid', 'level은 1~3');
+    if (v.status !== undefined && !STATUSES.includes(v.status)) throw new ApiError('invalid', '잘못된 status');
+  }
+
+  async createRoom(input: CreateRoomInput): Promise<Room> {
+    const uid = await this.getUserId();
+    this.checkRoomValues(input);
+    let code = generateRoomCode();
+    for (let i = 0; i < 20 && this.room(code); i++) code = generateRoomCode();
+    if (this.room(code)) throw new ApiError('conflict', '방 코드를 만들지 못했어요');
+    const room: Room = {
+      code,
+      host_id: uid, // rooms_insert: host_id = auth.uid()
+      status: 'lobby',
+      pack_id: input.pack_id,
+      per_target: input.per_target,
+      level: input.level,
+      target_order: [],
+      target_index: 0,
+      q_index: 0,
+      question_id: null,
+    };
+    setRow(rowKey('room', code), room);
+    this.notify(code);
+    return room;
+  }
+
+  async getRoom(code: string): Promise<Room | null> {
+    // rooms_select: 로그인한 누구나 읽을 수 있다
+    return this.room(code);
+  }
+
+  async updateRoom(code: string, patch: RoomPatch): Promise<Room> {
+    const uid = await this.getUserId();
+    this.checkRoomValues(patch);
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 바꿀 수 있어요'); // rooms_update
+    const updated = { ...room, ...patch };
+    setRow(rowKey('room', code), updated);
+    this.notify(code);
+    return updated;
+  }
+
+  async listPlayers(code: string): Promise<Player[]> {
+    const uid = await this.getUserId();
+    // players_select: 같은 방 참여자 또는 방장
+    if (!this.isPlayer(code, uid) && !this.isHost(code, uid)) return [];
+    return this.players(code);
+  }
+
+  async joinRoom(code: string, rawName: string): Promise<Player> {
+    const uid = await this.getUserId();
+    const name = cleanName(rawName);
+    if (!name) throw new ApiError('invalid', '이름은 1~10자로 적어주세요');
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    const key = rowKey('player', code, uid);
+    const existing = getRow<Player>(key);
+    let player: Player;
+    if (existing) {
+      player = { ...existing, name }; // players_update_self
+    } else {
+      // players_insert: id = auth.uid() and room_status = 'lobby'
+      if (room.status !== 'lobby') throw new ApiError('forbidden', '이미 시작된 방이에요');
+      player = { room_code: code, id: uid, name, score: 0 };
+    }
+    setRow(key, player);
+    this.notify(code);
+    return player;
+  }
+
+  async setScores(code: string, scores: Record<string, number>): Promise<void> {
+    const uid = await this.getUserId();
+    if (!this.isHost(code, uid)) throw new ApiError('forbidden', '방장만 점수를 저장할 수 있어요'); // players_update_host
+    for (const p of this.players(code)) {
+      if (p.id in scores) setRow(rowKey('player', code, p.id), { ...p, score: scores[p.id] });
+    }
+    this.notify(code);
+  }
+
+  async submitAnswer(code: string, key: string, choice: Choice): Promise<void> {
+    const uid = await this.getUserId();
+    if (choice !== 'A' && choice !== 'B') throw new ApiError('invalid', 'A 또는 B');
+    const room = this.room(code);
+    // answers_insert: 참여자 + choosing + 현재 round_key
+    if (!room || !this.isPlayer(code, uid)) throw new ApiError('forbidden', '참여자만 답할 수 있어요');
+    if (room.status !== 'choosing') throw new ApiError('forbidden', '지금은 답을 낼 수 없어요');
+    if (key !== `${room.target_index}-${room.q_index}`) throw new ApiError('forbidden', '지난 질문이에요');
+    const k = rowKey('answer', code, key, uid);
+    if (localStorage.getItem(k)) throw new ApiError('conflict', '이미 제출했어요');
+    setRow(k, { room_code: code, round_key: key, player_id: uid, choice } satisfies Answer);
+    this.notify(code);
+  }
+
+  async listAnswers(code: string, key: string): Promise<Answer[]> {
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) return [];
+    const host = room.host_id === uid;
+    const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
+    // answers_select: 방장 / 내 답 / 참여자는 공개 이후
+    return listRows<Answer>(rowKey('answer', code, key, '')).filter((a) => host || a.player_id === uid || revealed);
+  }
+
+  subscribe(code: string, onChange: () => void): () => void {
+    const l = (room: string) => {
+      if (room === code || room === '*') onChange();
+    };
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  }
+}
