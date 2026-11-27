@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
-  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmitted, applyScores, canStart, followUpKind,
-  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, startGamePatch,
+  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmitted, canStart, followUpKind,
+  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, startGamePatch, totalScores,
 } from '../game/logic';
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
@@ -107,7 +107,9 @@ export default function Host() {
       const fresh = await api.listAnswers(code, key); // 방장은 전부 보인다
       const result = scoreRound(targetId, playerIds, fresh);
       if (!result.targetChoice) throw new Error('대상자가 아직 안 냈어요');
-      await api.setScores(code, applyScores(players, result)); // 점수 먼저
+      // 저장된 점수에 더하지 않고 답 기록 전체에서 총점을 다시 계산 → 재시도해도 결과가 같다
+      const all = await api.listAllAnswers(code);
+      await api.setScores(code, totalScores(room.target_order, playerIds, all, key)); // 점수 먼저
       await api.updateRoom(code, { status: 'reveal' });
     });
 

@@ -114,10 +114,43 @@ export function scoreRound(
   return { targetId, targetChoice, correct, wrong, missing, deltas };
 }
 
-export function applyScores(players: readonly Player[], result: RoundResult): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const p of players) out[p.id] = p.score + (result.deltas[p.id] ?? 0);
-  return out;
+function parseRoundKey(key: string): [number, number] | null {
+  const m = /^(\d+)-(\d+)$/.exec(key);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+
+/**
+ * 총점(절대값) 계산. upToRoundKey 이하(현재 라운드 포함)의 모든 라운드를 답 기록에서 다시 센다.
+ * 저장된 점수에 더하지 않으므로 같은 공개를 여러 번 해도 결과가 같다 (멱등).
+ * 대상자가 답을 안 낸 라운드는 0점, 미래 라운드의 답은 무시.
+ */
+export function totalScores(
+  targetOrder: readonly string[],
+  playerIds: readonly string[],
+  answers: readonly Pick<Answer, 'round_key' | 'player_id' | 'choice'>[],
+  upToRoundKey: string,
+): Record<string, number> {
+  const limit = parseRoundKey(upToRoundKey);
+  const totals: Record<string, number> = {};
+  for (const id of playerIds) totals[id] = 0;
+  if (!limit) return totals;
+  const byRound = new Map<string, Pick<Answer, 'player_id' | 'choice'>[]>();
+  for (const a of answers) {
+    const list = byRound.get(a.round_key);
+    if (list) list.push(a);
+    else byRound.set(a.round_key, [a]);
+  }
+  for (const [key, list] of byRound) {
+    const pos = parseRoundKey(key);
+    if (!pos) continue;
+    const [t, q] = pos;
+    if (t > limit[0] || (t === limit[0] && q > limit[1])) continue;
+    const targetId = targetOrder[t];
+    if (!targetId) continue;
+    const { deltas } = scoreRound(targetId, playerIds, list);
+    for (const id of playerIds) totals[id] += deltas[id] ?? 0;
+  }
+  return totals;
 }
 
 export function allSubmitted(

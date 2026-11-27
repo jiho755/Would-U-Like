@@ -151,6 +151,15 @@ export class SupabaseApi implements GameApi {
     return (data ?? []) as Answer[];
   }
 
+  async listAllAnswers(code: string): Promise<Answer[]> {
+    const { data, error } = await this.sb
+      .from('answers')
+      .select('room_code,round_key,player_id,choice')
+      .eq('room_code', code);
+    if (error) throw mapError(error);
+    return (data ?? []) as Answer[];
+  }
+
   subscribe(code: string, onChange: () => void): () => void {
     let cancelled = false;
     const channel = this.sb.channel(`room:${code}:${Math.random().toString(36).slice(2)}`);

@@ -106,6 +106,17 @@ test('방장 1 + 참여자 3: 한 라운드를 끝까지 돌리고 다음 질문
   await expect(host.getByTestId(`score-${right}`)).toContainText('1');
   await expect(host.getByTestId(`score-${wrong}`)).toContainText('0');
 
+  // 공개를 되돌려(updateRoom 실패 후 재시도 상황) 같은 공개를 한 번 더 눌러도 점수는 그대로
+  expect(((await callApi(host, 'listAllAnswers', code)).value as unknown[]).length).toBe(3);
+  await callApi(host, 'updateRoom', code, { status: 'choosing' });
+  await expect(host.getByTestId('reveal')).toBeVisible();
+  await host.getByTestId('reveal').click();
+  await expect(host.getByTestId('correct-list')).toHaveText(right);
+  await expect(players[right].getByTestId('my-score')).toHaveText('1');
+  await expect(players[wrong].getByTestId('my-score')).toHaveText('0');
+  await expect(players[targetName].getByTestId('my-score')).toHaveText('0');
+  await expect(host.getByTestId(`score-${right}`)).toContainText('1');
+
   // 이야기 타임: 틀린 사람에게 꼬리 질문
   await host.getByTestId('to-talk').click();
   await expect(host.getByTestId('talk')).toContainText(wrong);

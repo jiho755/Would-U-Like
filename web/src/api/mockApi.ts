@@ -201,6 +201,16 @@ export class MockApi implements GameApi {
     return listRows<Answer>(rowKey('answer', code, key, '')).filter((a) => host || a.player_id === uid || revealed);
   }
 
+  async listAllAnswers(code: string): Promise<Answer[]> {
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) return [];
+    const host = room.host_id === uid;
+    const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
+    // answers_select 와 같은 규칙: 방장 / 내 답 / 참여자는 공개 이후
+    return listRows<Answer>(rowKey('answer', code, '')).filter((a) => host || a.player_id === uid || revealed);
+  }
+
   subscribe(code: string, onChange: () => void): () => void {
     const l = (room: string) => {
       if (room === code || room === '*') onChange();

@@ -46,6 +46,9 @@ export interface GameApi {
   /** 방장: 전부 / 참여자: 내 답, 공개(reveal/talk/ended) 이후엔 전부 */
   listAnswers(code: string, roundKey: string): Promise<Answer[]>;
 
+  /** 방장: 이 방의 모든 라운드 답 (총점 재계산용). 참여자는 RLS상 볼 수 있는 것만. */
+  listAllAnswers(code: string): Promise<Answer[]>;
+
   /** 방/참여자/답이 바뀔 때마다 호출. 반환값으로 구독 해제. */
   subscribe(code: string, onChange: () => void): () => void;
 }

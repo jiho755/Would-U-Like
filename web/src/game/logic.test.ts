@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ROOM_CODE_ALPHABET,
   allSubmitted,
-  applyScores,
   canStart,
   cleanName,
   followUpKind,
@@ -11,6 +10,7 @@ import {
   nextPosition,
   pickQuestion,
   ranking,
+  totalScores,
   roundKey,
   scoreRound,
   shuffle,
@@ -141,14 +141,6 @@ describe('점수 계산', () => {
     expect(r.targetChoice).toBeNull();
     expect(Object.values(r.deltas).every((d) => d === 0)).toBe(true);
   });
-  it('누적 점수 반영', () => {
-    const players: Player[] = ids.map((id, i) => ({ room_code: 'ABCD', id, name: id, score: i }));
-    const r = scoreRound('t', ids, [
-      { player_id: 't', choice: 'A' },
-      { player_id: 'a', choice: 'A' },
-    ]);
-    expect(applyScores(players, r)).toEqual({ t: 0, a: 2, b: 2, c: 3 });
-  });
   it('제출 완료 판정', () => {
     expect(allSubmitted(ids, [{ player_id: 't' }, { player_id: 'a' }])).toBe(false);
     expect(allSubmitted(ids, ids.map((p) => ({ player_id: p })))).toBe(true);
@@ -189,5 +181,33 @@ describe('순위', () => {
     const mk = (id: string, score: number): Player => ({ room_code: 'ABCD', id, name: id, score });
     const r = ranking([mk('a', 1), mk('b', 3), mk('c', 3), mk('d', 0)]);
     expect(r.map((x) => [x.player.id, x.rank])).toEqual([['b', 1], ['c', 1], ['a', 3], ['d', 4]]);
+  });
+});
+
+describe('totalScores', () => {
+  const order = ['t', 'u'];
+  const ids = ['t', 'u', 'a'];
+  const ans = (round_key: string, player_id: string, choice: 'A' | 'B') => ({ round_key, player_id, choice });
+  const answers = [
+    ans('0-0', 't', 'A'), ans('0-0', 'u', 'A'), ans('0-0', 'a', 'B'),
+    ans('0-1', 't', 'B'), ans('0-1', 'u', 'B'), ans('0-1', 'a', 'B'),
+    ans('1-0', 'u', 'A'), ans('1-0', 't', 'A'), ans('1-0', 'a', 'A'),
+  ];
+  it('여러 라운드를 누적한다', () => {
+    expect(totalScores(order, ids, answers, '0-1')).toEqual({ t: 0, u: 2, a: 1 });
+    expect(totalScores(order, ids, answers, '1-0')).toEqual({ t: 1, u: 2, a: 2 });
+  });
+  it('대상자가 안 낸 라운드는 0점', () => {
+    const a2 = [ans('0-0', 'u', 'A'), ans('0-0', 'a', 'A'), ans('0-1', 't', 'B'), ans('0-1', 'a', 'B')];
+    expect(totalScores(order, ids, a2, '0-1')).toEqual({ t: 0, u: 0, a: 1 });
+  });
+  it('같은 라운드를 여러 번 계산해도 같다', () => {
+    const once = totalScores(order, ids, answers, '0-0');
+    expect(totalScores(order, ids, answers, '0-0')).toEqual(once);
+    expect(once).toEqual({ t: 0, u: 1, a: 0 });
+  });
+  it('미래 라운드의 답은 무시한다', () => {
+    expect(totalScores(order, ids, answers, '0-0')).toEqual({ t: 0, u: 1, a: 0 });
+    expect(totalScores(order, ids, answers, '0-1')).toEqual({ t: 0, u: 2, a: 1 });
   });
 });
