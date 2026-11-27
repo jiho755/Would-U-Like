@@ -75,3 +75,4 @@ h1, h2, h3, p { margin: 0; }
   .host { padding: 20px; font-size: 22px; }
   .giant { font-size: 72px; } .ab { grid-template-columns: 1fr; } .ab-item { font-size: 36px; }
 }
+.share-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

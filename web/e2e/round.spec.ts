@@ -147,3 +147,41 @@ test('방장 새로고침 후 현재 상태에서 이어지고, 방장이 아닌
   await other.goto(`/?mock=1#/host/${code}`);
   await expect(other.getByText('이 방의 방장이 아니에요')).toBeVisible();
 });
+
+test('초대 링크: 대기실 링크로 입장하고, 복사 버튼은 "복사됐어요!"를 보여준다', async ({ context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const host = await context.newPage();
+  await host.goto('/?mock=1#/');
+  await host.getByTestId('create-room').click();
+  const code = (await host.getByTestId('room-code').innerText()).trim();
+  const url = (await host.getByTestId('join-url').innerText()).trim();
+
+  await expect(host.getByTestId('copied-msg')).toHaveCount(0);
+  await host.getByTestId('copy-link').click();
+  await expect(host.getByTestId('copied-msg')).toHaveText('복사됐어요!');
+  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(url);
+  await expect(host.getByTestId('copied-msg')).toHaveCount(0, { timeout: 5000 });
+
+  // 복사된 링크로 참여자 입장
+  const p = await context.newPage();
+  await p.goto(url);
+  await p.getByTestId('name-input').fill('초대');
+  await p.getByTestId('join-btn').click();
+  await expect(p.getByText('초대님, 입장했어요')).toBeVisible();
+  await expect(host.getByTestId('player-list')).toContainText('초대');
+
+  // 참여자 대기 화면의 초대 버튼 (share 없는 데스크톱 → 복사)
+  await p.getByTestId('invite-btn').click();
+  await expect(p.getByTestId('invite-msg')).toContainText('복사했어요');
+  expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(url);
+
+  // 시작 후에는 초대 버튼이 사라진다
+  const q = await context.newPage();
+  await q.goto(url);
+  await q.getByTestId('name-input').fill('둘째');
+  await q.getByTestId('join-btn').click();
+  await expect(host.getByTestId('start-game')).toBeEnabled();
+  await host.getByTestId('start-game').click();
+  await expect(p.getByTestId('invite-btn')).toHaveCount(0);
+  expect(code).toBeTruthy();
+});

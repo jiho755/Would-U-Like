@@ -1,0 +1,47 @@
+export type ShareResult = 'shared' | 'copied' | 'failed';
+
+/** 참여자 주소 (QR·공유·복사 공통). mock 모드면 ?mock=1 유지 */
+export function joinUrl(code: string, loc: Pick<Location, 'origin' | 'pathname' | 'search'> = window.location): string {
+  const mock = new URLSearchParams(loc.search).has('mock') ? '?mock=1' : '';
+  return `${loc.origin}${loc.pathname}${mock}#/j/${code}`;
+}
+
+/** 클립보드 복사. 실패하면 임시 textarea + execCommand 로 대체 */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* 아래 대체 수단으로 */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** 공유창(Web Share) 우선, 안 되면 복사. 공유창을 닫은 경우(AbortError)는 조용히 무시 */
+export async function shareInvite(code: string): Promise<ShareResult> {
+  const url = joinUrl(code);
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: '우쥬라익', text: `우쥬라익 같이 해요! 방 코드 ${code}`, url });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') return 'shared';
+    }
+  }
+  return (await copyText(url)) ? 'copied' : 'failed';
+}
+
+export const copyInvite = (code: string): Promise<boolean> => copyText(joinUrl(code));

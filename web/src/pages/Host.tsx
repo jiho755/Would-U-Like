@@ -9,17 +9,12 @@ import {
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
+import { copyInvite, joinUrl, shareInvite } from '../share';
 
 const usedKey = (code: string) => `wul:used:${code}`;
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
 };
-
-/** QR/공유용 참여자 주소 (mock 모드의 ?mock=1 도 그대로 유지) */
-function joinUrl(code: string): string {
-  const { origin, pathname, search } = window.location;
-  return `${origin}${pathname}${search}#/j/${code}`;
-}
 
 function Qr({ url }: { url: string }) {
   const [src, setSrc] = useState('');
@@ -37,6 +32,8 @@ export default function Host() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
 
   const key = room ? roundKey(room.target_index, room.q_index) : '';
   const status = room?.status;
@@ -53,6 +50,19 @@ export default function Host() {
     const m = new Map(players.map((p) => [p.id, p.name]));
     return (id: string) => m.get(id) ?? '(나간 사람)';
   }, [players]);
+
+  const flashCopied = () => {
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  const onCopy = async () => {
+    if (await copyInvite(code)) { setShareMsg(null); flashCopied(); } else setShareMsg('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요');
+  };
+  const onShare = async () => {
+    const r = await shareInvite(code);
+    if (r === 'copied') { setShareMsg(null); flashCopied(); }
+    else setShareMsg(r === 'failed' ? '공유하지 못했어요. 주소를 길게 눌러 복사해 주세요' : null);
+  };
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -144,6 +154,12 @@ export default function Host() {
           <Qr url={url} />
           <p className="code" data-testid="room-code">{code}</p>
           <p className="muted small" data-testid="join-url">{url}</p>
+          <div className="share-row">
+            <button className="btn primary" onClick={() => void onShare()} data-testid="share-link">링크 공유하기</button>
+            <button className="btn" onClick={() => void onCopy()} data-testid="copy-link">링크 복사</button>
+          </div>
+          {copied && <p className="ok" role="status" data-testid="copied-msg">복사됐어요!</p>}
+          {shareMsg && <p className="error" role="alert">{shareMsg}</p>}
         </div>
         <div className="lobby-right">
           <h2>참여자 {players.length}명</h2>

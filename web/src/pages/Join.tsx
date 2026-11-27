@@ -6,11 +6,13 @@ import { getQuestion } from '../game/questions';
 import type { Choice } from '../game/types';
 import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
+import { shareInvite } from '../share';
 
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
   const { room, players, answers, myId, error, refresh } = useRoomData(code);
   const [name, setName] = useState('');
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -92,6 +94,16 @@ export default function Join() {
         <h1>{me.name}님, 입장했어요</h1>
         <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
         <p className="muted">지금 {players.length}명</p>
+        <button
+          className="btn big"
+          onClick={() => void shareInvite(code).then((r) => {
+            setInviteMsg(r === 'copied' ? '링크를 복사했어요. 단톡방에 붙여넣어 주세요!' : r === 'failed' ? '공유하지 못했어요' : null);
+          })}
+          data-testid="invite-btn"
+        >
+          친구 초대하기
+        </button>
+        {inviteMsg && <p className="muted" role="status" data-testid="invite-msg">{inviteMsg}</p>}
       </div>
     );
   } else if (room.status === 'intro') {
