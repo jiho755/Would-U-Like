@@ -40,7 +40,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest 러너에 Android SDK가 기본 설치돼 있어 ANDROID_HOME 그대로 사용
+      - run: echo "ANDROID_HOME=$ANDROID_HOME"
       - run: npm ci
       - run: npm test
       - run: npm run build
