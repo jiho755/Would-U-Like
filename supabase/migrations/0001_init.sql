@@ -51,36 +51,40 @@ end $$;
 create trigger rooms_touch before update on public.rooms
 for each row execute function public.touch_updated_at();
 
--- ───────────────────────── 도우미 함수 ─────────────────────────
--- RLS 정책 안에서 rooms를 다시 읽을 때 재귀를 피하려고 security definer로 둔다.
+-- ───────────────────────── 도우미 함수 (private 스키마) ─────────────────────────
+-- RLS 정책 안에서 rooms/players를 다시 읽을 때 재귀를 피하려고 security definer로 두고,
+-- API로 노출되지 않는 private 스키마에 둔다.
 
-create function public.is_room_host(p_room text) returns boolean
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
+create function private.is_room_host(p_room text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from rooms where code = p_room and host_id = auth.uid());
 $$;
 
-create function public.is_room_player(p_room text) returns boolean
+create function private.is_room_player(p_room text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from players where room_code = p_room and id = auth.uid());
 $$;
 
-create function public.room_status(p_room text) returns text
+create function private.room_status(p_room text) returns text
 language sql stable security definer set search_path = public as $$
   select status from rooms where code = p_room;
 $$;
 
-create function public.current_round_key(p_room text) returns text
+create function private.current_round_key(p_room text) returns text
 language sql stable security definer set search_path = public as $$
   select target_index || '-' || q_index from rooms where code = p_room;
 $$;
 
--- 도우미 함수는 로그인한 사용자(익명 포함)만 호출
-revoke execute on function public.is_room_host(text), public.is_room_player(text),
-  public.room_status(text), public.current_round_key(text) from public, anon;
-grant execute on function public.is_room_host(text), public.is_room_player(text),
-  public.room_status(text), public.current_round_key(text) to authenticated;
+revoke execute on all functions in schema private from public, anon;
+grant execute on all functions in schema private to authenticated;
 
--- ───────────────────────── RLS ─────────────────────────
+-- ───────────────────────── 권한 · RLS ─────────────────────────
+-- 새 프로젝트는 테이블 권한이 자동으로 열리지 않으므로 로그인 사용자에게만 부여한다.
+grant select, insert, update, delete on public.rooms, public.players, public.answers to authenticated;
+
 
 alter table public.rooms   enable row level security;
 alter table public.players enable row level security;
@@ -99,40 +103,42 @@ create policy rooms_delete on public.rooms
 -- players: 같은 방 사람끼리 보기, 대기실에서만 자기 자신으로 입장
 create policy players_select on public.players
   for select to authenticated
-  using (is_room_player(room_code) or is_room_host(room_code));
+  using (private.is_room_player(room_code) or private.is_room_host(room_code));
 create policy players_insert on public.players
   for insert to authenticated
-  with check (id = auth.uid() and room_status(room_code) = 'lobby');
+  with check (id = auth.uid() and private.room_status(room_code) = 'lobby');
 create policy players_update_self on public.players      -- 이름 바꾸기
   for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 create policy players_update_host on public.players      -- 점수 저장
-  for update to authenticated using (is_room_host(room_code)) with check (is_room_host(room_code));
+  for update to authenticated
+  using (private.is_room_host(room_code)) with check (private.is_room_host(room_code));
 create policy players_delete on public.players
-  for delete to authenticated using (id = auth.uid() or is_room_host(room_code));
+  for delete to authenticated using (id = auth.uid() or private.is_room_host(room_code));
 
 -- answers: 선택 중에 현재 라운드에만 자기 답 쓰기.
 -- 남의 답은 방장만 보고, 참여자는 공개 이후에만 본다.
 create policy answers_select on public.answers
   for select to authenticated
   using (
-    is_room_host(room_code)
+    private.is_room_host(room_code)
     or player_id = auth.uid()
-    or (is_room_player(room_code) and room_status(room_code) in ('reveal', 'talk', 'ended'))
+    or (private.is_room_player(room_code)
+        and private.room_status(room_code) in ('reveal', 'talk', 'ended'))
   );
 create policy answers_insert on public.answers
   for insert to authenticated
   with check (
     player_id = auth.uid()
-    and is_room_player(room_code)
-    and room_status(room_code) = 'choosing'
-    and round_key = current_round_key(room_code)
+    and private.is_room_player(room_code)
+    and private.room_status(room_code) = 'choosing'
+    and round_key = private.current_round_key(room_code)
   );
 create policy answers_update on public.answers
   for update to authenticated
-  using (player_id = auth.uid() and room_status(room_code) = 'choosing')
-  with check (player_id = auth.uid() and round_key = current_round_key(room_code));
+  using (player_id = auth.uid() and private.room_status(room_code) = 'choosing')
+  with check (player_id = auth.uid() and round_key = private.current_round_key(room_code));
 create policy answers_delete on public.answers
-  for delete to authenticated using (is_room_host(room_code));
+  for delete to authenticated using (private.is_room_host(room_code));
 
 -- ───────────────────────── Realtime ─────────────────────────
 -- postgres_changes는 RLS를 따르므로, 참여자는 공개 전 남의 답 변경을 받지 못한다.
