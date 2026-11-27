@@ -13,7 +13,7 @@
 ```
 data/
   GUIDE.md            질문 작성 기준
-  questions/*.json    팩별 질문 (daily, friends, work, family, church)
+  questions/*.json    팩별 질문 100개씩 (daily, friends, work, family, church, couple)
 scripts/
   validate.py         질문 데이터 형식 검사
 ```

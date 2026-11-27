@@ -367,5 +367,536 @@
     "b": "친구 성공이 기쁨",
     "followWrong": "친구가 잘되면 마음이 어떨 거라 봤어요?",
     "followTarget": "친구의 성공을 보며 어떤 생각이 들었나요?"
+  },
+  {
+    "id": "friends-042",
+    "pack": "friends",
+    "level": 1,
+    "a": "인생샷 찍어주는 사람",
+    "b": "인생샷 찍히는 사람",
+    "followWrong": "모임에서 카메라 든 모습이 그려졌어요?",
+    "followTarget": "친구가 찍어준 사진 중 최고는요?"
+  },
+  {
+    "id": "friends-043",
+    "pack": "friends",
+    "level": 1,
+    "a": "모임 후 바로 귀가",
+    "b": "2차 3차 끝까지",
+    "followWrong": "모임이 끝날 무렵 모습을 떠올렸어요?",
+    "followTarget": "끝까지 남았다가 생긴 일이 있어요?"
+  },
+  {
+    "id": "friends-044",
+    "pack": "friends",
+    "level": 1,
+    "a": "메뉴는 내가 정하기",
+    "b": "메뉴는 아무거나 좋아",
+    "followWrong": "메뉴 정할 때 의견을 낼 사람이라 봤어요?",
+    "followTarget": "친구들과 최고의 메뉴 조합은요?"
+  },
+  {
+    "id": "friends-045",
+    "pack": "friends",
+    "level": 1,
+    "a": "맛집 탐방",
+    "b": "카페 수다",
+    "followWrong": "친구와 만나면 어디 앉아 있을 것 같았어요?",
+    "followTarget": "친구와 갔던 곳 중 또 가고 싶은 곳은요?"
+  },
+  {
+    "id": "friends-046",
+    "pack": "friends",
+    "level": 1,
+    "a": "노래방 마이크 독점",
+    "b": "노래방 탬버린 담당",
+    "followWrong": "노래방에서 어떤 모습일지 상상했어요?",
+    "followTarget": "노래방 십팔번이 있다면 뭐예요?"
+  },
+  {
+    "id": "friends-047",
+    "pack": "friends",
+    "level": 1,
+    "a": "친구를 별명으로 부르기",
+    "b": "친구를 이름으로 부르기",
+    "followWrong": "친구 호칭 습관을 어떻게 짐작했어요?",
+    "followTarget": "가장 웃긴 별명의 유래가 뭐예요?"
+  },
+  {
+    "id": "friends-048",
+    "pack": "friends",
+    "level": 1,
+    "a": "프사 자주 바꾸기",
+    "b": "프사 오래 고정",
+    "followWrong": "프로필 사진 습관에서 힌트를 얻었어요?",
+    "followTarget": "최근 프사를 바꾼 이유가 있어요?"
+  },
+  {
+    "id": "friends-049",
+    "pack": "friends",
+    "level": 1,
+    "a": "놀이공원 놀이기구",
+    "b": "놀이공원 산책과 먹거리",
+    "followWrong": "놀이공원에서 뭘 할 사람 같았어요?",
+    "followTarget": "친구와 탄 놀이기구 중 최고는요?"
+  },
+  {
+    "id": "friends-050",
+    "pack": "friends",
+    "level": 1,
+    "a": "모임 사진 바로 공유",
+    "b": "사진은 나중에 정리",
+    "followWrong": "모임 뒤 사진 공유가 빠를 거라 봤어요?",
+    "followTarget": "친구들과 찍은 사진 중 최애는요?"
+  },
+  {
+    "id": "friends-051",
+    "pack": "friends",
+    "level": 1,
+    "a": "보드게임 승부욕 폭발",
+    "b": "수다 위주로 느긋하게",
+    "followWrong": "게임할 때 표정이 어떨 것 같았어요?",
+    "followTarget": "보드게임에서 반전 승리한 적 있어요?"
+  },
+  {
+    "id": "friends-052",
+    "pack": "friends",
+    "level": 1,
+    "a": "맛집은 친구와 공유",
+    "b": "나만 아는 맛집 간직",
+    "followWrong": "맛집 정보를 풀 사람이라 봤어요?",
+    "followTarget": "친구에게 알려줘서 반응 좋았던 곳은요?"
+  },
+  {
+    "id": "friends-053",
+    "pack": "friends",
+    "level": 1,
+    "a": "빈손으로 놀러 가기",
+    "b": "간식 챙겨 놀러 가기",
+    "followWrong": "친구 집에 가는 모습을 상상했어요?",
+    "followTarget": "친구 집에 들고 간 최고의 간식은요?"
+  },
+  {
+    "id": "friends-054",
+    "pack": "friends",
+    "level": 1,
+    "a": "졸업앨범 다시 보기",
+    "b": "옛날 단톡 대화 보기",
+    "followWrong": "추억 되짚는 방식이 어느 쪽 같았어요?",
+    "followTarget": "보다가 가장 웃겼던 장면은요?"
+  },
+  {
+    "id": "friends-055",
+    "pack": "friends",
+    "level": 1,
+    "a": "모임 총대 맡기",
+    "b": "참석만 하는 편",
+    "followWrong": "모임을 이끄는 사람이라 봤어요?",
+    "followTarget": "총대를 메고 보람 있었던 순간은요?"
+  },
+  {
+    "id": "friends-056",
+    "pack": "friends",
+    "level": 1,
+    "a": "여행 가서 일찍 기상",
+    "b": "여행 가서 늦잠",
+    "followWrong": "친구와 간 여행 아침 모습을 떠올렸어요?",
+    "followTarget": "여행지에서 제일 좋은 시간대는요?"
+  },
+  {
+    "id": "friends-057",
+    "pack": "friends",
+    "level": 1,
+    "a": "친구와 운동하기",
+    "b": "친구와 전시 보기",
+    "followWrong": "친구와 활동적인 걸 할 사람이라 봤어요?",
+    "followTarget": "친구와 해보고 싶은 새로운 활동은요?"
+  },
+  {
+    "id": "friends-058",
+    "pack": "friends",
+    "level": 1,
+    "a": "친구와 룸메이트",
+    "b": "친구와 옆집 이웃",
+    "followWrong": "친구와 거리를 어떻게 두고 싶을 것 같았어요?",
+    "followTarget": "친구와 살면 제일 걱정되는 점은요?"
+  },
+  {
+    "id": "friends-059",
+    "pack": "friends",
+    "level": 1,
+    "a": "친구에게 손편지 쓰기",
+    "b": "친구에게 영상편지 쓰기",
+    "followWrong": "마음 전하는 방식을 어떻게 짐작했어요?",
+    "followTarget": "받아서 오래 간직한 편지가 있어요?"
+  },
+  {
+    "id": "friends-060",
+    "pack": "friends",
+    "level": 1,
+    "a": "비 와도 약속 강행",
+    "b": "비 오면 다음에",
+    "followWrong": "날씨에 약속이 흔들릴 사람이라 봤어요?",
+    "followTarget": "비 오는 날 친구와 한 일 중 최고는요?"
+  },
+  {
+    "id": "friends-061",
+    "pack": "friends",
+    "level": 1,
+    "a": "축하는 길게 정성껏",
+    "b": "축하는 짧고 굵게",
+    "followWrong": "축하 메시지 길이를 어떻게 예상했어요?",
+    "followTarget": "받았던 축하 메시지 중 인상 깊은 건요?"
+  },
+  {
+    "id": "friends-062",
+    "pack": "friends",
+    "level": 1,
+    "a": "만나면 먹부터",
+    "b": "만나면 수다부터",
+    "followWrong": "모임 시작 장면이 어땠을 것 같아요?",
+    "followTarget": "만나자마자 꺼내는 첫마디가 있나요?"
+  },
+  {
+    "id": "friends-063",
+    "pack": "friends",
+    "level": 1,
+    "a": "단골 식당 고정",
+    "b": "매번 새로운 식당",
+    "followWrong": "모임 장소를 고르는 취향을 짐작했어요?",
+    "followTarget": "새로 가본 식당 중 대박이었던 곳은요?"
+  },
+  {
+    "id": "friends-064",
+    "pack": "friends",
+    "level": 1,
+    "a": "장난으로 칭찬 폭격",
+    "b": "진지하게 한마디 칭찬",
+    "followWrong": "친구에게 칭찬하는 모습을 떠올렸어요?",
+    "followTarget": "친구에게 들은 칭찬 중 기억나는 건요?"
+  },
+  {
+    "id": "friends-065",
+    "pack": "friends",
+    "level": 1,
+    "a": "친구와 닉네임 맞추기",
+    "b": "친구와 본명으로 지내기",
+    "followWrong": "친구와의 장난 수준을 어떻게 봤어요?",
+    "followTarget": "친구들끼리 쓰는 암호 같은 말 있어요?"
+  },
+  {
+    "id": "friends-066",
+    "pack": "friends",
+    "level": 2,
+    "a": "읽씹도 이해해주기",
+    "b": "읽씹은 서운해",
+    "followWrong": "답장 없을 때 마음이 어떨 거라 봤어요?",
+    "followTarget": "읽씹으로 서운했던 적 있어요?"
+  },
+  {
+    "id": "friends-067",
+    "pack": "friends",
+    "level": 2,
+    "a": "사진 올릴 땐 허락받기",
+    "b": "일단 올리고 보기",
+    "followWrong": "친구 사진 올리는 모습을 어떻게 짐작했어요?",
+    "followTarget": "올렸다가 곤란했던 사진이 있어요?"
+  },
+  {
+    "id": "friends-068",
+    "pack": "friends",
+    "level": 2,
+    "a": "불참은 미리 알리기",
+    "b": "불참은 당일에 알리기",
+    "followWrong": "불참 소식 전하는 타이밍을 떠올렸어요?",
+    "followTarget": "빠지게 돼서 미안했던 약속이 있어요?"
+  },
+  {
+    "id": "friends-069",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 연인 바로 소개",
+    "b": "천천히 소개",
+    "followWrong": "연인을 소개하는 속도를 어떻게 봤어요?",
+    "followTarget": "친구 연인과 첫인상은 어땠어요?"
+  },
+  {
+    "id": "friends-070",
+    "pack": "friends",
+    "level": 2,
+    "a": "생일은 꼭 챙기기",
+    "b": "생일 안 챙겨도 괜찮아",
+    "followWrong": "생일에 대한 마음을 어떻게 짐작했어요?",
+    "followTarget": "가장 뿌듯했던 생일 챙김은 뭐예요?"
+  },
+  {
+    "id": "friends-071",
+    "pack": "friends",
+    "level": 2,
+    "a": "선물 가격 서로 맞추기",
+    "b": "선물은 마음 가는 대로",
+    "followWrong": "선물 금액을 신경 쓰는 사람일까요?",
+    "followTarget": "가격 때문에 고민한 선물이 있어요?"
+  },
+  {
+    "id": "friends-072",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 이사 도와주기",
+    "b": "이사 축하만 하기",
+    "followWrong": "친구 이사 날 어떻게 행동할 것 같았어요?",
+    "followTarget": "이사 때 받은 도움 중 고마웠던 건요?"
+  },
+  {
+    "id": "friends-073",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 단점 장난으로 놀리기",
+    "b": "놀림은 절대 금지",
+    "followWrong": "놀리는 농담을 얼마나 편해할까요?",
+    "followTarget": "장난이 선을 넘었다고 느낀 적 있어요?"
+  },
+  {
+    "id": "friends-074",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 자랑에 크게 맞장구",
+    "b": "자랑엔 솔직한 반응",
+    "followWrong": "자랑을 듣는 반응이 어땠을 것 같아요?",
+    "followTarget": "친구 자랑 중 진심 부러웠던 건요?"
+  },
+  {
+    "id": "friends-075",
+    "pack": "friends",
+    "level": 2,
+    "a": "총무 돈 먼저 내주기",
+    "b": "정산 후 각자 내기",
+    "followWrong": "모임 비용을 어떻게 처리할 거라 봤어요?",
+    "followTarget": "정산 때 가장 난감했던 순간은요?"
+  },
+  {
+    "id": "friends-076",
+    "pack": "friends",
+    "level": 2,
+    "a": "한 명 늦으면 먼저 시작",
+    "b": "다 모일 때까지 대기",
+    "followWrong": "늦는 친구를 대하는 태도를 짐작했어요?",
+    "followTarget": "기다리다 터진 에피소드가 있나요?"
+  },
+  {
+    "id": "friends-077",
+    "pack": "friends",
+    "level": 2,
+    "a": "여행 숙소에 돈 쓰기",
+    "b": "여행 숙소는 가성비",
+    "followWrong": "친구 여행에서 돈 쓰는 곳을 어떻게 봤어요?",
+    "followTarget": "최고의 숙소는 어디였어요?"
+  },
+  {
+    "id": "friends-078",
+    "pack": "friends",
+    "level": 2,
+    "a": "새벽 연락도 받아주기",
+    "b": "새벽엔 자야지",
+    "followWrong": "밤늦은 연락에 반응이 어떨 것 같았어요?",
+    "followTarget": "새벽에 연락 받아본 사연이 있어요?"
+  },
+  {
+    "id": "friends-079",
+    "pack": "friends",
+    "level": 2,
+    "a": "모임 중 폰 가끔 보기",
+    "b": "모임 중 폰은 가방에",
+    "followWrong": "모임에서 폰을 얼마나 볼 사람 같았어요?",
+    "followTarget": "폰 때문에 분위기 깨진 적 있어요?"
+  },
+  {
+    "id": "friends-080",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 SNS 좋아요 챙기기",
+    "b": "좋아요 안 눌러도 OK",
+    "followWrong": "SNS로 친구 챙기는 모습을 떠올렸어요?",
+    "followTarget": "SNS에서 친구 소식에 댓글 단 적은요?"
+  },
+  {
+    "id": "friends-081",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 모임에 가족 동반",
+    "b": "친구끼리만 만나기",
+    "followWrong": "친구 모임에 가족을 데려올 사람일까요?",
+    "followTarget": "가족과 친구가 만난 자리는 어땠어요?"
+  },
+  {
+    "id": "friends-082",
+    "pack": "friends",
+    "level": 2,
+    "a": "근황은 길게 나누기",
+    "b": "근황은 짧게 바로 놀기",
+    "followWrong": "만나서 근황 나누는 길이를 예상했어요?",
+    "followTarget": "최근 가장 나누고 싶은 근황은요?"
+  },
+  {
+    "id": "friends-083",
+    "pack": "friends",
+    "level": 2,
+    "a": "고민은 먼저 털어놓기",
+    "b": "해결하고 나서 말하기",
+    "followWrong": "고민 말하는 타이밍을 어떻게 봤어요?",
+    "followTarget": "나중에 털어놓았다가 들은 말은요?"
+  },
+  {
+    "id": "friends-084",
+    "pack": "friends",
+    "level": 2,
+    "a": "같은 취미 친구",
+    "b": "정반대 취향 친구",
+    "followWrong": "친구와 취향이 닮길 바랄 거라 봤어요?",
+    "followTarget": "정반대인데 잘 맞는 친구가 있어요?"
+  },
+  {
+    "id": "friends-085",
+    "pack": "friends",
+    "level": 2,
+    "a": "표현은 자주 하기",
+    "b": "표현은 아껴도 진심",
+    "followWrong": "마음 표현 빈도를 어떻게 짐작했어요?",
+    "followTarget": "친구에게 마지막으로 고맙다 한 건요?"
+  },
+  {
+    "id": "friends-086",
+    "pack": "friends",
+    "level": 2,
+    "a": "여행 중 각자 시간 갖기",
+    "b": "여행 내내 붙어 있기",
+    "followWrong": "여행 중 혼자만의 시간이 필요할까 봤어요?",
+    "followTarget": "여행 중 혼자 보낸 시간이 있었어요?"
+  },
+  {
+    "id": "friends-087",
+    "pack": "friends",
+    "level": 2,
+    "a": "친구 앞에서 약한 모습 보이기",
+    "b": "친구 앞에서도 센 척",
+    "followWrong": "친구 앞에서 솔직한 편이라 봤어요?",
+    "followTarget": "약한 모습 보였다가 위로받은 적은요?"
+  },
+  {
+    "id": "friends-088",
+    "pack": "friends",
+    "level": 2,
+    "a": "약속 장소는 내가 가까운 곳",
+    "b": "약속 장소는 중간 지점",
+    "followWrong": "약속 장소를 고르는 기준을 어떻게 봤어요?",
+    "followTarget": "모임 장소로 가장 멀리 가본 곳은요?"
+  },
+  {
+    "id": "friends-089",
+    "pack": "friends",
+    "level": 2,
+    "a": "단톡 답은 빠르게 챙기기",
+    "b": "단톡 답은 여유롭게",
+    "followWrong": "단톡 답장 속도를 어떻게 봤어요?",
+    "followTarget": "단톡이 쌓일 때 제일 먼저 보는 건요?"
+  },
+  {
+    "id": "friends-090",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 애인 흠을 말해주기",
+    "b": "친구 선택을 믿고 지켜보기",
+    "followWrong": "친구 연애에 어디까지 나설 사람일까요?",
+    "followTarget": "친구 연애에 조언했던 기억이 있어요?"
+  },
+  {
+    "id": "friends-091",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구와 동업 도전",
+    "b": "친구와는 일 안 하기",
+    "followWrong": "우정과 일을 섞을 사람이라 봤어요?",
+    "followTarget": "친구와 함께 도전해본 일이 있어요?"
+  },
+  {
+    "id": "friends-092",
+    "pack": "friends",
+    "level": 3,
+    "a": "오랜 친구 끝까지 지키기",
+    "b": "맞는 사람 새로 찾기",
+    "followWrong": "오랜 관계에 얼마나 무게를 둘까요?",
+    "followTarget": "오래된 친구에게 가장 고마운 건요?"
+  },
+  {
+    "id": "friends-093",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 실수 덮어주기",
+    "b": "실수는 책임지게 하기",
+    "followWrong": "친구의 잘못 앞에서 어떻게 할 것 같았어요?",
+    "followTarget": "실수를 덮어줬다가 후회한 적 있어요?"
+  },
+  {
+    "id": "friends-094",
+    "pack": "friends",
+    "level": 3,
+    "a": "힘든 일 혼자 감당하기",
+    "b": "힘든 일 친구에게 털어놓기",
+    "followWrong": "힘들 때 친구에게 기대는 사람일까요?",
+    "followTarget": "혼자 버티다 지쳤던 순간이 있어요?"
+  },
+  {
+    "id": "friends-095",
+    "pack": "friends",
+    "level": 3,
+    "a": "싸우면 내가 먼저 사과",
+    "b": "싸우면 상대가 먼저 오길",
+    "followWrong": "다툰 뒤 먼저 손 내미는 쪽을 봤어요?",
+    "followTarget": "화해했던 가장 기억나는 순간은요?"
+  },
+  {
+    "id": "friends-096",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구의 위험한 선택 응원",
+    "b": "말려서 서운하게 하기",
+    "followWrong": "친구 결정에 응원과 만류 중 뭘 택할까요?",
+    "followTarget": "친구에게 말려서 고마웠던 적 있어요?"
+  },
+  {
+    "id": "friends-097",
+    "pack": "friends",
+    "level": 3,
+    "a": "모임에서 소외감 말하기",
+    "b": "티 안 내고 넘기기",
+    "followWrong": "소외감을 느끼면 어떻게 할 사람일까요?",
+    "followTarget": "모임에서 소외감을 느낀 기억이 있어요?"
+  },
+  {
+    "id": "friends-098",
+    "pack": "friends",
+    "level": 3,
+    "a": "변한 우정도 받아들이기",
+    "b": "예전처럼 되돌리려 노력",
+    "followWrong": "우정이 변할 때 어떤 태도일 거라 봤어요?",
+    "followTarget": "변했지만 지금도 좋은 친구는 누구예요?"
+  },
+  {
+    "id": "friends-099",
+    "pack": "friends",
+    "level": 3,
+    "a": "내 험담 알면 따지기",
+    "b": "내 험담 알면 거리두기",
+    "followWrong": "험담을 알게 되면 어떻게 할 사람 같았어요?",
+    "followTarget": "험담 때문에 속상했던 적 있어요?"
+  },
+  {
+    "id": "friends-100",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 성공 위해 내 기회 양보",
+    "b": "내 기회 먼저 챙기기",
+    "followWrong": "친구와 기회가 겹치면 누굴 택할까요?",
+    "followTarget": "양보해서 얻은 것은 뭐였어요?"
   }
 ]

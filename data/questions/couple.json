@@ -1,0 +1,902 @@
+[
+  {
+    "id": "couple-001",
+    "pack": "couple",
+    "level": 1,
+    "a": "집콕 데이트",
+    "b": "야외 데이트",
+    "followWrong": "쉬는 날 데이트를 어떻게 그렸어요?",
+    "followTarget": "가장 좋았던 데이트 장소는 어디예요?"
+  },
+  {
+    "id": "couple-002",
+    "pack": "couple",
+    "level": 1,
+    "a": "코스는 내가 짜기",
+    "b": "코스는 맡기기",
+    "followWrong": "데이트 때 주도권을 누가 쥘 거라 봤어요?",
+    "followTarget": "코스를 짤 때 가장 먼저 보는 건 뭐예요?"
+  },
+  {
+    "id": "couple-003",
+    "pack": "couple",
+    "level": 1,
+    "a": "운동 같이하기",
+    "b": "운동 따로하기",
+    "followWrong": "같이 땀 흘리는 모습이 그려졌어요?",
+    "followTarget": "같이 해보고 싶은 운동이 있어요?"
+  },
+  {
+    "id": "couple-004",
+    "pack": "couple",
+    "level": 1,
+    "a": "커플티 당당히",
+    "b": "커플티는 부끄러움",
+    "followWrong": "커플 아이템에 대한 태도를 어떻게 봤어요?",
+    "followTarget": "커플템 중 써보고 싶은 게 있어요?"
+  },
+  {
+    "id": "couple-005",
+    "pack": "couple",
+    "level": 1,
+    "a": "서로 사진 찍어주기",
+    "b": "같이 풍경만 보기",
+    "followWrong": "여행지 사진 습관은 어떨 거 같았어요?",
+    "followTarget": "가장 마음에 드는 둘의 사진은 뭐예요?"
+  },
+  {
+    "id": "couple-006",
+    "pack": "couple",
+    "level": 1,
+    "a": "놀이공원 데이트",
+    "b": "전시회 데이트",
+    "followWrong": "활동적인 쪽일 거라 봤어요?",
+    "followTarget": "같이 가고 싶은 놀이공원·전시가 있어요?"
+  },
+  {
+    "id": "couple-007",
+    "pack": "couple",
+    "level": 1,
+    "a": "카페 데이트",
+    "b": "맛집 데이트",
+    "followWrong": "데이트의 중심을 어디라고 짐작했어요?",
+    "followTarget": "최근 둘이 간 곳 중 최고는 어디예요?"
+  },
+  {
+    "id": "couple-008",
+    "pack": "couple",
+    "level": 1,
+    "a": "드라이브 데이트",
+    "b": "산책 데이트",
+    "followWrong": "이동 중 분위기를 어떻게 상상했어요?",
+    "followTarget": "드라이브나 산책 때 듣는 노래가 있어요?"
+  },
+  {
+    "id": "couple-009",
+    "pack": "couple",
+    "level": 1,
+    "a": "하루 종일 톡",
+    "b": "저녁에 몰아서 통화",
+    "followWrong": "연락 빈도를 얼마나 될 거라 봤어요?",
+    "followTarget": "하루 중 연락이 제일 반가운 때는 언제예요?"
+  },
+  {
+    "id": "couple-010",
+    "pack": "couple",
+    "level": 1,
+    "a": "애칭으로 부르기",
+    "b": "이름으로 부르기",
+    "followWrong": "평소 호칭이 어느 쪽일 거 같았어요?",
+    "followTarget": "애칭이나 호칭에 얽힌 사연이 있어요?"
+  },
+  {
+    "id": "couple-011",
+    "pack": "couple",
+    "level": 1,
+    "a": "통화 길게",
+    "b": "톡 자주 짧게",
+    "followWrong": "대화 방식에서 어느 쪽이 편할 거라 봤어요?",
+    "followTarget": "연락할 때 가장 신경 쓰는 건 뭐예요?"
+  },
+  {
+    "id": "couple-012",
+    "pack": "couple",
+    "level": 1,
+    "a": "잠들 때까지 통화",
+    "b": "각자 푹 자기",
+    "followWrong": "밤 시간 습관을 어떻게 짐작했어요?",
+    "followTarget": "자기 전 꼭 하는 습관이 있어요?"
+  },
+  {
+    "id": "couple-013",
+    "pack": "couple",
+    "level": 1,
+    "a": "아침 안부 톡",
+    "b": "퇴근 후 안부 통화",
+    "followWrong": "하루 중 안부 타이밍을 어떻게 봤어요?",
+    "followTarget": "안부 인사에 자주 쓰는 말이 있어요?"
+  },
+  {
+    "id": "couple-014",
+    "pack": "couple",
+    "level": 1,
+    "a": "기념일 크게 챙기기",
+    "b": "기념일 소박하게",
+    "followWrong": "기념일에 얼마나 공들일 거라 봤어요?",
+    "followTarget": "가장 기억에 남는 기념일은 언제예요?"
+  },
+  {
+    "id": "couple-015",
+    "pack": "couple",
+    "level": 1,
+    "a": "100일 단위로 챙기기",
+    "b": "1년 기념일만 챙기기",
+    "followWrong": "기념일 달력을 어떻게 짐작했어요?",
+    "followTarget": "꼭 챙기고 싶은 기념일은 뭐예요?"
+  },
+  {
+    "id": "couple-016",
+    "pack": "couple",
+    "level": 1,
+    "a": "기념일 이벤트 직접",
+    "b": "기념일 맛집 예약",
+    "followWrong": "직접 준비하는 타입일 거라 봤어요?",
+    "followTarget": "이벤트 준비해본 가장 큰 계획은 뭐예요?"
+  },
+  {
+    "id": "couple-017",
+    "pack": "couple",
+    "level": 1,
+    "a": "손편지 한 장",
+    "b": "작은 선물 하나",
+    "followWrong": "마음을 전하는 방식을 뭐라 짐작했어요?",
+    "followTarget": "마지막으로 편지를 쓴 게 언제예요?"
+  },
+  {
+    "id": "couple-018",
+    "pack": "couple",
+    "level": 1,
+    "a": "선물은 실용템",
+    "b": "선물은 감성템",
+    "followWrong": "선물 고르는 기준을 어떻게 봤어요?",
+    "followTarget": "받아서 가장 잘 쓴 선물은 뭐예요?"
+  },
+  {
+    "id": "couple-019",
+    "pack": "couple",
+    "level": 1,
+    "a": "꽃 선물",
+    "b": "간식 선물",
+    "followWrong": "꽃과 간식 중 뭐가 더 어울린다 봤어요?",
+    "followTarget": "받고 싶은 간식 선물이 있어요?"
+  },
+  {
+    "id": "couple-020",
+    "pack": "couple",
+    "level": 1,
+    "a": "포장 정성껏",
+    "b": "포장은 간단히",
+    "followWrong": "선물 포장에 신경 쓸 사람이라 봤어요?",
+    "followTarget": "선물 줄 때 가장 설레는 순간은 언제예요?"
+  },
+  {
+    "id": "couple-021",
+    "pack": "couple",
+    "level": 1,
+    "a": "사랑한다 자주 말하기",
+    "b": "행동으로 은근히",
+    "followWrong": "애정 표현 방식을 어느 쪽이라 봤어요?",
+    "followTarget": "어떤 표현을 들을 때 가장 좋아요?"
+  },
+  {
+    "id": "couple-022",
+    "pack": "couple",
+    "level": 1,
+    "a": "깜짝 도시락",
+    "b": "깜짝 마중",
+    "followWrong": "깜짝 이벤트 스타일을 어떻게 상상했어요?",
+    "followTarget": "깜짝 이벤트 받은 가장 좋은 기억은요?"
+  },
+  {
+    "id": "couple-023",
+    "pack": "couple",
+    "level": 1,
+    "a": "같이 요리하기",
+    "b": "한 명 요리 한 명 설거지",
+    "followWrong": "주방 풍경을 어떻게 그렸어요?",
+    "followTarget": "둘이 만들어본 최고의 요리는 뭐예요?"
+  },
+  {
+    "id": "couple-024",
+    "pack": "couple",
+    "level": 1,
+    "a": "여행 숙소에 투자",
+    "b": "여행 맛집에 투자",
+    "followWrong": "여행 예산을 어디 쓸 거라 짐작했어요?",
+    "followTarget": "여행 중 가장 아깝지 않은 지출은요?"
+  },
+  {
+    "id": "couple-025",
+    "pack": "couple",
+    "level": 1,
+    "a": "렌터카 여행",
+    "b": "뚜벅이 여행",
+    "followWrong": "여행 이동 방식을 어떻게 짐작했어요?",
+    "followTarget": "이동 중 기억에 남는 풍경이 있어요?"
+  },
+  {
+    "id": "couple-026",
+    "pack": "couple",
+    "level": 1,
+    "a": "국내 소도시 여행",
+    "b": "해외 대도시 여행",
+    "followWrong": "다음 여행지를 어떤 곳으로 봤어요?",
+    "followTarget": "다음에 꼭 가고 싶은 도시가 어디예요?"
+  },
+  {
+    "id": "couple-027",
+    "pack": "couple",
+    "level": 1,
+    "a": "같은 취미 공유",
+    "b": "서로 다른 취미",
+    "followWrong": "둘의 취미가 겹칠 거라 봤어요?",
+    "followTarget": "상대 취미 중 해보고 싶은 게 있어요?"
+  },
+  {
+    "id": "couple-028",
+    "pack": "couple",
+    "level": 1,
+    "a": "주말 늦잠 같이",
+    "b": "주말 일찍 나들이",
+    "followWrong": "주말 아침 모습을 어떻게 그렸어요?",
+    "followTarget": "주말 아침 최고의 시작은 뭐예요?"
+  },
+  {
+    "id": "couple-029",
+    "pack": "couple",
+    "level": 1,
+    "a": "커플 사진 SNS 공개",
+    "b": "커플 사진은 비공개",
+    "followWrong": "SNS 공개 여부를 어떻게 짐작했어요?",
+    "followTarget": "SNS에 올리고 싶은 순간은 어떤 때예요?"
+  },
+  {
+    "id": "couple-030",
+    "pack": "couple",
+    "level": 1,
+    "a": "같이 장보기",
+    "b": "장은 한 명이 보기",
+    "followWrong": "장보는 모습을 어떻게 상상했어요?",
+    "followTarget": "장보다가 꼭 사게 되는 건 뭐예요?"
+  },
+  {
+    "id": "couple-031",
+    "pack": "couple",
+    "level": 1,
+    "a": "영화는 번갈아 고르기",
+    "b": "영화는 합의해서 고르기",
+    "followWrong": "영화 고를 때 누가 양보할 거라 봤어요?",
+    "followTarget": "함께 본 영화 중 최고작은 뭐예요?"
+  },
+  {
+    "id": "couple-032",
+    "pack": "couple",
+    "level": 1,
+    "a": "퇴근길 마중 나가기",
+    "b": "집에서 기다리기",
+    "followWrong": "퇴근 시간 모습을 어떻게 상상했어요?",
+    "followTarget": "퇴근길에 가장 반가운 순간은 언제예요?"
+  },
+  {
+    "id": "couple-033",
+    "pack": "couple",
+    "level": 1,
+    "a": "새 맛집 개척",
+    "b": "단골집 고정",
+    "followWrong": "맛집 고르는 성향을 어떻게 봤어요?",
+    "followTarget": "둘만의 단골집이 있어요?"
+  },
+  {
+    "id": "couple-034",
+    "pack": "couple",
+    "level": 1,
+    "a": "야식 같이 먹기",
+    "b": "야식은 각자",
+    "followWrong": "밤에 출출할 때 모습은 어땠을 거 같아요?",
+    "followTarget": "같이 먹은 야식 중 최고는 뭐예요?"
+  },
+  {
+    "id": "couple-035",
+    "pack": "couple",
+    "level": 1,
+    "a": "영상통화",
+    "b": "음성통화",
+    "followWrong": "얼굴 보는 통화를 선호할 거라 봤어요?",
+    "followTarget": "통화하면서 같이 하는 일이 있어요?"
+  },
+  {
+    "id": "couple-036",
+    "pack": "couple",
+    "level": 1,
+    "a": "같이 보는 예능",
+    "b": "같이 하는 게임",
+    "followWrong": "함께 노는 방식을 뭐라 짐작했어요?",
+    "followTarget": "같이 하면 시간 가는 줄 모르는 건요?"
+  },
+  {
+    "id": "couple-037",
+    "pack": "couple",
+    "level": 1,
+    "a": "커플 앱으로 기록",
+    "b": "추억은 기억 속에",
+    "followWrong": "기록하는 걸 즐길 거라 봤어요?",
+    "followTarget": "기록해두고 싶은 순간은 뭐예요?"
+  },
+  {
+    "id": "couple-038",
+    "pack": "couple",
+    "level": 1,
+    "a": "데이트 중 폰 OK",
+    "b": "데이트 중 폰 넣기",
+    "followWrong": "데이트 중 폰 사용을 어떻게 봤어요?",
+    "followTarget": "폰 없이 보내고 싶은 시간은 언제예요?"
+  },
+  {
+    "id": "couple-039",
+    "pack": "couple",
+    "level": 1,
+    "a": "비 오는 날 데이트",
+    "b": "맑은 날 데이트",
+    "followWrong": "날씨 취향을 어떻게 짐작했어요?",
+    "followTarget": "비 오는 날 꼭 하고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "couple-040",
+    "pack": "couple",
+    "level": 1,
+    "a": "추억의 장소 재방문",
+    "b": "새로운 장소 개척",
+    "followWrong": "데이트 장소 취향을 어떻게 봤어요?",
+    "followTarget": "다시 가고 싶은 추억의 장소는 어디예요?"
+  },
+  {
+    "id": "couple-041",
+    "pack": "couple",
+    "level": 2,
+    "a": "싸우면 만나서 풀기",
+    "b": "싸우면 톡으로 풀기",
+    "followWrong": "다툼 후 풀기 방식을 어떻게 짐작했어요?",
+    "followTarget": "톡보다 얼굴이 나은 이유가 있어요?"
+  },
+  {
+    "id": "couple-042",
+    "pack": "couple",
+    "level": 2,
+    "a": "먼저 사과하기",
+    "b": "상대 사과 기다리기",
+    "followWrong": "화해의 첫 걸음을 누가 뗄 거라 봤어요?",
+    "followTarget": "먼저 사과하기까지 시간이 얼마나 걸려요?"
+  },
+  {
+    "id": "couple-043",
+    "pack": "couple",
+    "level": 2,
+    "a": "싸운 뒤 선물로 풀기",
+    "b": "싸운 뒤 대화로 풀기",
+    "followWrong": "화해 방식이 어느 쪽이라 짐작했어요?",
+    "followTarget": "화해에 가장 효과적이었던 말은 뭐예요?"
+  },
+  {
+    "id": "couple-044",
+    "pack": "couple",
+    "level": 2,
+    "a": "화나면 말수 줄이기",
+    "b": "화나면 쏟아내기",
+    "followWrong": "화났을 때 모습을 어떻게 상상했어요?",
+    "followTarget": "화가 날 때 마음 진정 방법은 뭐예요?"
+  },
+  {
+    "id": "couple-045",
+    "pack": "couple",
+    "level": 2,
+    "a": "싸울 땐 잠시 피하기",
+    "b": "싸울 땐 끝까지 대화",
+    "followWrong": "다툼 중에 자리를 지킬 거라 봤어요?",
+    "followTarget": "잠시 쉬자고 하려면 뭐라고 말할래요?"
+  },
+  {
+    "id": "couple-046",
+    "pack": "couple",
+    "level": 2,
+    "a": "생활비 통합 관리",
+    "b": "생활비 각자 관리",
+    "followWrong": "돈 관리 방식을 어느 쪽이라 봤어요?",
+    "followTarget": "통합 혹은 각자 관리가 좋은 이유는요?"
+  },
+  {
+    "id": "couple-047",
+    "pack": "couple",
+    "level": 2,
+    "a": "생활비 반반",
+    "b": "생활비 소득 비례",
+    "followWrong": "공평함의 기준을 어떻게 짐작했어요?",
+    "followTarget": "돈 나누는 기준에서 가장 중요한 건요?"
+  },
+  {
+    "id": "couple-048",
+    "pack": "couple",
+    "level": 2,
+    "a": "가계부 같이 쓰기",
+    "b": "큰 지출만 공유",
+    "followWrong": "지출 공유 정도를 어떻게 봤어요?",
+    "followTarget": "같이 가계부를 쓴다면 어떻게 쓸까요?"
+  },
+  {
+    "id": "couple-049",
+    "pack": "couple",
+    "level": 2,
+    "a": "집안일 칼같이 분담",
+    "b": "보이는 사람이 하기",
+    "followWrong": "집안일 분담 스타일을 어떻게 짐작했어요?",
+    "followTarget": "가장 맡기 싫은 집안일은 뭐예요?"
+  },
+  {
+    "id": "couple-050",
+    "pack": "couple",
+    "level": 2,
+    "a": "요리 담당",
+    "b": "설거지 담당",
+    "followWrong": "주방에서 맡을 역할을 뭐라 봤어요?",
+    "followTarget": "요리나 설거지가 편한 이유가 있어요?"
+  },
+  {
+    "id": "couple-051",
+    "pack": "couple",
+    "level": 2,
+    "a": "집은 깔끔 우선",
+    "b": "집은 편안 우선",
+    "followWrong": "집 정리 기준을 어떻게 짐작했어요?",
+    "followTarget": "집에서 절대 양보 못 하는 건 뭐예요?"
+  },
+  {
+    "id": "couple-052",
+    "pack": "couple",
+    "level": 2,
+    "a": "인테리어 내 취향",
+    "b": "인테리어 상대 취향",
+    "followWrong": "집 꾸미기에서 누가 양보할 거라 봤어요?",
+    "followTarget": "꿈꾸는 거실 모습을 말해볼래요?"
+  },
+  {
+    "id": "couple-053",
+    "pack": "couple",
+    "level": 2,
+    "a": "휴일엔 늘 함께",
+    "b": "휴일엔 각자 시간",
+    "followWrong": "쉬는 날 보내는 법을 어떻게 짐작했어요?",
+    "followTarget": "휴일에 혼자 하고 싶은 일은 뭐예요?"
+  },
+  {
+    "id": "couple-054",
+    "pack": "couple",
+    "level": 2,
+    "a": "혼자만의 시간 자주",
+    "b": "항상 함께하기",
+    "followWrong": "혼자 있는 시간 필요를 어떻게 봤어요?",
+    "followTarget": "혼자 충전하는 나만의 방법이 있어요?"
+  },
+  {
+    "id": "couple-055",
+    "pack": "couple",
+    "level": 2,
+    "a": "친구 모임 자주",
+    "b": "둘만의 시간 우선",
+    "followWrong": "친구와 연인 사이 균형을 어떻게 봤어요?",
+    "followTarget": "친구 약속과 둘 약속이 겹치면 어떻게요?"
+  },
+  {
+    "id": "couple-056",
+    "pack": "couple",
+    "level": 2,
+    "a": "상대 모임에 동행",
+    "b": "각자 모임은 따로",
+    "followWrong": "상대 모임에 따라갈 거라 짐작했어요?",
+    "followTarget": "동행해서 좋았던 모임이 있어요?"
+  },
+  {
+    "id": "couple-057",
+    "pack": "couple",
+    "level": 2,
+    "a": "연락 안 되면 기다림",
+    "b": "연락 안 되면 재확인",
+    "followWrong": "연락이 끊겼을 때 반응을 어떻게 봤어요?",
+    "followTarget": "연락이 안 될 때 어떤 생각이 들어요?"
+  },
+  {
+    "id": "couple-058",
+    "pack": "couple",
+    "level": 2,
+    "a": "위치 공유 OK",
+    "b": "위치 공유는 부담",
+    "followWrong": "위치 공유에 대한 태도를 어떻게 봤어요?",
+    "followTarget": "위치 공유가 편하거나 불편한 이유는요?"
+  },
+  {
+    "id": "couple-059",
+    "pack": "couple",
+    "level": 2,
+    "a": "하루 일과 다 공유",
+    "b": "중요한 것만 공유",
+    "followWrong": "일과 공유 정도를 어느 쪽이라 짐작했어요?",
+    "followTarget": "오늘 있었던 일 중 꼭 말하는 건 뭐예요?"
+  },
+  {
+    "id": "couple-060",
+    "pack": "couple",
+    "level": 2,
+    "a": "데이트 통장 만들기",
+    "b": "그때그때 계산",
+    "followWrong": "데이트 비용 방식을 어떻게 짐작했어요?",
+    "followTarget": "데이트 통장이 있다면 얼마씩 모을래요?"
+  },
+  {
+    "id": "couple-061",
+    "pack": "couple",
+    "level": 2,
+    "a": "선물 예산 정해두기",
+    "b": "선물은 마음 가는 대로",
+    "followWrong": "선물 지출을 계획하는 편이라 봤어요?",
+    "followTarget": "가장 공들여 고른 선물은 뭐예요?"
+  },
+  {
+    "id": "couple-062",
+    "pack": "couple",
+    "level": 2,
+    "a": "비싼 선물 가끔",
+    "b": "소소한 선물 자주",
+    "followWrong": "선물 주는 빈도를 어떻게 짐작했어요?",
+    "followTarget": "받아서 가장 감동한 소소한 선물은요?"
+  },
+  {
+    "id": "couple-063",
+    "pack": "couple",
+    "level": 2,
+    "a": "생일은 당일 칼같이",
+    "b": "생일은 주간 길게",
+    "followWrong": "생일 챙기는 방식을 어떻게 봤어요?",
+    "followTarget": "생일에 가장 받고 싶은 하루는 어떤 거예요?"
+  },
+  {
+    "id": "couple-064",
+    "pack": "couple",
+    "level": 2,
+    "a": "여행 중 의견 나뉘면 양보",
+    "b": "여행 중 끝까지 조율",
+    "followWrong": "여행 중 의견 충돌 때 반응을 어떻게 봤어요?",
+    "followTarget": "여행 중 의견이 갈렸던 적이 있어요?"
+  },
+  {
+    "id": "couple-065",
+    "pack": "couple",
+    "level": 2,
+    "a": "여행 짐 내가 다 챙기기",
+    "b": "여행 짐 각자 챙기기",
+    "followWrong": "짐 챙기는 모습을 어떻게 상상했어요?",
+    "followTarget": "여행 짐에서 절대 빠지지 않는 건요?"
+  },
+  {
+    "id": "couple-066",
+    "pack": "couple",
+    "level": 2,
+    "a": "여행 경비 공동 관리",
+    "b": "여행 경비 각자 부담",
+    "followWrong": "여행 돈 계산 방식을 어떻게 짐작했어요?",
+    "followTarget": "여행 중 돈 쓸 때 기준이 뭐예요?"
+  },
+  {
+    "id": "couple-067",
+    "pack": "couple",
+    "level": 2,
+    "a": "여행 예약은 내가",
+    "b": "여행 예약은 상대가",
+    "followWrong": "여행 준비 역할을 누가 맡을 거라 봤어요?",
+    "followTarget": "예약할 때 가장 신경 쓰는 건 뭐예요?"
+  },
+  {
+    "id": "couple-068",
+    "pack": "couple",
+    "level": 2,
+    "a": "퇴근 후 집에서 데이트",
+    "b": "퇴근 후 각자 쉬기",
+    "followWrong": "평일 저녁 모습을 어떻게 짐작했어요?",
+    "followTarget": "평일 저녁에 가장 바라는 건 뭐예요?"
+  },
+  {
+    "id": "couple-069",
+    "pack": "couple",
+    "level": 2,
+    "a": "매일 보는 사이",
+    "b": "일주일에 몇 번 보는 사이",
+    "followWrong": "만남 빈도를 어느 쪽이라 짐작했어요?",
+    "followTarget": "적당하다고 느끼는 만남 횟수는요?"
+  },
+  {
+    "id": "couple-070",
+    "pack": "couple",
+    "level": 2,
+    "a": "양가 모임 자주",
+    "b": "양가 모임 가끔",
+    "followWrong": "양가 모임 횟수를 어떻게 봤어요?",
+    "followTarget": "양가 모임에서 가장 편한 순간은 언제예요?"
+  },
+  {
+    "id": "couple-071",
+    "pack": "couple",
+    "level": 2,
+    "a": "명절엔 양가 번갈아",
+    "b": "명절엔 우리끼리 여행",
+    "followWrong": "명절 보내는 방식을 어떻게 짐작했어요?",
+    "followTarget": "명절에 꼭 하고 싶은 일이 있어요?"
+  },
+  {
+    "id": "couple-072",
+    "pack": "couple",
+    "level": 2,
+    "a": "내 약점 먼저 털어놓기",
+    "b": "상대가 알아채게 두기",
+    "followWrong": "약점 이야기를 먼저 꺼낼 거라 봤어요?",
+    "followTarget": "약점을 털어놓았을 때 상대 반응은요?"
+  },
+  {
+    "id": "couple-073",
+    "pack": "couple",
+    "level": 2,
+    "a": "칭찬 자주 하기",
+    "b": "고마움 가끔 크게",
+    "followWrong": "칭찬 빈도를 어떻게 짐작했어요?",
+    "followTarget": "가장 기억에 남는 칭찬 한마디는요?"
+  },
+  {
+    "id": "couple-074",
+    "pack": "couple",
+    "level": 2,
+    "a": "고마우면 말로 표현",
+    "b": "고마우면 행동으로 갚기",
+    "followWrong": "고마움 표현법을 어느 쪽이라 봤어요?",
+    "followTarget": "고마움을 표현한 가장 좋은 기억은요?"
+  },
+  {
+    "id": "couple-075",
+    "pack": "couple",
+    "level": 2,
+    "a": "취침 시간 맞추기",
+    "b": "각자 패턴 유지",
+    "followWrong": "수면 습관 맞추기에 대해 어떻게 봤어요?",
+    "followTarget": "맞추기 어려운 생활 습관이 있어요?"
+  },
+  {
+    "id": "couple-076",
+    "pack": "couple",
+    "level": 2,
+    "a": "TV 보며 대화",
+    "b": "각자 폰 하며 조용히",
+    "followWrong": "같이 있을 때 풍경을 어떻게 상상했어요?",
+    "followTarget": "가장 편안하다 느낀 둘만의 시간은요?"
+  },
+  {
+    "id": "couple-077",
+    "pack": "couple",
+    "level": 2,
+    "a": "일정 캘린더 공유",
+    "b": "일정은 그때그때 물어보기",
+    "followWrong": "서로 일정을 공유하는 편이라 봤어요?",
+    "followTarget": "일정 공유가 도움 된 경험이 있어요?"
+  },
+  {
+    "id": "couple-078",
+    "pack": "couple",
+    "level": 2,
+    "a": "고칠 점 서로 말하기",
+    "b": "있는 그대로 받아주기",
+    "followWrong": "서로를 대하는 태도를 어떻게 짐작했어요?",
+    "followTarget": "말해줘서 고마웠던 조언이 있어요?"
+  },
+  {
+    "id": "couple-079",
+    "pack": "couple",
+    "level": 2,
+    "a": "데이트 약속 일찍 잡기",
+    "b": "데이트 약속 당일 잡기",
+    "followWrong": "약속 잡는 시점을 어떻게 짐작했어요?",
+    "followTarget": "갑작스러운 약속이 반가웠던 적 있어요?"
+  },
+  {
+    "id": "couple-080",
+    "pack": "couple",
+    "level": 2,
+    "a": "집들이 자주 열기",
+    "b": "집은 둘만의 공간",
+    "followWrong": "손님 초대에 대한 태도를 어떻게 봤어요?",
+    "followTarget": "집에 초대하고 싶은 사람은 누구예요?"
+  },
+  {
+    "id": "couple-081",
+    "pack": "couple",
+    "level": 3,
+    "a": "승진 위해 주말부부",
+    "b": "곁에서 낮은 연봉",
+    "followWrong": "커리어와 함께함 중 뭘 우선할 거라 봤어요?",
+    "followTarget": "주말부부를 고민한다면 가장 걱정은요?"
+  },
+  {
+    "id": "couple-082",
+    "pack": "couple",
+    "level": 3,
+    "a": "꿈 위해 1년 떨어지기",
+    "b": "꿈 미루고 함께하기",
+    "followWrong": "꿈과 함께함 사이에서 뭘 고를 거라 봤어요?",
+    "followTarget": "그 선택 뒤에 상대에게 바랄 건 뭐예요?"
+  },
+  {
+    "id": "couple-083",
+    "pack": "couple",
+    "level": 3,
+    "a": "상대 직장 따라 이사",
+    "b": "내 직장 위해 이사 부탁",
+    "followWrong": "이사 문제에서 누가 양보할 거라 봤어요?",
+    "followTarget": "이사 결정 때 가장 중요한 기준은요?"
+  },
+  {
+    "id": "couple-084",
+    "pack": "couple",
+    "level": 3,
+    "a": "반려동물 함께 키우기",
+    "b": "둘만의 생활 즐기기",
+    "followWrong": "둘의 생활에 식구를 더할 거라 봤어요?",
+    "followTarget": "같이 키운다면 어떤 동물이 좋아요?"
+  },
+  {
+    "id": "couple-085",
+    "pack": "couple",
+    "level": 3,
+    "a": "결혼 전 동거",
+    "b": "결혼 후 동거",
+    "followWrong": "함께 살기 시점을 어느 쪽이라 봤어요?",
+    "followTarget": "같이 살기 전 꼭 확인할 건 뭐예요?"
+  },
+  {
+    "id": "couple-086",
+    "pack": "couple",
+    "level": 3,
+    "a": "큰 결혼식",
+    "b": "작은 결혼식",
+    "followWrong": "결혼식 규모를 어떻게 상상했어요?",
+    "followTarget": "결혼식에서 가장 중요한 한 가지는요?"
+  },
+  {
+    "id": "couple-087",
+    "pack": "couple",
+    "level": 3,
+    "a": "돈 문제 전부 공개",
+    "b": "각자 비상금 따로",
+    "followWrong": "돈 앞에서 얼마나 투명할 거라 봤어요?",
+    "followTarget": "비상금이 꼭 필요하다면 이유는 뭐예요?"
+  },
+  {
+    "id": "couple-088",
+    "pack": "couple",
+    "level": 3,
+    "a": "큰 대출 함께 짊어지기",
+    "b": "각자 몫만 책임지기",
+    "followWrong": "큰 빚 앞에서 어떤 태도일 거라 봤어요?",
+    "followTarget": "큰 결정 전에 꼭 같이 따질 건 뭐예요?"
+  },
+  {
+    "id": "couple-089",
+    "pack": "couple",
+    "level": 3,
+    "a": "완전 솔직한 관계",
+    "b": "배려의 작은 비밀",
+    "followWrong": "솔직함 기준을 어느 정도라 짐작했어요?",
+    "followTarget": "솔직히 말해서 오히려 좋았던 적 있어요?"
+  },
+  {
+    "id": "couple-090",
+    "pack": "couple",
+    "level": 3,
+    "a": "둘이 하나처럼",
+    "b": "각자 개인으로",
+    "followWrong": "둘의 거리감을 어떻게 짐작했어요?",
+    "followTarget": "가까워도 지키고 싶은 나만의 영역은요?"
+  },
+  {
+    "id": "couple-091",
+    "pack": "couple",
+    "level": 3,
+    "a": "아플 땐 곁 지키기",
+    "b": "일 지키며 돕기",
+    "followWrong": "상대가 아플 때 선택을 어떻게 봤어요?",
+    "followTarget": "아플 때 상대에게 가장 바라는 건 뭐예요?"
+  },
+  {
+    "id": "couple-092",
+    "pack": "couple",
+    "level": 3,
+    "a": "설렘 오래가는 관계",
+    "b": "편안함 깊은 관계",
+    "followWrong": "관계에서 더 소중한 걸 뭐라 봤어요?",
+    "followTarget": "오래 가려면 가장 필요한 건 뭐라 생각해요?"
+  },
+  {
+    "id": "couple-093",
+    "pack": "couple",
+    "level": 3,
+    "a": "집 마련에 올인",
+    "b": "경험에 투자하기",
+    "followWrong": "10년 뒤 돈 쓰는 방향을 어떻게 봤어요?",
+    "followTarget": "10년 뒤 가장 이루고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "couple-094",
+    "pack": "couple",
+    "level": 3,
+    "a": "가족 일엔 부모 도리 먼저",
+    "b": "가족 일도 우리 둘 먼저",
+    "followWrong": "가족 문제에서 우선순위를 어떻게 짐작했어요?",
+    "followTarget": "양가 일로 의견이 갈리면 어떻게 할래요?"
+  },
+  {
+    "id": "couple-095",
+    "pack": "couple",
+    "level": 3,
+    "a": "노후엔 시골에서 둘이",
+    "b": "노후엔 도시에서 가족 곁",
+    "followWrong": "노후 생활을 어떻게 그렸을 거라 봤어요?",
+    "followTarget": "노후에 가장 지키고 싶은 일상은요?"
+  },
+  {
+    "id": "couple-096",
+    "pack": "couple",
+    "level": 3,
+    "a": "나 성장 위해 홀로 시간",
+    "b": "함께 성장 위해 시간 쪼개기",
+    "followWrong": "성장과 함께함 중 뭘 택할 거라 봤어요?",
+    "followTarget": "혼자 시간이 필요하다면 어떻게 말할래요?"
+  },
+  {
+    "id": "couple-097",
+    "pack": "couple",
+    "level": 3,
+    "a": "기쁨을 함께하는 사람",
+    "b": "슬픔을 함께하는 사람",
+    "followWrong": "어떤 순간 곁에 있어주길 바란다 봤어요?",
+    "followTarget": "슬플 때 상대가 어떻게 해주면 좋아요?"
+  },
+  {
+    "id": "couple-098",
+    "pack": "couple",
+    "level": 3,
+    "a": "서로 닮아가는 관계",
+    "b": "달라서 보완하는 관계",
+    "followWrong": "둘의 관계를 어느 쪽에 가깝다 봤어요?",
+    "followTarget": "서로 닮아간 점이 있다면 뭐예요?"
+  },
+  {
+    "id": "couple-099",
+    "pack": "couple",
+    "level": 3,
+    "a": "한 명이 육아 전념",
+    "b": "둘 다 일 유지",
+    "followWrong": "육아와 일의 균형을 어떻게 짐작했어요?",
+    "followTarget": "육아 분담에서 가장 중요한 건 뭐예요?"
+  },
+  {
+    "id": "couple-100",
+    "pack": "couple",
+    "level": 3,
+    "a": "정기적으로 관계 점검",
+    "b": "문제 생기면 그때 대화",
+    "followWrong": "관계 점검 습관을 어떻게 봤어요?",
+    "followTarget": "점검 대화를 한다면 첫 질문은 뭐예요?"
+  }
+]

@@ -718,5 +718,185 @@
     "b": "과거 그대로 받아들이기",
     "followWrong": "과거를 대하는 태도를 어떻게 봤어요?",
     "followTarget": "바꾸고 싶다면 어느 시점이에요?"
+  },
+  {
+    "id": "daily-081",
+    "pack": "daily",
+    "level": 1,
+    "a": "팥빙수",
+    "b": "아이스크림",
+    "followWrong": "디저트 취향을 어디서 짐작했어요?",
+    "followTarget": "여름이면 꼭 찾는 간식이 있어요?"
+  },
+  {
+    "id": "daily-082",
+    "pack": "daily",
+    "level": 1,
+    "a": "치킨은 양념",
+    "b": "치킨은 후라이드",
+    "followWrong": "치킨 주문하는 장면이 떠올랐어요?",
+    "followTarget": "치킨 먹을 때 꼭 곁들이는 건요?"
+  },
+  {
+    "id": "daily-083",
+    "pack": "daily",
+    "level": 1,
+    "a": "샤워는 뜨겁게",
+    "b": "샤워는 미지근하게",
+    "followWrong": "씻는 모습에서 힌트를 얻었어요?",
+    "followTarget": "샤워하다 아이디어 떠오른 적 있어요?"
+  },
+  {
+    "id": "daily-084",
+    "pack": "daily",
+    "level": 1,
+    "a": "셀카 자주 찍기",
+    "b": "풍경 사진만 찍기",
+    "followWrong": "사진 찍는 습관을 떠올렸어요?",
+    "followTarget": "폰 사진첩에 제일 많은 사진은요?"
+  },
+  {
+    "id": "daily-085",
+    "pack": "daily",
+    "level": 1,
+    "a": "마트에서 직접 장보기",
+    "b": "새벽배송으로 주문",
+    "followWrong": "장보는 방식을 어떻게 상상했어요?",
+    "followTarget": "장 볼 때 꼭 사는 물건은요?"
+  },
+  {
+    "id": "daily-086",
+    "pack": "daily",
+    "level": 1,
+    "a": "여름엔 수박",
+    "b": "겨울엔 군고구마",
+    "followWrong": "계절 간식 중 어느 쪽 같았어요?",
+    "followTarget": "그 간식과 얽힌 추억이 있어요?"
+  },
+  {
+    "id": "daily-087",
+    "pack": "daily",
+    "level": 1,
+    "a": "엘리베이터 타기",
+    "b": "계단 걸어 오르기",
+    "followWrong": "귀찮음과 부지런함 중 뭘 봤어요?",
+    "followTarget": "계단을 올랐다가 뿌듯했던 적은요?"
+  },
+  {
+    "id": "daily-088",
+    "pack": "daily",
+    "level": 1,
+    "a": "방탈출 카페",
+    "b": "보드게임 카페",
+    "followWrong": "머리 쓰는 놀이 취향을 짐작했어요?",
+    "followTarget": "거기서 맡게 되는 역할이 뭐예요?"
+  },
+  {
+    "id": "daily-089",
+    "pack": "daily",
+    "level": 2,
+    "a": "약속 전 미리 준비",
+    "b": "출발 직전 준비",
+    "followWrong": "외출 준비 시간을 어떻게 봤어요?",
+    "followTarget": "준비하다 뭔가 빠뜨린 적 있어요?"
+  },
+  {
+    "id": "daily-090",
+    "pack": "daily",
+    "level": 2,
+    "a": "선물은 실용적인 것",
+    "b": "선물은 감성적인 것",
+    "followWrong": "선물 고르는 기준을 어떻게 짐작했어요?",
+    "followTarget": "받고 제일 잘 쓴 선물은 뭐예요?"
+  },
+  {
+    "id": "daily-091",
+    "pack": "daily",
+    "level": 2,
+    "a": "고민은 혼자 정리",
+    "b": "고민은 털어놓기",
+    "followWrong": "고민이 생긴 모습을 떠올렸어요?",
+    "followTarget": "마음이 복잡할 때 첫 행동은요?"
+  },
+  {
+    "id": "daily-092",
+    "pack": "daily",
+    "level": 2,
+    "a": "할 일은 목록에 적기",
+    "b": "할 일은 머릿속에 저장",
+    "followWrong": "정리 방식을 어디서 짐작했어요?",
+    "followTarget": "깜빡해서 곤란했던 일이 있어요?"
+  },
+  {
+    "id": "daily-093",
+    "pack": "daily",
+    "level": 2,
+    "a": "취미엔 돈 아끼지 않기",
+    "b": "취미는 가성비 있게",
+    "followWrong": "취미에 쓰는 돈을 어떻게 봤어요?",
+    "followTarget": "취미로 가장 아깝지 않았던 지출은요?"
+  },
+  {
+    "id": "daily-094",
+    "pack": "daily",
+    "level": 2,
+    "a": "휴일에 밀린 일 처리",
+    "b": "휴일엔 일 생각 끊기",
+    "followWrong": "쉬는 날 마음가짐을 어떻게 봤어요?",
+    "followTarget": "휴일에 꼭 하고 싶은 한 가지는요?"
+  },
+  {
+    "id": "daily-095",
+    "pack": "daily",
+    "level": 2,
+    "a": "처음 본 사람과 수다",
+    "b": "처음엔 조용히 관찰",
+    "followWrong": "낯선 자리에서 모습이 그려졌어요?",
+    "followTarget": "처음 만나 금방 친해진 경험은요?"
+  },
+  {
+    "id": "daily-096",
+    "pack": "daily",
+    "level": 2,
+    "a": "구독 서비스 여러 개",
+    "b": "구독은 꼭 필요한 것만",
+    "followWrong": "구독 결제를 대하는 태도를 봤어요?",
+    "followTarget": "끝까지 해지 못하는 구독이 있나요?"
+  },
+  {
+    "id": "daily-097",
+    "pack": "daily",
+    "level": 3,
+    "a": "큰 도움 받고 빚진 마음",
+    "b": "도움 거절하고 혼자 버티기",
+    "followWrong": "도움을 받는 데 익숙할 거라 봤어요?",
+    "followTarget": "도움받고 오래 기억나는 순간은요?"
+  },
+  {
+    "id": "daily-098",
+    "pack": "daily",
+    "level": 3,
+    "a": "기댈 곳이 되어주는 사람",
+    "b": "기댈 곳이 있는 사람",
+    "followWrong": "주는 쪽과 받는 쪽 중 어디였어요?",
+    "followTarget": "누군가의 기댈 곳이 된 적 있어요?"
+  },
+  {
+    "id": "daily-099",
+    "pack": "daily",
+    "level": 3,
+    "a": "모두 반대하는 내 꿈",
+    "b": "모두 응원하는 남의 길",
+    "followWrong": "남의 반대에 얼마나 흔들릴 사람이에요?",
+    "followTarget": "꿈을 밀고 갈 때 버팀목은 뭐예요?"
+  },
+  {
+    "id": "daily-100",
+    "pack": "daily",
+    "level": 3,
+    "a": "불편해도 오래된 약속 지키기",
+    "b": "상황 바뀌면 약속 바꾸기",
+    "followWrong": "약속을 어떻게 대하는 사람 같았어요?",
+    "followTarget": "지키느라 힘들었던 약속이 있어요?"
   }
 ]

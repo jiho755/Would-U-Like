@@ -358,5 +358,545 @@
     "b": "각자 잘하는 일 몰아주기",
     "followWrong": "공평함의 기준을 어떻게 짐작했어요?",
     "followTarget": "우리 집 집안일 분담에서 바꾸고 싶은 점은?"
+  },
+  {
+    "id": "family-041",
+    "pack": "family",
+    "level": 1,
+    "a": "반려동물 이름 귀엽게",
+    "b": "반려동물 이름 멋있게",
+    "followWrong": "이름 짓는 감각을 어떻게 짐작했어요?",
+    "followTarget": "지어주고 싶은 반려동물 이름이 있어요?"
+  },
+  {
+    "id": "family-042",
+    "pack": "family",
+    "level": 1,
+    "a": "나들이는 공원 피크닉",
+    "b": "나들이는 박물관 구경",
+    "followWrong": "나들이 장소를 어떻게 떠올렸어요?",
+    "followTarget": "나들이에서 꼭 챙기고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "family-043",
+    "pack": "family",
+    "level": 1,
+    "a": "김밥 말기",
+    "b": "만두 빚기",
+    "followWrong": "손으로 하는 요리 중 뭐가 어울릴 것 같았어요?",
+    "followTarget": "직접 만들어 먹은 음식 중 최고는 뭐예요?"
+  },
+  {
+    "id": "family-044",
+    "pack": "family",
+    "level": 1,
+    "a": "거실에 큰 식물",
+    "b": "거실에 큰 책장",
+    "followWrong": "집 분위기 취향을 어떻게 읽었어요?",
+    "followTarget": "거실에서 가장 앉고 싶은 자리는 어디예요?"
+  },
+  {
+    "id": "family-045",
+    "pack": "family",
+    "level": 1,
+    "a": "무인도에서 집 짓기",
+    "b": "무인도에서 낚시하기",
+    "followWrong": "무인도에서 맡을 일을 어떻게 상상했어요?",
+    "followTarget": "무인도에서 첫날 제일 먼저 할 일은?"
+  },
+  {
+    "id": "family-046",
+    "pack": "family",
+    "level": 1,
+    "a": "하교길 분식 사 먹기",
+    "b": "하교길 문구점 구경",
+    "followWrong": "학교 끝난 뒤 모습을 어떻게 그렸어요?",
+    "followTarget": "하교길에 자주 들르던 곳이 있어요?"
+  },
+  {
+    "id": "family-047",
+    "pack": "family",
+    "level": 1,
+    "a": "운동회 달리기 선수",
+    "b": "운동회 응원단장",
+    "followWrong": "운동회에서 어떤 모습이었을 것 같아요?",
+    "followTarget": "운동회 때 가장 기억나는 종목은 뭐예요?"
+  },
+  {
+    "id": "family-048",
+    "pack": "family",
+    "level": 1,
+    "a": "행사 장식 꾸미기",
+    "b": "행사 음식 준비하기",
+    "followWrong": "가족 행사에서 맡을 일을 어떻게 봤어요?",
+    "followTarget": "행사 준비 중 가장 설레는 순간은 언제예요?"
+  },
+  {
+    "id": "family-049",
+    "pack": "family",
+    "level": 1,
+    "a": "반려동물과 함께 산책",
+    "b": "반려동물과 함께 낮잠",
+    "followWrong": "반려동물과 보낼 시간을 어떻게 상상했어요?",
+    "followTarget": "함께 있으면 가장 좋을 순간은 언제예요?"
+  },
+  {
+    "id": "family-050",
+    "pack": "family",
+    "level": 1,
+    "a": "방 벽지는 밝은 색",
+    "b": "방 벽지는 차분한 색",
+    "followWrong": "방 분위기를 어떤 색으로 떠올렸어요?",
+    "followTarget": "방에서 제일 바꾸고 싶은 곳은 어디예요?"
+  },
+  {
+    "id": "family-051",
+    "pack": "family",
+    "level": 1,
+    "a": "현관에 가족사진",
+    "b": "현관에 작은 화분",
+    "followWrong": "집 입구를 꾸미는 취향을 어떻게 봤어요?",
+    "followTarget": "집에 들어올 때 기분 좋아지는 건 뭐예요?"
+  },
+  {
+    "id": "family-052",
+    "pack": "family",
+    "level": 1,
+    "a": "같이 쿠키 굽기",
+    "b": "같이 피자 만들기",
+    "followWrong": "같이 만들 간식으로 뭘 골랐을 것 같아요?",
+    "followTarget": "만들 때 가장 신나는 단계는 어디예요?"
+  },
+  {
+    "id": "family-053",
+    "pack": "family",
+    "level": 1,
+    "a": "영화 볼 때 팝콘",
+    "b": "영화 볼 때 과일",
+    "followWrong": "영화 간식 취향을 어떻게 짐작했어요?",
+    "followTarget": "영화 볼 때 꼭 곁들이는 게 있어요?"
+  },
+  {
+    "id": "family-054",
+    "pack": "family",
+    "level": 1,
+    "a": "가족과 우주여행",
+    "b": "가족과 바닷속 탐험",
+    "followWrong": "상상 속 모험지를 어디로 봤어요?",
+    "followTarget": "그곳에서 가장 보고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "family-055",
+    "pack": "family",
+    "level": 1,
+    "a": "하늘 위 구름 집",
+    "b": "바닷속 유리 집",
+    "followWrong": "상상의 집 중 어디가 끌릴 것 같았어요?",
+    "followTarget": "그 집에 꼭 넣고 싶은 방은 뭐예요?"
+  },
+  {
+    "id": "family-056",
+    "pack": "family",
+    "level": 1,
+    "a": "소풍 김밥 도시락",
+    "b": "소풍 과자 가득",
+    "followWrong": "소풍 가방 속이 어땠을 것 같아요?",
+    "followTarget": "소풍 때 제일 기다렸던 건 뭐예요?"
+  },
+  {
+    "id": "family-057",
+    "pack": "family",
+    "level": 1,
+    "a": "쉬는 시간엔 운동장",
+    "b": "쉬는 시간엔 교실",
+    "followWrong": "쉬는 시간 모습이 어땠을 것 같아요?",
+    "followTarget": "쉬는 시간에 자주 하던 놀이가 있어요?"
+  },
+  {
+    "id": "family-058",
+    "pack": "family",
+    "level": 1,
+    "a": "자전거 타고 나들이",
+    "b": "걸어서 나들이",
+    "followWrong": "나들이 이동 방식은 뭘 거라 봤어요?",
+    "followTarget": "자전거나 걷기로 가고 싶은 길이 있어요?"
+  },
+  {
+    "id": "family-059",
+    "pack": "family",
+    "level": 1,
+    "a": "집 조명은 노란빛",
+    "b": "집 조명은 하얀빛",
+    "followWrong": "조명 취향을 어떻게 짐작했어요?",
+    "followTarget": "집에서 불 켜고 가장 아늑한 곳은 어디예요?"
+  },
+  {
+    "id": "family-060",
+    "pack": "family",
+    "level": 1,
+    "a": "반려동물 장난감 선물",
+    "b": "반려동물 간식 선물",
+    "followWrong": "반려동물에게 줄 선물을 뭘로 봤어요?",
+    "followTarget": "반려동물이 좋아할 선물을 상상해보면?"
+  },
+  {
+    "id": "family-061",
+    "pack": "family",
+    "level": 1,
+    "a": "국물 요리 만들기",
+    "b": "볶음 요리 만들기",
+    "followWrong": "요리 스타일이 어느 쪽일 거라 봤어요?",
+    "followTarget": "요리하며 제일 자신 있는 메뉴는 뭐예요?"
+  },
+  {
+    "id": "family-062",
+    "pack": "family",
+    "level": 1,
+    "a": "수학여행 장기자랑",
+    "b": "수학여행 조용한 관람",
+    "followWrong": "수학여행에서 어떤 모습이었을 것 같아요?",
+    "followTarget": "수학여행 중 가장 기억나는 장소는요?"
+  },
+  {
+    "id": "family-063",
+    "pack": "family",
+    "level": 1,
+    "a": "벼룩시장 구경 나들이",
+    "b": "동네 축제 구경 나들이",
+    "followWrong": "구경거리 중 뭐에 끌렸을 것 같아요?",
+    "followTarget": "구경 가서 꼭 사 오고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "family-064",
+    "pack": "family",
+    "level": 1,
+    "a": "벽에 그림 걸기",
+    "b": "벽에 선반 달기",
+    "followWrong": "벽을 꾸밀 방식을 어떻게 짐작했어요?",
+    "followTarget": "벽에 걸고 싶은 그림이나 사진은 뭐예요?"
+  },
+  {
+    "id": "family-065",
+    "pack": "family",
+    "level": 2,
+    "a": "털 날려도 함께 살기",
+    "b": "깔끔함 위해 안 키우기",
+    "followWrong": "반려동물과 집 상태 중 뭘 택했을까요?",
+    "followTarget": "반려동물을 키우는 데 가장 큰 변수는요?"
+  },
+  {
+    "id": "family-066",
+    "pack": "family",
+    "level": 2,
+    "a": "반려동물 사료는 좋은 것",
+    "b": "반려동물 사료는 가성비",
+    "followWrong": "반려동물 돈 쓰는 방식이 어때 보였어요?",
+    "followTarget": "반려동물에게 쓰고 싶은 돈의 기준은요?"
+  },
+  {
+    "id": "family-067",
+    "pack": "family",
+    "level": 2,
+    "a": "여행에 반려동물 동반",
+    "b": "여행엔 맡기고 가기",
+    "followWrong": "여행 때 반려동물을 어떻게 할 거라 봤어요?",
+    "followTarget": "동반 여행이라면 가고 싶은 곳은 어디예요?"
+  },
+  {
+    "id": "family-068",
+    "pack": "family",
+    "level": 2,
+    "a": "계절마다 집 분위기 바꾸기",
+    "b": "한번 정하면 오래 두기",
+    "followWrong": "집 꾸미는 주기를 어떻게 짐작했어요?",
+    "followTarget": "최근 집에서 바꿔본 작은 변화가 있어요?"
+  },
+  {
+    "id": "family-069",
+    "pack": "family",
+    "level": 2,
+    "a": "가구는 직접 조립",
+    "b": "가구는 설치 기사님께",
+    "followWrong": "가구를 들일 때 모습이 어떻게 그려졌어요?",
+    "followTarget": "직접 조립하다 겪은 에피소드가 있어요?"
+  },
+  {
+    "id": "family-070",
+    "pack": "family",
+    "level": 2,
+    "a": "집은 깔끔한 미니멀",
+    "b": "집은 아기자기 가득",
+    "followWrong": "집 안 물건에 대한 취향을 어떻게 봤어요?",
+    "followTarget": "절대 못 버리는 물건이 있어요?"
+  },
+  {
+    "id": "family-071",
+    "pack": "family",
+    "level": 2,
+    "a": "식사 시간은 정해두기",
+    "b": "배고플 때 각자 먹기",
+    "followWrong": "집 식사 규칙을 어느 쪽으로 봤어요?",
+    "followTarget": "식사 규칙 중 지키기 쉬운 건 뭐예요?"
+  },
+  {
+    "id": "family-072",
+    "pack": "family",
+    "level": 2,
+    "a": "집 규칙은 벽에 붙이기",
+    "b": "집 규칙은 말로 공유",
+    "followWrong": "규칙을 알리는 방식이 어떨 거라 봤어요?",
+    "followTarget": "우리 집에 꼭 필요한 규칙 하나는요?"
+  },
+  {
+    "id": "family-073",
+    "pack": "family",
+    "level": 2,
+    "a": "귀가 시간 미리 정하기",
+    "b": "늦으면 연락만 하기",
+    "followWrong": "귀가 시간에 대한 태도를 어떻게 봤어요?",
+    "followTarget": "연락 없이 늦어 걱정시킨 적 있어요?"
+  },
+  {
+    "id": "family-074",
+    "pack": "family",
+    "level": 2,
+    "a": "현관 신발 항상 정리",
+    "b": "현관 신발 편하게 두기",
+    "followWrong": "정리 습관이 현관에서도 보일 것 같았어요?",
+    "followTarget": "정리 안 돼서 곤란했던 순간이 있어요?"
+  },
+  {
+    "id": "family-075",
+    "pack": "family",
+    "level": 2,
+    "a": "행사엔 한복 입기",
+    "b": "행사엔 편한 옷 입기",
+    "followWrong": "행사 옷차림을 어떻게 떠올렸어요?",
+    "followTarget": "행사 때 입었던 옷 중 기억나는 건요?"
+  },
+  {
+    "id": "family-076",
+    "pack": "family",
+    "level": 2,
+    "a": "행사 사회 보기",
+    "b": "행사 사진 담당",
+    "followWrong": "행사에서 누구 역할을 맡을 거라 봤어요?",
+    "followTarget": "행사에서 기억에 남는 순간은 뭐예요?"
+  },
+  {
+    "id": "family-077",
+    "pack": "family",
+    "level": 2,
+    "a": "가족 잔치는 크게",
+    "b": "가족 잔치는 소박하게",
+    "followWrong": "잔치 규모 취향을 어떻게 짐작했어요?",
+    "followTarget": "잔치에서 가장 중요한 건 뭐라 생각해요?"
+  },
+  {
+    "id": "family-078",
+    "pack": "family",
+    "level": 2,
+    "a": "시험 전날 벼락치기",
+    "b": "시험 몇 주 전부터 준비",
+    "followWrong": "시험 준비 방식을 어떻게 상상했어요?",
+    "followTarget": "시험 기간에 꼭 하던 루틴이 있어요?"
+  },
+  {
+    "id": "family-079",
+    "pack": "family",
+    "level": 2,
+    "a": "방학숙제 미리 끝내기",
+    "b": "방학숙제 막판 몰아하기",
+    "followWrong": "방학숙제 모습이 어땠을 것 같아요?",
+    "followTarget": "방학숙제 중 제일 힘들던 건 뭐예요?"
+  },
+  {
+    "id": "family-080",
+    "pack": "family",
+    "level": 2,
+    "a": "반장 선거 나가기",
+    "b": "친구 응원해 주기",
+    "followWrong": "학급 활동에서 앞에 설 사람일까요?",
+    "followTarget": "학교에서 맡아본 역할이 있어요?"
+  },
+  {
+    "id": "family-081",
+    "pack": "family",
+    "level": 2,
+    "a": "나들이 도시락 직접 싸기",
+    "b": "나들이 가서 사 먹기",
+    "followWrong": "나들이 식사 준비를 어떻게 봤어요?",
+    "followTarget": "나들이 때 먹은 음식 중 최고는 뭐예요?"
+  },
+  {
+    "id": "family-082",
+    "pack": "family",
+    "level": 2,
+    "a": "주말 아침 일찍 출발",
+    "b": "주말 점심 먹고 출발",
+    "followWrong": "나들이 출발 시간을 어떻게 예상했어요?",
+    "followTarget": "일찍 출발해서 좋았던 경험이 있어요?"
+  },
+  {
+    "id": "family-083",
+    "pack": "family",
+    "level": 2,
+    "a": "사람 많아도 일단 가기",
+    "b": "사람 많으면 계획 바꾸기",
+    "followWrong": "붐비는 곳에서 어떻게 할 사람 같았어요?",
+    "followTarget": "붐비는 곳에서 겪은 일이 있나요?"
+  },
+  {
+    "id": "family-084",
+    "pack": "family",
+    "level": 2,
+    "a": "레시피 그대로 요리",
+    "b": "눈대중으로 요리",
+    "followWrong": "요리하는 손길이 어떨 거라 봤어요?",
+    "followTarget": "레시피 없이 성공한 요리가 있어요?"
+  },
+  {
+    "id": "family-085",
+    "pack": "family",
+    "level": 2,
+    "a": "요리는 한 명이 총괄",
+    "b": "요리는 다 같이 나눠서",
+    "followWrong": "요리할 때 역할 분담을 어떻게 짐작했어요?",
+    "followTarget": "요리 중 맡고 싶은 담당은 뭐예요?"
+  },
+  {
+    "id": "family-086",
+    "pack": "family",
+    "level": 2,
+    "a": "실패해도 새 요리 도전",
+    "b": "검증된 요리만 하기",
+    "followWrong": "요리 모험심이 어느 정도일 거라 봤어요?",
+    "followTarget": "요리가 망했던 재밌는 기억이 있어요?"
+  },
+  {
+    "id": "family-087",
+    "pack": "family",
+    "level": 2,
+    "a": "무인도 리더 맡기",
+    "b": "무인도 요리 맡기",
+    "followWrong": "무인도에서 어떤 역할을 할 것 같았어요?",
+    "followTarget": "무인도에서 꼭 필요한 물건 하나는요?"
+  },
+  {
+    "id": "family-088",
+    "pack": "family",
+    "level": 2,
+    "a": "10년 뒤 열어볼 편지",
+    "b": "10년 뒤 열어볼 사진첩",
+    "followWrong": "타임캡슐에 뭘 넣을 거라 봤어요?",
+    "followTarget": "10년 뒤 가족에게 꼭 전하고 싶은 말은요?"
+  },
+  {
+    "id": "family-089",
+    "pack": "family",
+    "level": 3,
+    "a": "유기동물 입양하기",
+    "b": "유기동물 봉사하기",
+    "followWrong": "동물을 돕는 방식을 어떻게 짐작했어요?",
+    "followTarget": "동물을 돕는 일에서 중요하게 보는 건요?"
+  },
+  {
+    "id": "family-090",
+    "pack": "family",
+    "level": 3,
+    "a": "넓은 집 위해 대출 감수",
+    "b": "작은 집에서 여유 있게",
+    "followWrong": "집에 대한 가치관을 어떻게 읽었어요?",
+    "followTarget": "집에서 가장 포기할 수 없는 건 뭐예요?"
+  },
+  {
+    "id": "family-091",
+    "pack": "family",
+    "level": 3,
+    "a": "가족 행사 전원 참석",
+    "b": "가족 행사 사정 우선",
+    "followWrong": "행사에 대한 책임감을 어떻게 봤어요?",
+    "followTarget": "행사 참석 기준이 있다면 뭐예요?"
+  },
+  {
+    "id": "family-092",
+    "pack": "family",
+    "level": 3,
+    "a": "규칙 어기면 약속한 벌칙",
+    "b": "규칙 어기면 대화로 풀기",
+    "followWrong": "규칙을 지키게 하는 방식을 어떻게 봤어요?",
+    "followTarget": "어릴 때 규칙 때문에 기억나는 일은요?"
+  },
+  {
+    "id": "family-093",
+    "pack": "family",
+    "level": 3,
+    "a": "공부 잘하는 학생",
+    "b": "친구 많은 학생",
+    "followWrong": "학창시절 어떤 모습이 되고 싶었을까요?",
+    "followTarget": "학창시절 가장 고마웠던 사람은 어떤 분이에요?"
+  },
+  {
+    "id": "family-094",
+    "pack": "family",
+    "level": 3,
+    "a": "학창시절로 돌아가 공부",
+    "b": "학창시절로 돌아가 놀기",
+    "followWrong": "다시 학교에 가면 뭘 할 사람 같았어요?",
+    "followTarget": "그 시절에 꼭 해보고 싶던 일은 뭐예요?"
+  },
+  {
+    "id": "family-095",
+    "pack": "family",
+    "level": 3,
+    "a": "무인도에서 모두를 이끌기",
+    "b": "무인도에서 모두를 웃기기",
+    "followWrong": "위기에서 어떤 역할을 맡을 거라 봤어요?",
+    "followTarget": "힘든 상황에서 힘이 됐던 한마디는요?"
+  },
+  {
+    "id": "family-096",
+    "pack": "family",
+    "level": 3,
+    "a": "구조선 바로 타기",
+    "b": "무인도 한 달 더 지내기",
+    "followWrong": "편안함과 추억 중 뭘 택할 사람일까요?",
+    "followTarget": "그 한 달에 꼭 남기고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "family-097",
+    "pack": "family",
+    "level": 3,
+    "a": "가족 위해 시간 먼저 쓰기",
+    "b": "내 꿈 위해 시간 먼저 쓰기",
+    "followWrong": "시간 쓰는 우선순위를 어떻게 짐작했어요?",
+    "followTarget": "꿈을 위해 가족과 나누고 싶은 말은요?"
+  },
+  {
+    "id": "family-098",
+    "pack": "family",
+    "level": 3,
+    "a": "돈은 가족 비상금으로",
+    "b": "돈은 가족 경험에 쓰기",
+    "followWrong": "가족 돈 쓰임을 어떻게 짐작했어요?",
+    "followTarget": "가족과 함께 쓰고 싶은 돈의 용도는요?"
+  },
+  {
+    "id": "family-099",
+    "pack": "family",
+    "level": 3,
+    "a": "집은 손님 자주 초대",
+    "b": "집은 가족만의 공간",
+    "followWrong": "집을 여는 정도를 어떻게 봤어요?",
+    "followTarget": "집에 초대하고 싶은 손님은 어떤 분인가요?"
+  },
+  {
+    "id": "family-100",
+    "pack": "family",
+    "level": 3,
+    "a": "받은 도움은 꼭 갚기",
+    "b": "받은 도움은 다른 이에게",
+    "followWrong": "고마움을 전하는 방식을 어떻게 봤어요?",
+    "followTarget": "최근 가장 고마웠던 도움은 뭐예요?"
   }
 ]
