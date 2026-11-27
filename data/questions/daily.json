@@ -1,0 +1,722 @@
+[
+  {
+    "id": "daily-001",
+    "pack": "daily",
+    "level": 1,
+    "a": "바다 여행",
+    "b": "산 여행",
+    "followWrong": "물이나 산 중 더 마음이 편해지는 쪽이라고 봤어요?",
+    "followTarget": "거기서 꼭 하는 일 하나만 꼽는다면?"
+  },
+  {
+    "id": "daily-002",
+    "pack": "daily",
+    "level": 1,
+    "a": "매일 매운 음식",
+    "b": "매일 순한 음식",
+    "followWrong": "매운 걸 잘 먹는 사람이라고 생각했어요?",
+    "followTarget": "매운맛에 얽힌 에피소드가 있나요?"
+  },
+  {
+    "id": "daily-003",
+    "pack": "daily",
+    "level": 1,
+    "a": "라면에 계란",
+    "b": "라면에 치즈",
+    "followWrong": "라면 끓이는 모습까지 떠올렸어요?",
+    "followTarget": "나만의 라면 레시피가 있어요?"
+  },
+  {
+    "id": "daily-004",
+    "pack": "daily",
+    "level": 1,
+    "a": "짭짤한 간식",
+    "b": "달콤한 간식",
+    "followWrong": "평소 간식 취향에서 힌트를 얻었나요?",
+    "followTarget": "지금 당장 먹고 싶은 간식은 뭐예요?"
+  },
+  {
+    "id": "daily-005",
+    "pack": "daily",
+    "level": 1,
+    "a": "집에서 영화",
+    "b": "극장에서 영화",
+    "followWrong": "집 vs 극장, 어떤 모습이 떠올랐어요?",
+    "followTarget": "영화 볼 때 꼭 챙기는 게 있나요?"
+  },
+  {
+    "id": "daily-006",
+    "pack": "daily",
+    "level": 1,
+    "a": "고기 파티",
+    "b": "해산물 파티",
+    "followWrong": "이 사람이 더 즐겁게 먹을 쪽이 어디였어요?",
+    "followTarget": "그 메뉴를 처음 맛있게 먹은 기억은요?"
+  },
+  {
+    "id": "daily-007",
+    "pack": "daily",
+    "level": 1,
+    "a": "따뜻한 커피",
+    "b": "시원한 커피",
+    "followWrong": "계절 상관없이 고를 것 같았어요?",
+    "followTarget": "한겨울에도 그 선택을 지키나요?"
+  },
+  {
+    "id": "daily-008",
+    "pack": "daily",
+    "level": 1,
+    "a": "계획 꼼꼼한 여행",
+    "b": "즉흥 여행",
+    "followWrong": "여행 스타일은 어디서 짐작했어요?",
+    "followTarget": "여행 중 계획이 틀어졌던 순간은요?"
+  },
+  {
+    "id": "daily-009",
+    "pack": "daily",
+    "level": 1,
+    "a": "강아지 키우기",
+    "b": "고양이 키우기",
+    "followWrong": "반려동물 취향을 어떻게 읽었어요?",
+    "followTarget": "같이 살면 제일 하고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "daily-010",
+    "pack": "daily",
+    "level": 1,
+    "a": "늦잠 자는 주말",
+    "b": "알찬 주말 계획",
+    "followWrong": "주말에 쉬는 모습이 어떨 것 같았어요?",
+    "followTarget": "이상적인 주말 하루를 그려보면요?"
+  },
+  {
+    "id": "daily-011",
+    "pack": "daily",
+    "level": 1,
+    "a": "평생 빵만",
+    "b": "평생 밥만",
+    "followWrong": "탄수화물 취향을 어떻게 짐작했어요?",
+    "followTarget": "그걸 고른 결정적 이유는 뭐예요?"
+  },
+  {
+    "id": "daily-012",
+    "pack": "daily",
+    "level": 1,
+    "a": "눈 오는 날",
+    "b": "비 오는 날",
+    "followWrong": "어떤 날씨를 더 좋아할 사람 같았어요?",
+    "followTarget": "그날 꼭 하는 일이 있나요?"
+  },
+  {
+    "id": "daily-013",
+    "pack": "daily",
+    "level": 1,
+    "a": "책 읽으며 쉬기",
+    "b": "영상 보며 쉬기",
+    "followWrong": "이 사람의 쉬는 방식을 어떻게 봤어요?",
+    "followTarget": "요즘 쉴 때 가장 많이 하는 건요?"
+  },
+  {
+    "id": "daily-014",
+    "pack": "daily",
+    "level": 1,
+    "a": "투명인간 되기",
+    "b": "하늘 날기",
+    "followWrong": "상상 속 이 사람은 뭘 하고 싶어 할까요?",
+    "followTarget": "그 능력으로 첫날 뭘 해볼래요?"
+  },
+  {
+    "id": "daily-015",
+    "pack": "daily",
+    "level": 1,
+    "a": "순간이동",
+    "b": "시간 멈추기",
+    "followWrong": "어떤 능력이 이 사람에게 더 필요해 보였어요?",
+    "followTarget": "그 능력을 제일 먼저 쓸 순간은요?"
+  },
+  {
+    "id": "daily-016",
+    "pack": "daily",
+    "level": 1,
+    "a": "짜장면",
+    "b": "짬뽕",
+    "followWrong": "중식 취향을 어디서 짐작했어요?",
+    "followTarget": "중식집에서 늘 시키는 조합이 있나요?"
+  },
+  {
+    "id": "daily-017",
+    "pack": "daily",
+    "level": 1,
+    "a": "부먹",
+    "b": "찍먹",
+    "followWrong": "탕수육 먹는 모습이 그려졌어요?",
+    "followTarget": "소스 문제로 의견 갈린 적 있나요?"
+  },
+  {
+    "id": "daily-018",
+    "pack": "daily",
+    "level": 1,
+    "a": "짐 가볍게 여행",
+    "b": "짐 넉넉히 여행",
+    "followWrong": "여행 가방 크기를 어떻게 예상했어요?",
+    "followTarget": "'이건 꼭 챙긴다' 하는 물건은요?"
+  },
+  {
+    "id": "daily-019",
+    "pack": "daily",
+    "level": 1,
+    "a": "분식집 투어",
+    "b": "코스 요리 한 끼",
+    "followWrong": "가성비 vs 분위기, 어느 쪽 같았어요?",
+    "followTarget": "가장 기억에 남는 한 끼는 뭐예요?"
+  },
+  {
+    "id": "daily-020",
+    "pack": "daily",
+    "level": 1,
+    "a": "도시 여행",
+    "b": "시골 여행",
+    "followWrong": "도시와 시골 중 어디가 어울린다고 봤어요?",
+    "followTarget": "그곳에서 하고 싶은 하루 코스는요?"
+  },
+  {
+    "id": "daily-021",
+    "pack": "daily",
+    "level": 1,
+    "a": "노래 부르기",
+    "b": "노래 듣기",
+    "followWrong": "노래할 때의 모습이 상상됐어요?",
+    "followTarget": "요즘 자주 듣거나 부르는 노래 분위기는요?"
+  },
+  {
+    "id": "daily-022",
+    "pack": "daily",
+    "level": 1,
+    "a": "매일 조금씩 정리",
+    "b": "몰아서 대청소",
+    "followWrong": "정리 습관을 어떻게 짐작했어요?",
+    "followTarget": "방이 제일 어질러졌던 때는 언제예요?"
+  },
+  {
+    "id": "daily-023",
+    "pack": "daily",
+    "level": 1,
+    "a": "스포 미리 알고 보기",
+    "b": "스포 절대 금지",
+    "followWrong": "결말을 못 참는 사람이라고 봤어요?",
+    "followTarget": "스포 당해서 억울했던 적 있어요?"
+  },
+  {
+    "id": "daily-024",
+    "pack": "daily",
+    "level": 1,
+    "a": "새 메뉴 도전",
+    "b": "먹던 메뉴 고정",
+    "followWrong": "음식 모험심을 어떻게 봤어요?",
+    "followTarget": "최근 도전해서 성공한 메뉴가 있어요?"
+  },
+  {
+    "id": "daily-025",
+    "pack": "daily",
+    "level": 1,
+    "a": "평생 면요리",
+    "b": "평생 밥요리",
+    "followWrong": "면이냐 밥이냐, 어떤 느낌이었어요?",
+    "followTarget": "정말 질릴 때까지 먹어본 음식은요?"
+  },
+  {
+    "id": "daily-026",
+    "pack": "daily",
+    "level": 1,
+    "a": "겨울 온천",
+    "b": "여름 계곡",
+    "followWrong": "물놀이 취향에서 어느 쪽 같았어요?",
+    "followTarget": "거기서 꼭 먹고 싶은 음식은 뭐예요?"
+  },
+  {
+    "id": "daily-027",
+    "pack": "daily",
+    "level": 1,
+    "a": "카페 투어",
+    "b": "서점 투어",
+    "followWrong": "이 사람이 오래 머물 공간은 어디였어요?",
+    "followTarget": "그곳에서 보내는 시간을 설명해줘요."
+  },
+  {
+    "id": "daily-028",
+    "pack": "daily",
+    "level": 1,
+    "a": "걸어서 이동",
+    "b": "대중교통 이동",
+    "followWrong": "이동 방식을 어떻게 짐작했어요?",
+    "followTarget": "걷기 좋았던 길이 있다면 어디예요?"
+  },
+  {
+    "id": "daily-029",
+    "pack": "daily",
+    "level": 1,
+    "a": "식후 디저트",
+    "b": "식후 산책",
+    "followWrong": "식사 후 모습이 어땠을 것 같아요?",
+    "followTarget": "식후에 꼭 하는 루틴이 있나요?"
+  },
+  {
+    "id": "daily-030",
+    "pack": "daily",
+    "level": 1,
+    "a": "한 번에 기상",
+    "b": "알람 여러 개 기상",
+    "followWrong": "아침 모습이 어떻게 상상됐어요?",
+    "followTarget": "알람 소리 설정에 철학이 있나요?"
+  },
+  {
+    "id": "daily-031",
+    "pack": "daily",
+    "level": 1,
+    "a": "캠핑",
+    "b": "호캉스",
+    "followWrong": "자연 vs 편안함, 어느 쪽 같았어요?",
+    "followTarget": "그 여행에서 가장 기대되는 순간은요?"
+  },
+  {
+    "id": "daily-032",
+    "pack": "daily",
+    "level": 1,
+    "a": "매일 같은 루틴",
+    "b": "매일 다른 하루",
+    "followWrong": "안정과 변화 중 뭘 선호할 것 같았어요?",
+    "followTarget": "요즘 하루 중 가장 좋은 시간대는요?"
+  },
+  {
+    "id": "daily-033",
+    "pack": "daily",
+    "level": 2,
+    "a": "매달 30만원 더",
+    "b": "하루 2시간 더",
+    "followWrong": "돈과 시간 중 뭘 더 귀하게 볼까요?",
+    "followTarget": "그 선택으로 제일 먼저 할 일은요?"
+  },
+  {
+    "id": "daily-034",
+    "pack": "daily",
+    "level": 2,
+    "a": "비싼 물건 하나",
+    "b": "저렴한 물건 여럿",
+    "followWrong": "소비 스타일을 어떻게 짐작했어요?",
+    "followTarget": "오래 쓴 아끼는 물건 이야기 해줄래요?"
+  },
+  {
+    "id": "daily-035",
+    "pack": "daily",
+    "level": 2,
+    "a": "지금 100만원",
+    "b": "1년 뒤 150만원",
+    "followWrong": "참을성이 있는 사람이라고 봤어요?",
+    "followTarget": "그 돈이 생기면 어디에 쓸 건가요?"
+  },
+  {
+    "id": "daily-036",
+    "pack": "daily",
+    "level": 2,
+    "a": "먼저 저축하고 쓰기",
+    "b": "쓰고 남기면 저축",
+    "followWrong": "돈 관리 습관을 어디서 짐작했어요?",
+    "followTarget": "지금 쓰는 돈 관리 방법은 뭐예요?"
+  },
+  {
+    "id": "daily-037",
+    "pack": "daily",
+    "level": 2,
+    "a": "택배 오자마자 뜯기",
+    "b": "여유 있을 때 뜯기",
+    "followWrong": "택배 상자 앞 모습을 상상했어요?",
+    "followTarget": "최근 제일 설렜던 택배는 뭐예요?"
+  },
+  {
+    "id": "daily-038",
+    "pack": "daily",
+    "level": 2,
+    "a": "사고 나서 후회",
+    "b": "안 사고 후회",
+    "followWrong": "충동 vs 신중, 어느 쪽이었나요?",
+    "followTarget": "가장 후회 없던 소비는 뭐였어요?"
+  },
+  {
+    "id": "daily-039",
+    "pack": "daily",
+    "level": 2,
+    "a": "저녁에 머리 감기",
+    "b": "아침에 머리 감기",
+    "followWrong": "씻는 루틴을 어떻게 짐작했어요?",
+    "followTarget": "씻을 때 주로 무슨 생각 해요?"
+  },
+  {
+    "id": "daily-040",
+    "pack": "daily",
+    "level": 2,
+    "a": "길 헤매는 것 즐김",
+    "b": "지도 보며 정확히",
+    "followWrong": "길을 잃으면 어떤 반응일까요?",
+    "followTarget": "길 잃었다가 발견한 좋은 곳이 있나요?"
+  },
+  {
+    "id": "daily-041",
+    "pack": "daily",
+    "level": 2,
+    "a": "영수증 꼭 챙기기",
+    "b": "영수증은 바로 버리기",
+    "followWrong": "꼼꼼한 사람이라고 봤어요?",
+    "followTarget": "챙겨둬서 덕 본 적 있어요?"
+  },
+  {
+    "id": "daily-042",
+    "pack": "daily",
+    "level": 2,
+    "a": "싫은 반찬 먼저 먹기",
+    "b": "좋은 반찬 먼저 먹기",
+    "followWrong": "식사 순서까지 상상해봤어요?",
+    "followTarget": "좋아하는 건 아껴두는 편이에요?"
+  },
+  {
+    "id": "daily-043",
+    "pack": "daily",
+    "level": 2,
+    "a": "1시간 웨이팅 맛집",
+    "b": "바로 먹는 평범한 집",
+    "followWrong": "맛집 줄 서는 모습이 그려졌어요?",
+    "followTarget": "웨이팅 끝에 먹었던 최고의 음식은요?"
+  },
+  {
+    "id": "daily-044",
+    "pack": "daily",
+    "level": 2,
+    "a": "새 제품",
+    "b": "중고 제품",
+    "followWrong": "물건에 대한 가치관을 어떻게 봤어요?",
+    "followTarget": "중고로 만난 득템 이야기 있나요?"
+  },
+  {
+    "id": "daily-045",
+    "pack": "daily",
+    "level": 2,
+    "a": "돈 써서 시간 사기",
+    "b": "직접 하고 돈 아끼기",
+    "followWrong": "배달·청소 맡기는 모습이 상상됐어요?",
+    "followTarget": "시간을 사고 싶었던 순간은 언제예요?"
+  },
+  {
+    "id": "daily-046",
+    "pack": "daily",
+    "level": 2,
+    "a": "일주일 폰 없이",
+    "b": "일주일 집 밖 금지",
+    "followWrong": "어느 쪽이 더 견디기 쉬울 것 같았어요?",
+    "followTarget": "폰 없이 가장 먼저 허전할 순간은요?"
+  },
+  {
+    "id": "daily-047",
+    "pack": "daily",
+    "level": 2,
+    "a": "하루 4시간 자고 활동",
+    "b": "푹 자고 여유롭게",
+    "followWrong": "수면과 활동 중 뭘 더 중시할까요?",
+    "followTarget": "잠 때문에 놓쳐서 아쉬웠던 건요?"
+  },
+  {
+    "id": "daily-048",
+    "pack": "daily",
+    "level": 2,
+    "a": "평생 야식 금지",
+    "b": "평생 디저트 금지",
+    "followWrong": "야식파인지 디저트파인지 짐작했어요?",
+    "followTarget": "포기하기 가장 힘든 한 가지는요?"
+  },
+  {
+    "id": "daily-049",
+    "pack": "daily",
+    "level": 2,
+    "a": "남의 의견 잘 따름",
+    "b": "내 방식대로 함",
+    "followWrong": "고집 정도를 어떻게 봤어요?",
+    "followTarget": "내 방식을 끝까지 밀어붙인 적 있나요?"
+  },
+  {
+    "id": "daily-050",
+    "pack": "daily",
+    "level": 2,
+    "a": "갈등 바로 풀기",
+    "b": "시간 두고 풀기",
+    "followWrong": "다툼 뒤 모습이 어땠을 것 같아요?",
+    "followTarget": "화가 풀릴 때까지 걸리는 시간은요?"
+  },
+  {
+    "id": "daily-051",
+    "pack": "daily",
+    "level": 2,
+    "a": "서프라이즈 받기",
+    "b": "서프라이즈 주기",
+    "followWrong": "깜짝 이벤트를 즐기는 쪽이 어디였어요?",
+    "followTarget": "가장 기억나는 서프라이즈는 뭐예요?"
+  },
+  {
+    "id": "daily-052",
+    "pack": "daily",
+    "level": 2,
+    "a": "원하는 선물 미리 말함",
+    "b": "뭘 받을지 모르는 선물",
+    "followWrong": "선물 받는 스타일을 어떻게 봤어요?",
+    "followTarget": "최고였던 선물과 그 이유는요?"
+  },
+  {
+    "id": "daily-053",
+    "pack": "daily",
+    "level": 2,
+    "a": "넓은 집, 먼 외곽",
+    "b": "좁은 집, 도심 한복판",
+    "followWrong": "공간과 편리함 중 뭘 택할까요?",
+    "followTarget": "집에서 가장 중요한 요소는 뭐예요?"
+  },
+  {
+    "id": "daily-054",
+    "pack": "daily",
+    "level": 2,
+    "a": "생각 읽기 능력",
+    "b": "미래 보기 능력",
+    "followWrong": "이 사람은 사람과 시간 중 뭘 궁금해할까요?",
+    "followTarget": "그 능력의 부작용은 뭘까요?"
+  },
+  {
+    "id": "daily-055",
+    "pack": "daily",
+    "level": 2,
+    "a": "약속 가득한 주말",
+    "b": "약속 없는 주말",
+    "followWrong": "에너지를 어디서 얻는 사람 같았어요?",
+    "followTarget": "재충전이 필요할 때 하는 일은요?"
+  },
+  {
+    "id": "daily-056",
+    "pack": "daily",
+    "level": 2,
+    "a": "10년 전으로 가기",
+    "b": "10년 후로 가기",
+    "followWrong": "과거와 미래 중 어디가 궁금할 것 같았어요?",
+    "followTarget": "거기서 제일 먼저 확인할 건 뭐예요?"
+  },
+  {
+    "id": "daily-057",
+    "pack": "daily",
+    "level": 2,
+    "a": "한 달 해외 살기",
+    "b": "한 달 시골 살기",
+    "followWrong": "낯선 환경에 대한 태도를 어떻게 봤어요?",
+    "followTarget": "그곳에서 꼭 해보고 싶은 일은요?"
+  },
+  {
+    "id": "daily-058",
+    "pack": "daily",
+    "level": 2,
+    "a": "실패해도 큰 도전",
+    "b": "안정적인 현재 유지",
+    "followWrong": "도전과 안정 중 무엇을 택할 사람인가요?",
+    "followTarget": "도전해서 얻은 것 하나만 꼽는다면?"
+  },
+  {
+    "id": "daily-059",
+    "pack": "daily",
+    "level": 2,
+    "a": "가격 안 보고 쇼핑",
+    "b": "꼼꼼히 비교 쇼핑",
+    "followWrong": "쇼핑하는 모습이 어떻게 그려졌어요?",
+    "followTarget": "최고의 가성비 쇼핑 경험이 있나요?"
+  },
+  {
+    "id": "daily-060",
+    "pack": "daily",
+    "level": 2,
+    "a": "꼼꼼히 환불 요청",
+    "b": "귀찮으면 그냥 포기",
+    "followWrong": "손해를 대하는 태도를 어떻게 짐작했어요?",
+    "followTarget": "환불이나 항의해서 해결한 적 있나요?"
+  },
+  {
+    "id": "daily-061",
+    "pack": "daily",
+    "level": 2,
+    "a": "쉬운 일부터 시작",
+    "b": "어려운 일부터 시작",
+    "followWrong": "일 처리 순서를 어디서 짐작했어요?",
+    "followTarget": "미루던 일을 해치운 비결이 있나요?"
+  },
+  {
+    "id": "daily-062",
+    "pack": "daily",
+    "level": 2,
+    "a": "모든 언어 구사",
+    "b": "모든 악기 연주",
+    "followWrong": "소통과 표현 중 뭘 더 원할까요?",
+    "followTarget": "그 능력으로 가장 하고 싶은 일은요?"
+  },
+  {
+    "id": "daily-063",
+    "pack": "daily",
+    "level": 2,
+    "a": "후기 꼼꼼히 확인",
+    "b": "직접 부딪혀 보기",
+    "followWrong": "선택 전 조사하는 편일까요, 바로 해볼까요?",
+    "followTarget": "후기를 믿었다가 실패한 적 있나요?"
+  },
+  {
+    "id": "daily-064",
+    "pack": "daily",
+    "level": 2,
+    "a": "취미 자주 바꾸기",
+    "b": "한 가지 깊게 파기",
+    "followWrong": "호기심 vs 끈기, 어느 쪽이었어요?",
+    "followTarget": "가장 오래 이어온 취미는 뭐예요?"
+  },
+  {
+    "id": "daily-065",
+    "pack": "daily",
+    "level": 3,
+    "a": "좋아하는 일, 적은 돈",
+    "b": "싫은 일, 많은 돈",
+    "followWrong": "돈과 만족 중 뭘 택할 사람이었어요?",
+    "followTarget": "돈과 하고 싶은 일 사이 기준은 뭐예요?"
+  },
+  {
+    "id": "daily-066",
+    "pack": "daily",
+    "level": 3,
+    "a": "아픈 진실 듣기",
+    "b": "달콤한 거짓말 듣기",
+    "followWrong": "솔직함을 좋아할 사람이라 봤어요?",
+    "followTarget": "진실이 아파서 힘들었던 적 있나요?"
+  },
+  {
+    "id": "daily-067",
+    "pack": "daily",
+    "level": 3,
+    "a": "한곳에 정착",
+    "b": "계속 옮겨 다니기",
+    "followWrong": "안정과 모험 중 뭘 택할 것 같았어요?",
+    "followTarget": "정착하고 싶은 곳은 어떤 곳이에요?"
+  },
+  {
+    "id": "daily-068",
+    "pack": "daily",
+    "level": 3,
+    "a": "모든 기억 선명하게",
+    "b": "힘든 기억은 흐리게",
+    "followWrong": "기억을 대하는 태도를 어떻게 봤어요?",
+    "followTarget": "잊고 싶지만 지키고 싶은 기억은요?"
+  },
+  {
+    "id": "daily-069",
+    "pack": "daily",
+    "level": 3,
+    "a": "미래를 미리 알기",
+    "b": "모르고 살기",
+    "followWrong": "불안을 어떻게 다루는 사람 같았어요?",
+    "followTarget": "알게 된다면 가장 먼저 확인할 건요?"
+  },
+  {
+    "id": "daily-070",
+    "pack": "daily",
+    "level": 3,
+    "a": "유명하지만 사생활 없음",
+    "b": "평범하지만 자유로움",
+    "followWrong": "관심과 자유 중 뭘 더 원할까요?",
+    "followTarget": "유명해지면 가장 아쉬울 점은 뭘까요?"
+  },
+  {
+    "id": "daily-071",
+    "pack": "daily",
+    "level": 3,
+    "a": "빠른 성공, 외로움",
+    "b": "느린 성공, 든든함",
+    "followWrong": "성공과 관계 중 우선순위가 어땠나요?",
+    "followTarget": "함께해서 든든했던 순간은 언제예요?"
+  },
+  {
+    "id": "daily-072",
+    "pack": "daily",
+    "level": 3,
+    "a": "손해 보는 정직",
+    "b": "이득 보는 침묵",
+    "followWrong": "원칙을 지킬 사람이라 봤어요?",
+    "followTarget": "손해를 감수하고 지킨 적 있나요?"
+  },
+  {
+    "id": "daily-073",
+    "pack": "daily",
+    "level": 3,
+    "a": "옳은 말 하는 나",
+    "b": "따뜻한 말 하는 나",
+    "followWrong": "나에 대한 기대를 어떻게 읽었어요?",
+    "followTarget": "말 한마디로 후회한 기억이 있나요?"
+  },
+  {
+    "id": "daily-074",
+    "pack": "daily",
+    "level": 3,
+    "a": "지금 고생, 확실한 미래",
+    "b": "지금 행복, 불확실한 미래",
+    "followWrong": "현재와 미래 중 어디에 걸 사람이었어요?",
+    "followTarget": "지금 포기할 수 없는 행복은 뭐예요?"
+  },
+  {
+    "id": "daily-075",
+    "pack": "daily",
+    "level": 3,
+    "a": "튼튼한 몸, 평범한 재능",
+    "b": "약한 체력, 뛰어난 재능",
+    "followWrong": "건강과 재능, 어느 쪽에 가치를 둘까요?",
+    "followTarget": "그 선택으로 달라질 일상은요?"
+  },
+  {
+    "id": "daily-076",
+    "pack": "daily",
+    "level": 3,
+    "a": "모두에게 괜찮은 사람",
+    "b": "소수에게 진짜 좋은 사람",
+    "followWrong": "넓은 관계 vs 깊은 관계, 어느 쪽 같았어요?",
+    "followTarget": "관계에서 가장 지키고 싶은 기준은요?"
+  },
+  {
+    "id": "daily-077",
+    "pack": "daily",
+    "level": 3,
+    "a": "큰 실패 한 번",
+    "b": "작은 실패 여러 번",
+    "followWrong": "실패를 겪는 방식을 어떻게 짐작했어요?",
+    "followTarget": "실패에서 배운 가장 큰 교훈은요?"
+  },
+  {
+    "id": "daily-078",
+    "pack": "daily",
+    "level": 3,
+    "a": "높은 평판, 가짜 나",
+    "b": "낮은 평판, 진짜 나",
+    "followWrong": "남의 시선을 얼마나 신경 쓰는 사람일까요?",
+    "followTarget": "있는 그대로 보여주기 어려운 순간은요?"
+  },
+  {
+    "id": "daily-079",
+    "pack": "daily",
+    "level": 3,
+    "a": "사랑받는 사람",
+    "b": "존경받는 사람",
+    "followWrong": "어떤 평가를 더 원할 사람 같았어요?",
+    "followTarget": "그 평가를 듣고 싶은 이유는 뭐예요?"
+  },
+  {
+    "id": "daily-080",
+    "pack": "daily",
+    "level": 3,
+    "a": "과거 한 가지 바꾸기",
+    "b": "과거 그대로 받아들이기",
+    "followWrong": "과거를 대하는 태도를 어떻게 봤어요?",
+    "followTarget": "바꾸고 싶다면 어느 시점이에요?"
+  }
+]

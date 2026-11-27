@@ -1,0 +1,362 @@
+[
+  {
+    "id": "church-001",
+    "pack": "church",
+    "level": 1,
+    "a": "일요일 오전 예배",
+    "b": "일요일 저녁 예배",
+    "followWrong": "예배 시간대 취향을 어떻게 짐작했어요?",
+    "followTarget": "그 시간대 예배가 좋은 이유는 뭐예요?"
+  },
+  {
+    "id": "church-002",
+    "pack": "church",
+    "level": 1,
+    "a": "수련회 새벽 산책",
+    "b": "수련회 늦잠 자유시간",
+    "followWrong": "수련회 아침 모습을 어떻게 상상했어요?",
+    "followTarget": "수련회 아침에 제일 하고 싶은 일은?"
+  },
+  {
+    "id": "church-003",
+    "pack": "church",
+    "level": 1,
+    "a": "신나는 찬양",
+    "b": "잔잔한 찬양",
+    "followWrong": "찬양 분위기 취향을 어떻게 봤어요?",
+    "followTarget": "요즘 자주 듣는 찬양이 있어요?"
+  },
+  {
+    "id": "church-004",
+    "pack": "church",
+    "level": 1,
+    "a": "교회 점심은 국밥",
+    "b": "교회 점심은 비빔밥",
+    "followWrong": "교회 식사 취향을 어떻게 짐작했어요?",
+    "followTarget": "교회에서 먹은 밥 중 최고는 뭐예요?"
+  },
+  {
+    "id": "church-005",
+    "pack": "church",
+    "level": 1,
+    "a": "소그룹 간식 담당",
+    "b": "소그룹 사진 담당",
+    "followWrong": "모임에서 맡을 역할이 뭘 거라 봤어요?",
+    "followTarget": "소그룹에서 남기고 싶은 순간은 뭐예요?"
+  },
+  {
+    "id": "church-006",
+    "pack": "church",
+    "level": 1,
+    "a": "노아의 방주 타기",
+    "b": "홍해 건너기 체험",
+    "followWrong": "모험 취향을 어떻게 짐작했어요?",
+    "followTarget": "그곳에서 가장 보고 싶은 장면은 뭐예요?"
+  },
+  {
+    "id": "church-007",
+    "pack": "church",
+    "level": 1,
+    "a": "다윗처럼 물맷돌 던지기",
+    "b": "삼손처럼 힘 세지기",
+    "followWrong": "성경 속 영웅 중 어느 쪽이 끌릴 거라 봤어요?",
+    "followTarget": "그 힘으로 제일 먼저 하고 싶은 일은?"
+  },
+  {
+    "id": "church-008",
+    "pack": "church",
+    "level": 1,
+    "a": "예배당 맨 앞자리",
+    "b": "예배당 맨 뒷자리",
+    "followWrong": "예배 자리 선택을 어떻게 짐작했어요?",
+    "followTarget": "그 자리가 편한 이유는 뭐예요?"
+  },
+  {
+    "id": "church-009",
+    "pack": "church",
+    "level": 1,
+    "a": "수련회 레크리에이션 MC",
+    "b": "수련회 조용한 관객",
+    "followWrong": "수련회 분위기에서 어떤 모습일 거라 봤어요?",
+    "followTarget": "수련회에서 가장 웃겼던 순간은 뭐예요?"
+  },
+  {
+    "id": "church-010",
+    "pack": "church",
+    "level": 1,
+    "a": "성경은 종이책으로",
+    "b": "성경은 앱으로",
+    "followWrong": "성경 읽는 방식이 어느 쪽일 거라 봤어요?",
+    "followTarget": "성경에서 좋아하는 구절이 있어요?"
+  },
+  {
+    "id": "church-011",
+    "pack": "church",
+    "level": 1,
+    "a": "광야에서 만나 먹기",
+    "b": "오병이어 도시락 먹기",
+    "followWrong": "성경 속 음식 중 어느 쪽이 궁금할 것 같았어요?",
+    "followTarget": "그 음식은 어떤 맛일 것 같아요?"
+  },
+  {
+    "id": "church-012",
+    "pack": "church",
+    "level": 1,
+    "a": "교회 합창단",
+    "b": "교회 밴드",
+    "followWrong": "교회에서 음악하는 모습을 어떻게 상상했어요?",
+    "followTarget": "교회에서 해보고 싶은 악기가 있어요?"
+  },
+  {
+    "id": "church-013",
+    "pack": "church",
+    "level": 1,
+    "a": "솔로몬 왕궁에서 하루",
+    "b": "다윗 들판에서 양치기 하루",
+    "followWrong": "성경 속 하루 중 어디가 끌릴 거라 봤어요?",
+    "followTarget": "그 하루에 가장 기대되는 건 뭐예요?"
+  },
+  {
+    "id": "church-014",
+    "pack": "church",
+    "level": 1,
+    "a": "물 위를 걷는 베드로",
+    "b": "나무에 오른 삭개오",
+    "followWrong": "성경 속 장면 중 어디에 있고 싶을 것 같았어요?",
+    "followTarget": "그 장면에서 주님께 해보고 싶은 말은?"
+  },
+  {
+    "id": "church-015",
+    "pack": "church",
+    "level": 1,
+    "a": "수련회 장소는 산속",
+    "b": "수련회 장소는 바닷가",
+    "followWrong": "수련회 장소 취향을 어떻게 짐작했어요?",
+    "followTarget": "그곳에서 제일 하고 싶은 활동은 뭐예요?"
+  },
+  {
+    "id": "church-016",
+    "pack": "church",
+    "level": 1,
+    "a": "예배 후 친교 오래",
+    "b": "예배 후 바로 귀가",
+    "followWrong": "예배 끝난 뒤 모습을 어떻게 봤어요?",
+    "followTarget": "교회 친교 시간에 주로 하는 일은?"
+  },
+  {
+    "id": "church-017",
+    "pack": "church",
+    "level": 2,
+    "a": "아침 큐티",
+    "b": "밤 큐티",
+    "followWrong": "큐티 하는 시간대를 어떻게 짐작했어요?",
+    "followTarget": "큐티가 잘 되는 나만의 방법이 있어요?"
+  },
+  {
+    "id": "church-018",
+    "pack": "church",
+    "level": 2,
+    "a": "큐티 매일 짧게",
+    "b": "큐티 주말에 길게",
+    "followWrong": "말씀 읽는 리듬이 어느 쪽일 거라 봤어요?",
+    "followTarget": "최근 큐티에서 마음에 남은 말씀은?"
+  },
+  {
+    "id": "church-019",
+    "pack": "church",
+    "level": 2,
+    "a": "소그룹에서 많이 말하기",
+    "b": "소그룹에서 주로 듣기",
+    "followWrong": "소그룹 나눔 스타일을 어떻게 봤어요?",
+    "followTarget": "소그룹에서 가장 편안했던 순간은 언제예요?"
+  },
+  {
+    "id": "church-020",
+    "pack": "church",
+    "level": 2,
+    "a": "봉사는 무대 앞에서",
+    "b": "봉사는 뒤에서 조용히",
+    "followWrong": "봉사하는 자리를 어떻게 짐작했어요?",
+    "followTarget": "봉사하면서 보람 있었던 순간은 언제예요?"
+  },
+  {
+    "id": "church-021",
+    "pack": "church",
+    "level": 2,
+    "a": "소그룹 모임은 누군가의 집",
+    "b": "소그룹 모임은 카페",
+    "followWrong": "소그룹 모임 장소 취향이 어느 쪽일 거라 봤어요?",
+    "followTarget": "소그룹 모임에서 있었던 반가운 일은?"
+  },
+  {
+    "id": "church-022",
+    "pack": "church",
+    "level": 2,
+    "a": "기도는 소리 내어",
+    "b": "기도는 조용히 속으로",
+    "followWrong": "기도하는 모습을 어떻게 상상했어요?",
+    "followTarget": "기도가 잘 되는 장소가 있어요?"
+  },
+  {
+    "id": "church-023",
+    "pack": "church",
+    "level": 2,
+    "a": "기도제목 자세히 나누기",
+    "b": "기도제목 간단히 나누기",
+    "followWrong": "기도제목 나누는 방식을 어떻게 봤어요?",
+    "followTarget": "기도제목 나눈 뒤 달라진 점이 있어요?"
+  },
+  {
+    "id": "church-024",
+    "pack": "church",
+    "level": 2,
+    "a": "수련회 밤새 수다",
+    "b": "수련회 일찍 자기",
+    "followWrong": "수련회 밤 시간을 어떻게 보낼 거라 봤어요?",
+    "followTarget": "수련회에서 밤에 나눈 이야기 중 기억나는 건?"
+  },
+  {
+    "id": "church-025",
+    "pack": "church",
+    "level": 2,
+    "a": "봉사 한 가지 꾸준히",
+    "b": "봉사 여러 개 돌아가며",
+    "followWrong": "봉사 스타일이 어느 쪽일 거라 봤어요?",
+    "followTarget": "해보고 싶은 새 봉사가 있어요?"
+  },
+  {
+    "id": "church-026",
+    "pack": "church",
+    "level": 2,
+    "a": "설교 들으며 필기",
+    "b": "설교는 귀로만 듣기",
+    "followWrong": "예배 중 모습을 어떻게 짐작했어요?",
+    "followTarget": "최근 설교에서 기억나는 한마디는?"
+  },
+  {
+    "id": "church-027",
+    "pack": "church",
+    "level": 2,
+    "a": "찬양 때 손 들고 부르기",
+    "b": "찬양 때 가만히 서서 부르기",
+    "followWrong": "찬양하는 모습이 어느 쪽일 거라 봤어요?",
+    "followTarget": "찬양할 때 가장 마음이 편한 순간은?"
+  },
+  {
+    "id": "church-028",
+    "pack": "church",
+    "level": 2,
+    "a": "소그룹 성경공부 위주",
+    "b": "소그룹 수다 교제 위주",
+    "followWrong": "소그룹에서 중요하게 보는 게 뭘 거라 봤어요?",
+    "followTarget": "소그룹에서 기대하는 시간은 어떤 거예요?"
+  },
+  {
+    "id": "church-029",
+    "pack": "church",
+    "level": 2,
+    "a": "새벽예배 한 달 도전",
+    "b": "주중 저녁 기도회 한 달",
+    "followWrong": "한 달 도전 중 어느 쪽을 고를 거라 봤어요?",
+    "followTarget": "그 도전을 하면 가장 기대되는 건 뭐예요?"
+  },
+  {
+    "id": "church-030",
+    "pack": "church",
+    "level": 2,
+    "a": "교회 행사 기획하기",
+    "b": "교회 행사 현장 스태프",
+    "followWrong": "행사에서 맡을 역할을 어떻게 짐작했어요?",
+    "followTarget": "기억에 남는 교회 행사가 있어요?"
+  },
+  {
+    "id": "church-031",
+    "pack": "church",
+    "level": 2,
+    "a": "성경 창세기부터 통독",
+    "b": "성경 끌리는 곳부터 읽기",
+    "followWrong": "성경 읽는 순서를 어떻게 짐작했어요?",
+    "followTarget": "성경에서 제일 먼저 읽고 싶은 책은?"
+  },
+  {
+    "id": "church-032",
+    "pack": "church",
+    "level": 2,
+    "a": "교회 친구와 주중에도 만나기",
+    "b": "교회 친구와 주일에만 만나기",
+    "followWrong": "교회 사람들과의 거리를 어떻게 봤어요?",
+    "followTarget": "교회 친구들과 하고 싶은 활동이 있어요?"
+  },
+  {
+    "id": "church-033",
+    "pack": "church",
+    "level": 3,
+    "a": "단기선교 한 번 크게",
+    "b": "동네 봉사 매주 꾸준히",
+    "followWrong": "섬김의 방식을 어떻게 짐작했어요?",
+    "followTarget": "그 선택에서 기대하는 만남은 뭐예요?"
+  },
+  {
+    "id": "church-034",
+    "pack": "church",
+    "level": 3,
+    "a": "한 주 조용한 묵상 시간",
+    "b": "한 주 공동체 합숙",
+    "followWrong": "쉼을 얻는 방식이 어느 쪽일 거라 봤어요?",
+    "followTarget": "그 한 주에 꼭 하고 싶은 일은 뭐예요?"
+  },
+  {
+    "id": "church-035",
+    "pack": "church",
+    "level": 3,
+    "a": "성경 속 인물과 하루 대화",
+    "b": "성경 속 장면을 직접 목격",
+    "followWrong": "성경 속 하루 중 어느 쪽이 끌릴 것 같았어요?",
+    "followTarget": "그 하루에 가장 묻고 싶은 건 뭐예요?"
+  },
+  {
+    "id": "church-036",
+    "pack": "church",
+    "level": 3,
+    "a": "힘들 땐 혼자 기도",
+    "b": "힘들 땐 소그룹에 털어놓기",
+    "followWrong": "힘든 날의 모습을 어떻게 짐작했어요?",
+    "followTarget": "힘들 때 위로가 된 한마디가 있어요?"
+  },
+  {
+    "id": "church-037",
+    "pack": "church",
+    "level": 3,
+    "a": "바울처럼 여러 도시 다니기",
+    "b": "한 곳에 오래 머물기",
+    "followWrong": "삶의 방향을 어떻게 짐작했어요?",
+    "followTarget": "그렇게 사는 모습을 한 장면으로 그려보면?"
+  },
+  {
+    "id": "church-038",
+    "pack": "church",
+    "level": 3,
+    "a": "10년 뒤 청년부 리더",
+    "b": "10년 뒤 든든한 참석자",
+    "followWrong": "교회에서의 미래 모습을 어떻게 봤어요?",
+    "followTarget": "10년 뒤 교회에서 어떤 모습이고 싶어요?"
+  },
+  {
+    "id": "church-039",
+    "pack": "church",
+    "level": 3,
+    "a": "오래 준비해 큰 일 하기",
+    "b": "지금 바로 작은 일 시작",
+    "followWrong": "도전의 타이밍을 어떻게 짐작했어요?",
+    "followTarget": "지금 바로 시작해보고 싶은 작은 일은?"
+  },
+  {
+    "id": "church-040",
+    "pack": "church",
+    "level": 3,
+    "a": "청년부 1박 대화 캠프",
+    "b": "청년부 하루 봉사 캠프",
+    "followWrong": "공동체와 보내는 시간을 어떻게 봤어요?",
+    "followTarget": "그 캠프에서 꼭 하고 싶은 활동은 뭐예요?"
+  }
+]

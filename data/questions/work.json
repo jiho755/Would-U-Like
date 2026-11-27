@@ -1,0 +1,362 @@
+[
+ {
+  "id": "work-001",
+  "pack": "work",
+  "level": 1,
+  "a": "일찍 출근 일찍 퇴근",
+  "b": "늦게 출근 늦게 퇴근",
+  "followWrong": "아침형 인간일 거라 봤어요?",
+  "followTarget": "출근 후 첫 10분은 보통 뭐 해요?"
+ },
+ {
+  "id": "work-002",
+  "pack": "work",
+  "level": 1,
+  "a": "점심은 동료와 함께",
+  "b": "점심은 혼자 조용히",
+  "followWrong": "점심시간 모습을 어떻게 봤어요?",
+  "followTarget": "혼자 먹는 점심에서 얻는 게 뭐예요?"
+ },
+ {
+  "id": "work-003",
+  "pack": "work",
+  "level": 1,
+  "a": "짧고 굵은 회의",
+  "b": "충분히 토론하는 회의",
+  "followWrong": "회의 스타일을 어떻게 짐작했어요?",
+  "followTarget": "가장 지루했던 회의는 어땠어요?"
+ },
+ {
+  "id": "work-004",
+  "pack": "work",
+  "level": 1,
+  "a": "업무는 메신저로",
+  "b": "업무는 전화로",
+  "followWrong": "메신저를 더 선호할 거라 봤어요?",
+  "followTarget": "메신저로 오해가 생긴 적 있나요?"
+ },
+ {
+  "id": "work-005",
+  "pack": "work",
+  "level": 1,
+  "a": "재택근무 풀타임",
+  "b": "사무실 출근",
+  "followWrong": "집에서 일하는 모습이 상상됐나요?",
+  "followTarget": "재택에서 제일 좋은 점은 뭐예요?"
+ },
+ {
+  "id": "work-006",
+  "pack": "work",
+  "level": 1,
+  "a": "깔끔한 책상",
+  "b": "어수선해도 내 방식",
+  "followWrong": "책상 상태가 어떨 거라 봤어요?",
+  "followTarget": "책상에 꼭 두는 물건이 있나요?"
+ },
+ {
+  "id": "work-007",
+  "pack": "work",
+  "level": 1,
+  "a": "점심 후 낮잠",
+  "b": "점심 후 산책",
+  "followWrong": "점심 후 휴식을 어떻게 짐작했어요?",
+  "followTarget": "점심시간을 가장 알차게 쓰는 법은요?"
+ },
+ {
+  "id": "work-008",
+  "pack": "work",
+  "level": 1,
+  "a": "커피 타임 필수",
+  "b": "쉬지 않고 몰입",
+  "followWrong": "일 중간에 쉬는 사람일까 떠올렸어요?",
+  "followTarget": "일하다 리프레시되는 순간은 언제예요?"
+ },
+ {
+  "id": "work-009",
+  "pack": "work",
+  "level": 1,
+  "a": "수첩에 손글씨 메모",
+  "b": "앱으로 디지털 메모",
+  "followWrong": "메모 스타일을 어떻게 봤어요?",
+  "followTarget": "메모 덕분에 위기를 넘긴 적 있나요?"
+ },
+ {
+  "id": "work-010",
+  "pack": "work",
+  "level": 1,
+  "a": "탕비실 간식 단골",
+  "b": "간식은 거의 안 먹음",
+  "followWrong": "탕비실에 자주 갈 사람일까 봤어요?",
+  "followTarget": "탕비실에서 제일 인기 있는 간식은요?"
+ },
+ {
+  "id": "work-011",
+  "pack": "work",
+  "level": 1,
+  "a": "이어폰 끼고 집중",
+  "b": "수다 환영 분위기",
+  "followWrong": "일할 때 이어폰 쓰는 사람으로 봤어요?",
+  "followTarget": "집중이 제일 잘되는 환경은 어떤가요?"
+ },
+ {
+  "id": "work-012",
+  "pack": "work",
+  "level": 1,
+  "a": "미리미리 끝내기",
+  "b": "마감 직전 몰입",
+  "followWrong": "마감 스타일을 어떻게 봤어요?",
+  "followTarget": "마감 직전에 폭발한 경험이 있나요?"
+ },
+ {
+  "id": "work-013",
+  "pack": "work",
+  "level": 1,
+  "a": "퇴근 즉시 집으로",
+  "b": "퇴근 후 약속·취미",
+  "followWrong": "퇴근 후 모습을 어떻게 상상했어요?",
+  "followTarget": "퇴근길에 꼭 하는 게 있나요?"
+ },
+ {
+  "id": "work-014",
+  "pack": "work",
+  "level": 1,
+  "a": "대중교통 출퇴근",
+  "b": "자차로 출퇴근",
+  "followWrong": "출퇴근 수단을 어떻게 짐작했어요?",
+  "followTarget": "출퇴근 시간에 주로 뭐 하세요?"
+ },
+ {
+  "id": "work-015",
+  "pack": "work",
+  "level": 1,
+  "a": "회식은 점심으로",
+  "b": "회식은 저녁으로",
+  "followWrong": "팀 식사 시간대 취향을 예상했어요?",
+  "followTarget": "기억에 남는 팀 식사가 있나요?"
+ },
+ {
+  "id": "work-016",
+  "pack": "work",
+  "level": 1,
+  "a": "휴가는 길게 몰아서",
+  "b": "휴가는 짧게 자주",
+  "followWrong": "휴가 쓰는 방식을 어떻게 봤어요?",
+  "followTarget": "올해 휴가 중 가장 좋았던 건요?"
+ },
+ {
+  "id": "work-017",
+  "pack": "work",
+  "level": 2,
+  "a": "연봉 높고 야근 많음",
+  "b": "연봉 낮고 칼퇴",
+  "followWrong": "돈과 시간 중 뭘 택할지 짐작했어요?",
+  "followTarget": "그 선택을 하게 된 이유가 뭐예요?"
+ },
+ {
+  "id": "work-018",
+  "pack": "work",
+  "level": 2,
+  "a": "성과로 인정받는 곳",
+  "b": "안정적인 곳",
+  "followWrong": "도전형과 안정형 중 어디라 봤어요?",
+  "followTarget": "일에서 가장 중요한 가치는 뭐예요?"
+ },
+ {
+  "id": "work-019",
+  "pack": "work",
+  "level": 2,
+  "a": "혼자 맡아서 끝내기",
+  "b": "함께 나눠서 하기",
+  "followWrong": "일하는 방식을 어떻게 짐작했어요?",
+  "followTarget": "협업이 잘 맞았던 경험이 있어요?"
+ },
+ {
+  "id": "work-020",
+  "pack": "work",
+  "level": 2,
+  "a": "칭찬은 모두 앞에서",
+  "b": "칭찬은 조용히 따로",
+  "followWrong": "칭찬받는 방식 취향을 봤어요?",
+  "followTarget": "가장 기억에 남는 칭찬은 뭐예요?"
+ },
+ {
+  "id": "work-021",
+  "pack": "work",
+  "level": 2,
+  "a": "느려도 꼼꼼하게",
+  "b": "빠르게 일단 제출",
+  "followWrong": "일 처리 속도를 어떻게 봤어요?",
+  "followTarget": "실수했을 때 가장 먼저 하는 행동은요?"
+ },
+ {
+  "id": "work-022",
+  "pack": "work",
+  "level": 2,
+  "a": "동료와 선 긋기",
+  "b": "동료와 가깝게 지내기",
+  "followWrong": "동료와의 거리감을 어떻게 예상했어요?",
+  "followTarget": "동료에게 말하는 사생활 범위는요?"
+ },
+ {
+  "id": "work-023",
+  "pack": "work",
+  "level": 2,
+  "a": "퇴근 후 연락 OK",
+  "b": "퇴근 후 연락 차단",
+  "followWrong": "퇴근 후 연락에 대한 태도를 짐작했어요?",
+  "followTarget": "퇴근 후에도 신경 쓰이는 일이 있어요?"
+ },
+ {
+  "id": "work-024",
+  "pack": "work",
+  "level": 2,
+  "a": "회의에서 먼저 발언",
+  "b": "듣고 나서 정리",
+  "followWrong": "회의 때 이 사람 모습을 떠올렸어요?",
+  "followTarget": "회의 중 아이디어가 떠오르는 순간은요?"
+ },
+ {
+  "id": "work-025",
+  "pack": "work",
+  "level": 2,
+  "a": "새 업무 도전 환영",
+  "b": "익숙한 업무 선호",
+  "followWrong": "새로운 일에 대한 반응을 어떻게 봤어요?",
+  "followTarget": "가장 도전적이었던 업무는 뭐예요?"
+ },
+ {
+  "id": "work-026",
+  "pack": "work",
+  "level": 2,
+  "a": "프로젝트 리더 맡기",
+  "b": "든든한 서포터",
+  "followWrong": "팀에서 맡을 역할을 어떻게 짐작했어요?",
+  "followTarget": "팀에서 잘 맞았던 역할은 뭐예요?"
+ },
+ {
+  "id": "work-027",
+  "pack": "work",
+  "level": 2,
+  "a": "연차는 당당히 사용",
+  "b": "바쁘면 연차 미룸",
+  "followWrong": "휴가 쓸 때 태도를 어떻게 봤어요?",
+  "followTarget": "연차 쓸 때 가장 신경 쓰는 건요?"
+ },
+ {
+  "id": "work-028",
+  "pack": "work",
+  "level": 2,
+  "a": "일 잘하는 동료",
+  "b": "마음 편한 동료",
+  "followWrong": "동료에게 바라는 점을 짐작했어요?",
+  "followTarget": "같이 일하고 싶은 동료의 조건은요?"
+ },
+ {
+  "id": "work-029",
+  "pack": "work",
+  "level": 2,
+  "a": "직설적인 피드백",
+  "b": "부드러운 피드백",
+  "followWrong": "피드백 취향을 어떻게 봤어요?",
+  "followTarget": "도움이 된 피드백은 뭐였나요?"
+ },
+ {
+  "id": "work-030",
+  "pack": "work",
+  "level": 2,
+  "a": "매뉴얼대로 진행",
+  "b": "상황 따라 유연하게",
+  "followWrong": "원칙형일 거라 봤어요?",
+  "followTarget": "나만의 업무 노하우가 있어요?"
+ },
+ {
+  "id": "work-031",
+  "pack": "work",
+  "level": 2,
+  "a": "조용한 사무실",
+  "b": "잔잔한 음악 있는 곳",
+  "followWrong": "업무 환경 취향을 예상했어요?",
+  "followTarget": "일이 잘 풀리는 장소는 어디예요?"
+ },
+ {
+  "id": "work-032",
+  "pack": "work",
+  "level": 2,
+  "a": "선배에게 배우며 성장",
+  "b": "스스로 독학하며 성장",
+  "followWrong": "성장 방식을 어떻게 짐작했어요?",
+  "followTarget": "일에서 가장 도움 된 배움은 뭐였어요?"
+ },
+ {
+  "id": "work-033",
+  "pack": "work",
+  "level": 3,
+  "a": "연봉 2배, 적성 안 맞음",
+  "b": "연봉 그대로, 적성 맞음",
+  "followWrong": "돈과 적성 중 뭘 택할 거라 봤어요?",
+  "followTarget": "적성과 연봉이 갈린 적 있나요?"
+ },
+ {
+  "id": "work-034",
+  "pack": "work",
+  "level": 3,
+  "a": "빠른 승진, 바쁜 삶",
+  "b": "느린 승진, 여유로운 삶",
+  "followWrong": "승진 욕심이 얼마나 클 거라 봤어요?",
+  "followTarget": "승진에 대한 생각이 달라진 계기는요?"
+ },
+ {
+  "id": "work-035",
+  "pack": "work",
+  "level": 3,
+  "a": "동료 실수 덮어주기",
+  "b": "원칙대로 보고하기",
+  "followWrong": "동료의 작은 실수에 어떻게 움직일까 봤어요?",
+  "followTarget": "원칙과 의리 사이에서 고민한 적 있나요?"
+ },
+ {
+  "id": "work-036",
+  "pack": "work",
+  "level": 3,
+  "a": "좋아하지만 불안정한 일",
+  "b": "싫지만 안정된 일",
+  "followWrong": "좋아하는 일을 택할 사람이라 봤어요?",
+  "followTarget": "그 선택에서 가장 겁나는 건 뭐예요?"
+ },
+ {
+  "id": "work-037",
+  "pack": "work",
+  "level": 3,
+  "a": "일에 올인해서 성공",
+  "b": "삶의 균형 지키기",
+  "followWrong": "일과 삶의 우선순위를 어떻게 봤어요?",
+  "followTarget": "균형이 무너졌던 시기가 있었나요?"
+ },
+ {
+  "id": "work-038",
+  "pack": "work",
+  "level": 3,
+  "a": "팀이 잘되는 쪽",
+  "b": "내가 인정받는 쪽",
+  "followWrong": "팀과 나 사이의 선택을 예상했어요?",
+  "followTarget": "내가 희생했던 경험이 있어요?"
+ },
+ {
+  "id": "work-039",
+  "pack": "work",
+  "level": 3,
+  "a": "힘들어도 끝까지 버팀",
+  "b": "지치기 전에 쉬기",
+  "followWrong": "무리하는 타입인지 짐작했어요?",
+  "followTarget": "마지막으로 푹 쉰 건 언제예요?"
+ },
+ {
+  "id": "work-040",
+  "pack": "work",
+  "level": 3,
+  "a": "지금 일 계속 쌓기",
+  "b": "완전히 다른 일 시작",
+  "followWrong": "새 시작을 택할 사람이라 봤어요?",
+  "followTarget": "다시 시작한다면 무슨 일을 해볼래요?"
+ }
+]
