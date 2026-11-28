@@ -63,7 +63,7 @@ test('진행 중 홈 버튼: 모달 취소는 그대로, 홈으로는 이동 후
   expect(code).toHaveLength(4);
 });
 
-test('홈의 "방 닫기": 모달 취소는 그대로, 확인하면 이어하기 버튼이 사라진다', async ({ page }) => {
+test('홈의 "방 나가기": 모달 취소는 그대로, 확인하면 이어하기 버튼이 사라진다', async ({ page }) => {
   await page.goto('/?mock=1#/');
   await page.getByTestId('create-room').click();
   const code = (await page.getByTestId('room-code').innerText()).trim();

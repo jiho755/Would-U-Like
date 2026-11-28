@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApi } from '../api';
-import { CLOSE_MESSAGE, ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
+import { ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
 import { PACK_IDS } from '../game/questions';
 
@@ -79,13 +79,13 @@ export default function Home() {
       )}
       {resume && (
         <button type="button" className="btn small-btn" disabled={busy} onClick={() => setCloseOpen(true)} data-testid="resume-close">
-          방 닫기
+          방 나가기
         </button>
       )}
       {closeOpen && (
         <ConfirmModal
-          message={CLOSE_MESSAGE}
-          confirmLabel="방 닫기"
+          message="방에서 나갈까요? 방장이 나가면 방이 닫혀서 참여자 모두 나가게 되고, 이 방은 다시 열 수 없어요."
+          confirmLabel="방 나가기"
           onConfirm={() => void closeResume()}
           onCancel={() => setCloseOpen(false)}
           testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
