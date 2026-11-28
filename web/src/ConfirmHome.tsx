@@ -13,21 +13,24 @@ export function forgetRoom(code: string) {
 
 /** 앱 안 확인 모달 (브라우저 confirm 대신). 홈/나가기 확인과 내보내기 확인이 같이 쓴다 */
 export function ConfirmModal({
-  message, confirmLabel, onConfirm, onCancel, testIds,
+  message, confirmLabel, onConfirm, onCancel, testIds, cancelFirst = false,
 }: {
   message: string;
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
   testIds: { modal: string; confirm: string; cancel: string };
+  /** 취소 버튼을 앞(왼쪽)에 둔다 */
+  cancelFirst?: boolean;
 }) {
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid={testIds.modal}>
         <p className="modal-msg">{message}</p>
         <div className="modal-actions">
-          <button type="button" className="btn primary" onClick={onConfirm} data-testid={testIds.confirm}>{confirmLabel}</button>
+          {!cancelFirst && <button type="button" className="btn primary" onClick={onConfirm} data-testid={testIds.confirm}>{confirmLabel}</button>}
           <button type="button" className="btn" onClick={onCancel} data-testid={testIds.cancel}>취소</button>
+          {cancelFirst && <button type="button" className="btn primary" onClick={onConfirm} data-testid={testIds.confirm}>{confirmLabel}</button>}
         </div>
       </div>
     </div>
