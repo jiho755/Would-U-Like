@@ -164,7 +164,7 @@ export default function Join() {
       <div className="stack center">
         <p className="muted">이번 주인공은</p>
         <h1 className="huge">{isTarget ? '바로 나!' : target?.name}</h1>
-        <p className="lead">{isTarget ? '다음 질문에서 솔직하게 골라주세요' : '잠시 후 질문이 나와요'}</p>
+        <p className="lead">{isTarget ? '곧 질문이 나와요. 이 순간만은 솔직해지기!' : '잠시 후 질문이 나와요'}</p>
       </div>
     );
   } else if (room.status === 'choosing') {
@@ -181,7 +181,7 @@ export default function Join() {
     } else {
       body = (
         <div className="stack">
-          <p className="lead center">{isTarget ? '솔직하게 골라주세요' : `${target?.name}는 뭘 골랐을까?`}</p>
+          <p className="lead center">{isTarget ? '이 순간만은 솔직해지기!' : `${target?.name}는 뭘 골랐을까?`}</p>
           <button className="btn choice a" disabled={busy} onClick={() => void submit('A')} data-testid="choice-A">
             <span className="tag">A</span>{question.a}
           </button>
