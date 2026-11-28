@@ -209,12 +209,13 @@ export class SupabaseApi implements GameApi {
     const room = await this.getRoom(code);
     if (!room) return; // 이미 없음
     if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
-    // 1) 참여자에게 먼저 알린다 (DELETE 의 postgres_changes 는 RLS 때문에 안 갈 수 있다)
-    await this.broadcastClosed(code);
-    // 2) 삭제 (rooms_delete: 방장). players/answers 는 cascade. 0행이면 RLS에 걸린 것.
+    // 1) 삭제 (rooms_delete: 방장). players/answers 는 cascade. 0행이면 RLS에 걸린 것.
     const { data, error } = await this.sb.from('rooms').delete().eq('code', code).select('code');
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
+    // 2) 참여자에게 알린다 (DELETE 의 postgres_changes 는 RLS 때문에 안 갈 수 있다).
+    //    받는 쪽은 방이 정말 없는지 다시 읽어 확인하므로, 삭제를 마친 뒤에 보낸다.
+    await this.broadcastClosed(code);
   }
 
   /** 공용 채널(구독 중이면 그대로, 아니면 잠깐 열어서)로 'closed' 를 보낸다. 못 보내도 삭제는 계속한다. */

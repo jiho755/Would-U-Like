@@ -156,8 +156,14 @@ export function useRoomData(code: string): RoomData {
     const onEvent = (ev: RoomEvent) => {
       if (ev.kind === 'room') applyRoom(ev.room);
       else if (ev.kind === 'closed') {
-        // 방이 닫힘: 바로 "방 없음"으로. 거짓 신호였다면 다음 안전망 폴링이 다시 채운다.
-        commitRoom(null);
+        // 닫힘 신호는 누구나 보낼 수 있으니 서버에서 방이 정말 없어졌는지 확인하고 반영한다.
+        // (방장은 삭제를 마친 뒤에 신호를 보낸다)
+        void (async () => {
+          try {
+            const r = await api.getRoom(code);
+            if (!r) commitRoom(null);
+          } catch { /* 확인 실패면 그대로 둔다: 안전망 폴링이 이어서 본다 */ }
+        })();
       } else if (ev.kind === 'players') batcher.add('players');
       else if (ev.kind === 'answers') {
         // 남의 답은 방장만 볼 수 있다. 참여자는 공개 신호('room')가 올 때 한꺼번에 읽는다.
