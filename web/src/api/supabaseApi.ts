@@ -73,12 +73,14 @@ export class SupabaseApi implements GameApi {
   }
 
   async getRoom(code: string): Promise<Room | null> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     const { data, error } = await this.sb.from('rooms').select('*').eq('code', code).maybeSingle();
     if (error) throw mapError(error);
     return (data as Room | null) ?? null;
   }
 
   async updateRoom(code: string, patch: RoomPatch): Promise<Room> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     // rooms_update: host_id = auth.uid() 인 행만. 0행이면 RLS에 걸린 것.
     const { data, error } = await this.sb.from('rooms').update(patch).eq('code', code).select();
     if (error) throw mapError(error);
@@ -87,6 +89,7 @@ export class SupabaseApi implements GameApi {
   }
 
   async listPlayers(code: string): Promise<Player[]> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     const { data, error } = await this.sb
       .from('players')
       .select('room_code,id,name,score')
@@ -122,6 +125,7 @@ export class SupabaseApi implements GameApi {
   }
 
   async setScores(code: string, scores: Record<string, number>): Promise<void> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     // players_update_host
     const results = await Promise.all(
       Object.entries(scores).map(([id, score]) =>
@@ -142,6 +146,7 @@ export class SupabaseApi implements GameApi {
   }
 
   async listAnswers(code: string, roundKey: string): Promise<Answer[]> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     const { data, error } = await this.sb
       .from('answers')
       .select('room_code,round_key,player_id,choice')
@@ -152,6 +157,7 @@ export class SupabaseApi implements GameApi {
   }
 
   async listAllAnswers(code: string): Promise<Answer[]> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     const { data, error } = await this.sb
       .from('answers')
       .select('room_code,round_key,player_id,choice')
@@ -161,6 +167,7 @@ export class SupabaseApi implements GameApi {
   }
 
   async removePlayer(code: string, playerId: string): Promise<void> {
+    await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     // players_delete: id = auth.uid() (나가기) 또는 방장 (내보내기). 권한이 없으면 0행이라 조용히 지나간다.
     // 삭제 결과를 .select()로 되읽지 않는다 (select 정책이 이미 지워진 행에 걸릴 수 있음).
     const { error } = await this.sb.from('players').delete().eq('room_code', code).eq('id', playerId);
@@ -206,6 +213,7 @@ export class SupabaseApi implements GameApi {
     let stopped = false;
     let channel: RealtimeChannel | null = null;
     void (async () => {
+      await this.getUserId();
       await this.presenceClosing.get(code);
       if (stopped) return;
       const ch = this.sb.channel(`presence:${code}`);
@@ -224,21 +232,28 @@ export class SupabaseApi implements GameApi {
 
   subscribe(code: string, onChange: () => void): () => void {
     let cancelled = false;
-    const channel = this.sb.channel(`room:${code}:${Math.random().toString(36).slice(2)}`);
-    const watch = (table: string, column: string) =>
-      channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: `${column}=eq.${code}` }, () => {
-        if (!cancelled) onChange();
+    let channel: RealtimeChannel | null = null;
+    // 로그인 토큰이 붙은 뒤에 구독해야 RLS(authenticated)를 통과한 변경을 받는다
+    void (async () => {
+      try { await this.getUserId(); } catch { return; }
+      if (cancelled) return;
+      const ch = this.sb.channel(`room:${code}:${Math.random().toString(36).slice(2)}`);
+      channel = ch;
+      const watch = (table: string, column: string) =>
+        ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `${column}=eq.${code}` }, () => {
+          if (!cancelled) onChange();
+        });
+      watch('rooms', 'code');
+      watch('players', 'room_code');
+      watch('answers', 'room_code');
+      // 구독이 붙기 전에 놓친 변경을 메우기 위해 연결되면 한 번 더 읽는다
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED' && !cancelled) onChange();
       });
-    watch('rooms', 'code');
-    watch('players', 'room_code');
-    watch('answers', 'room_code');
-    // 구독이 붙기 전에 놓친 변경을 메우기 위해 연결되면 한 번 더 읽는다
-    channel.subscribe((status) => {
-      if (status === 'SUBSCRIBED' && !cancelled) onChange();
-    });
+    })();
     return () => {
       cancelled = true;
-      void this.sb.removeChannel(channel);
+      if (channel) void this.sb.removeChannel(channel);
     };
   }
 }
