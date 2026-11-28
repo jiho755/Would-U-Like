@@ -67,6 +67,7 @@ export class MockApi implements GameApi {
     this.channel.onmessage = (e) => {
       const { code, ev } = e.data as MockMsg;
       if (ev.kind === 'room') this.remember(ev.room as MockRoom);
+      if (ev.kind === 'closed') this.latest.delete(code);
       this.emit(code, ev);
       // 다른 탭의 localStorage 쓰기가 이쪽에 반영되기까지 잠깐 걸릴 수 있어 한 번 더 알린다
       setTimeout(() => this.emit(code, { kind: 'any' }), 150);
@@ -269,6 +270,23 @@ export class MockApi implements GameApi {
     const updated = this.writeRoom({ ...room, ...plan.roomPatch });
     this.notify(code, { kind: 'room', room: updated });
     return updated;
+  }
+
+  async closeRoom(code: string): Promise<void> {
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) return; // 이미 없음
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요'); // rooms_delete
+    // players/answers 는 cascade 로 같이 지워진다
+    const prefixes = [rowKey('room', code), rowKey('player', code, ''), rowKey('answer', code, '')];
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && prefixes.some((p) => (p === rowKey('room', code) ? k === p : k.startsWith(p)))) doomed.push(k);
+    }
+    doomed.forEach((k) => localStorage.removeItem(k));
+    this.latest.delete(code);
+    this.notify(code, { kind: 'closed' });
   }
 
   /** BroadcastChannel 하트비트(2초). 탭을 닫으면(pagehide) leave 신호, 그래도 6초 신호가 없으면 오프라인 */

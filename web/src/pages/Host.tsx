@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
@@ -10,10 +10,9 @@ import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '.
 import type { Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
 import { useOfflinePlayers } from '../usePresence';
-import { ConfirmModal, HomeButton, LAST_HOST_KEY } from '../ConfirmHome';
+import { CLOSE_MESSAGE, ConfirmModal, HomeButton, LAST_HOST_KEY, forgetRoom, usedKey } from '../ConfirmHome';
 import { copyInvite, joinUrl, shareInvite } from '../share';
 
-const usedKey = (code: string) => `wul:used:${code}`;
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
 };
@@ -38,6 +37,15 @@ export default function Host() {
   const [elapsed, setElapsed] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const nav = useNavigate();
+  const [closeOpen, setCloseOpen] = useState(false);
+  const seenRoom = useRef(false); // 방을 한 번이라도 본 뒤 사라지면 "닫힘"
+  const closingByMe = useRef(false);
+  if (room) seenRoom.current = true;
+  const roomClosed = room === null && seenRoom.current;
+  useEffect(() => {
+    if (roomClosed && !closingByMe.current) forgetRoom(code);
+  }, [roomClosed, code]);
 
   const isMyRoom = !!room && !!myId && room.host_id === myId;
   useEffect(() => {
@@ -89,6 +97,13 @@ export default function Host() {
   };
 
   if (room === undefined) return <main className="page host"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
+  if (roomClosed && !closingByMe.current)
+    return (
+      <main className="page host" data-testid="room-closed">
+        <h1>방이 닫혔어요</h1>
+        <Link className="btn big" to="/" data-testid="closed-home">홈</Link>
+      </main>
+    );
   if (room === null)
     return (
       <main className="page host">
@@ -104,6 +119,22 @@ export default function Host() {
         <Link className="btn big" to={`/j/${code}`}>참여자로 입장</Link>
       </main>
     );
+
+  const closeRoom = async () => {
+    setCloseOpen(false);
+    setBusy(true);
+    setActionError(null);
+    closingByMe.current = true;
+    try {
+      await getApi().closeRoom(code);
+      forgetRoom(code);
+      nav('/');
+    } catch (e) {
+      closingByMe.current = false;
+      setActionError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
 
   const update = (patch: RoomPatch) => run(() => getApi().updateRoom(code, patch));
 
@@ -363,6 +394,9 @@ export default function Host() {
           <button type="button" className="home-btn" disabled={refreshing} onClick={() => void reload()} data-testid="refresh-btn">
             {refreshing ? '읽는 중...' : '새로고침'}
           </button>
+          <button type="button" className="home-btn" disabled={busy} onClick={() => setCloseOpen(true)} data-testid="close-room-btn">
+            방 닫기
+          </button>
         </div>
         <span>방 코드 <strong>{code}</strong></span>
         {room.status !== 'lobby' && room.status !== 'ended' && (
@@ -373,6 +407,15 @@ export default function Host() {
       </header>
       {body}
       {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
+      {closeOpen && (
+        <ConfirmModal
+          message={CLOSE_MESSAGE}
+          confirmLabel="방 닫기"
+          onConfirm={() => void closeRoom()}
+          onCancel={() => setCloseOpen(false)}
+          testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
+        />
+      )}
       {kickTarget && (
         <ConfirmModal
           message={`${kickTarget.name}님을 내보낼까요? 내보내도 같은 코드로 다시 들어올 수 있어요.`}

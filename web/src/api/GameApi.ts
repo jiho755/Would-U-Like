@@ -22,6 +22,8 @@ export type RoomEvent =
   | { kind: 'room'; room: Room }
   | { kind: 'answers' }
   | { kind: 'players' }
+  /** 방이 닫혔어요(방장이 닫음/삭제됨). 받은 쪽은 room = null 로 본다. */
+  | { kind: 'closed' }
   | { kind: 'any' };
 
 export interface CreateRoomInput {
@@ -71,6 +73,12 @@ export interface GameApi {
    * 갱신된 rooms 행을 돌려준다.
    */
   resetRoom(code: string, onlineIds?: ReadonlySet<string> | null): Promise<Room>;
+
+  /**
+   * 방 닫기: 방장이 방을 삭제한다 (players/answers 는 cascade). 먼저 참여자에게 'closed' 신호를 보낸다.
+   * 방이 이미 없으면 조용히 넘어간다. 방장이 아니면 forbidden.
+   */
+  closeRoom(code: string): Promise<void>;
 
   /**
    * 방/참여자/답이 바뀔 때마다 onEvent. onStatus: 실시간 연결이 정상(true)인지 알린다

@@ -155,7 +155,10 @@ export function useRoomData(code: string): RoomData {
     else void refresh();
     const onEvent = (ev: RoomEvent) => {
       if (ev.kind === 'room') applyRoom(ev.room);
-      else if (ev.kind === 'players') batcher.add('players');
+      else if (ev.kind === 'closed') {
+        // 방이 닫힘: 바로 "방 없음"으로. 거짓 신호였다면 다음 안전망 폴링이 다시 채운다.
+        commitRoom(null);
+      } else if (ev.kind === 'players') batcher.add('players');
       else if (ev.kind === 'answers') {
         // 남의 답은 방장만 볼 수 있다. 참여자는 공개 신호('room')가 올 때 한꺼번에 읽는다.
         const r = roomRef.current;

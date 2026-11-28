@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/** 최소한의 Storage 흉내 (node 환경에는 localStorage 가 없다) */
+class MemStorage {
+  private m = new Map<string, string>();
+  get length() { return this.m.size; }
+  key(i: number) { return [...this.m.keys()][i] ?? null; }
+  getItem(k: string) { return this.m.get(k) ?? null; }
+  setItem(k: string, v: string) { this.m.set(k, String(v)); }
+  removeItem(k: string) { this.m.delete(k); }
+  clear() { this.m.clear(); }
+}
+
+/** 탭마다 sessionStorage 가 따로라 uid 가 다르다: 테스트에서는 getUserId 를 고정해 흉내 낸다 */
+async function newApi(uid: string) {
+  const { MockApi } = await import('./mockApi');
+  const api = new MockApi();
+  api.getUserId = async () => uid;
+  return api;
+}
+
+const local = new MemStorage();
+beforeEach(() => {
+  local.clear();
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('sessionStorage', new MemStorage());
+});
+
+describe('MockApi.closeRoom', () => {
+  it('방/참여자/답을 모두 지운다', async () => {
+    const host = await newApi('host');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const guest = await newApi('guest');
+    await guest.joinRoom(room.code, '가나');
+    await host.updateRoom(room.code, { status: 'choosing', target_index: 0, q_index: 0, question_id: 'q' });
+    await guest.submitAnswer(room.code, '0-0', 'A');
+    const other = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+
+    await host.closeRoom(room.code);
+
+    expect(await host.getRoom(room.code)).toBeNull();
+    expect(await guest.getRoom(room.code)).toBeNull();
+    const left = Array.from({ length: local.length }, (_, i) => local.key(i)!).filter((k) => k.includes(room.code));
+    expect(left).toEqual([]);
+    expect(await host.getRoom(other.code)).not.toBeNull(); // 다른 방은 그대로
+  });
+
+  it('방장이 아니면 forbidden, 방이 없으면 조용히 넘어간다', async () => {
+    const host = await newApi('host');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const guest = await newApi('guest');
+    await expect(guest.closeRoom(room.code)).rejects.toMatchObject({ code: 'forbidden' });
+    expect(await host.getRoom(room.code)).not.toBeNull();
+    await host.closeRoom(room.code);
+    await expect(host.closeRoom(room.code)).resolves.toBeUndefined();
+  });
+
+  it('구독 중인 쪽에 closed 신호가 간다', async () => {
+    const host = await newApi('host');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const events: string[] = [];
+    host.subscribe(room.code, (e) => events.push(e.kind));
+    await host.closeRoom(room.code);
+    expect(events).toContain('any'); // 같은 탭은 DB 변경 알림처럼 any
+  });
+});
+
+describe('forgetRoom', () => {
+  it('저장된 방장 방이 같은 코드일 때만 LAST_HOST_KEY 를 지우고, 질문 기록은 항상 지운다', async () => {
+    vi.resetModules();
+    vi.stubGlobal('localStorage', local);
+    const { forgetRoom, LAST_HOST_KEY, usedKey } = await import('../ConfirmHome');
+    local.setItem(LAST_HOST_KEY, 'ABCD');
+    local.setItem(usedKey('ABCD'), '["q1"]');
+    forgetRoom('WXYZ');
+    expect(local.getItem(LAST_HOST_KEY)).toBe('ABCD');
+    forgetRoom('ABCD');
+    expect(local.getItem(LAST_HOST_KEY)).toBeNull();
+    expect(local.getItem(usedKey('ABCD'))).toBeNull();
+  });
+});

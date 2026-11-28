@@ -204,6 +204,35 @@ export class SupabaseApi implements GameApi {
     return room;
   }
 
+  async closeRoom(code: string): Promise<void> {
+    const uid = await this.getUserId();
+    const room = await this.getRoom(code);
+    if (!room) return; // 이미 없음
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
+    // 1) 참여자에게 먼저 알린다 (DELETE 의 postgres_changes 는 RLS 때문에 안 갈 수 있다)
+    await this.broadcastClosed(code);
+    // 2) 삭제 (rooms_delete: 방장). players/answers 는 cascade. 0행이면 RLS에 걸린 것.
+    const { data, error } = await this.sb.from('rooms').delete().eq('code', code).select('code');
+    if (error) throw mapError(error);
+    if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
+  }
+
+  /** 공용 채널(구독 중이면 그대로, 아니면 잠깐 열어서)로 'closed' 를 보낸다. 못 보내도 삭제는 계속한다. */
+  private async broadcastClosed(code: string): Promise<void> {
+    const entry = this.acquireGame(code);
+    try {
+      if (!entry.subscribed) {
+        await new Promise<void>((resolve) => {
+          const done = (ok: boolean) => { if (ok) { entry.statusListeners.delete(done); clearTimeout(t); resolve(); } };
+          const t = setTimeout(() => { entry.statusListeners.delete(done); resolve(); }, CLOSE_WAIT_MS);
+          entry.statusListeners.add(done);
+        });
+      }
+      if (entry.ch && entry.subscribed) await entry.ch.send({ type: 'broadcast', event: 'closed', payload: { code } });
+    } catch { /* 신호 실패는 무시: 참여자는 폴링으로 알게 된다 */ }
+    finally { this.releaseGame(code, entry); }
+  }
+
   // ── 방 공용 Broadcast 채널 `game:{CODE}` ──
   // 같은 코드의 구독은 하나를 공유한다(참조 수). 보내기도 같은 채널로.
   private games = new Map<string, GameEntry>();
@@ -227,6 +256,10 @@ export class SupabaseApi implements GameApi {
           if (!room || room.code !== code) return;
           entry.lastBroadcast.room = Date.now();
           dispatch({ kind: 'room', room });
+        });
+        ch.on('broadcast', { event: 'closed' }, ({ payload }) => {
+          if ((payload as { code?: string } | undefined)?.code !== code) return;
+          dispatch({ kind: 'closed' });
         });
         ch.on('broadcast', { event: 'answer' }, () => {
           entry.lastBroadcast.answers = Date.now();
@@ -339,8 +372,13 @@ export class SupabaseApi implements GameApi {
       channel = ch;
       // 보조 경로: 같은 변경을 방금 Broadcast 로 받았다면 또 읽지 않는다
       const watch = (table: string, column: string, kind: 'room' | 'players' | 'answers') =>
-        ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `${column}=eq.${code}` }, () => {
+        ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `${column}=eq.${code}` }, (payload) => {
           if (cancelled) return;
+          // 방 DELETE: 닫힘 (DELETE 는 필터가 안 먹을 수 있어 old.code 로 한 번 더 확인)
+          if (kind === 'room' && payload.eventType === 'DELETE') {
+            if ((payload.old as { code?: string } | undefined)?.code === code) onEvent({ kind: 'closed' });
+            return;
+          }
           const last = game.lastBroadcast[kind];
           if (last && Date.now() - last < DUP_WINDOW_MS) return;
           onEvent({ kind: kind === 'room' ? 'any' : kind });
@@ -367,6 +405,8 @@ export class SupabaseApi implements GameApi {
 
 /** Broadcast 로 받은 뒤 이 시간 안에 온 같은 종류의 postgres_changes 는 중복으로 본다 */
 const DUP_WINDOW_MS = 1000;
+/** 방 닫기 신호를 보내려고 공용 채널이 붙기를 기다리는 최대 시간 */
+const CLOSE_WAIT_MS = 2500;
 
 interface GameEntry {
   refs: number;

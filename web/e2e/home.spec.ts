@@ -62,3 +62,49 @@ test('진행 중 홈 버튼: 모달 취소는 그대로, 홈으로는 이동 후
   await expect(p.getByTestId('choice-A')).toBeVisible();
   expect(code).toHaveLength(4);
 });
+
+test('홈의 "방 닫기": 모달 취소는 그대로, 확인하면 이어하기 버튼이 사라진다', async ({ page }) => {
+  await page.goto('/?mock=1#/');
+  await page.getByTestId('create-room').click();
+  const code = (await page.getByTestId('room-code').innerText()).trim();
+  await page.getByTestId('home-btn').click();
+  await expect(page.getByTestId('resume-room')).toContainText(code);
+  await page.getByTestId('resume-close').click();
+  await page.getByTestId('close-cancel').click();
+  await expect(page.getByTestId('resume-room')).toBeVisible();
+  await page.getByTestId('resume-close').click();
+  await page.getByTestId('close-confirm').click();
+  await expect(page.getByTestId('resume-room')).toHaveCount(0);
+  await expect(page.getByTestId('resume-close')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('create-room')).toBeVisible();
+  await expect(page.getByTestId('resume-room')).toHaveCount(0);
+});
+
+test('방장이 방 닫기 → 참여자 화면에 "방장이 방을 닫았어요", 방장은 홈으로', async ({ context }) => {
+  const host = await context.newPage();
+  await host.goto('/?mock=1#/');
+  await host.getByTestId('create-room').click();
+  const code = (await host.getByTestId('room-code').innerText()).trim();
+  const url = (await host.getByTestId('join-url').innerText()).trim();
+  const p = await context.newPage();
+  await p.goto(url);
+  await p.getByTestId('name-input').fill('가나');
+  await p.getByTestId('join-btn').click();
+  await expect(p.getByText('가나님, 입장했어요')).toBeVisible();
+
+  await host.getByTestId('close-room-btn').click();
+  await expect(host.getByTestId('close-modal')).toContainText('다시 열 수 없어요');
+  await host.getByTestId('close-confirm').click();
+  await expect(host.getByTestId('create-room')).toBeVisible();
+  await expect(host.getByTestId('resume-room')).toHaveCount(0);
+
+  await expect(p.getByTestId('room-closed')).toContainText('방장이 방을 닫았어요');
+  await p.getByTestId('closed-home').click();
+  await expect(p.getByTestId('create-room')).toBeVisible();
+
+  // 닫힌 코드로 다시 들어오면 기존 "찾을 수 없어요"
+  await p.goto(url);
+  await expect(p.getByText('방을 찾을 수 없어요')).toBeVisible();
+  void code;
+});

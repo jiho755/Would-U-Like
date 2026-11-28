@@ -3,6 +3,14 @@ import { useNavigate } from 'react-router-dom';
 
 export const LAST_HOST_KEY = 'wul:lastHostRoom';
 
+export const usedKey = (code: string) => `wul:used:${code}`;
+export const CLOSE_MESSAGE = '방을 닫을까요? 참여자 모두 방에서 나가게 되고, 이 방은 다시 열 수 없어요.';
+/** 방이 없어졌을 때 이 기기에 남은 방 기록을 지운다 (저장된 방장 방이 이 코드일 때만) */
+export function forgetRoom(code: string) {
+  if (localStorage.getItem(LAST_HOST_KEY) === code) localStorage.removeItem(LAST_HOST_KEY);
+  localStorage.removeItem(usedKey(code));
+}
+
 /** 앱 안 확인 모달 (브라우저 confirm 대신). 홈/나가기 확인과 내보내기 확인이 같이 쓴다 */
 export function ConfirmModal({
   message, confirmLabel, onConfirm, onCancel, testIds,

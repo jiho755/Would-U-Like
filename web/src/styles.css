@@ -120,3 +120,12 @@ h1, h2, h3, p { margin: 0; }
 .wrong-names { font-size: clamp(30px, 8vmin, 80px); font-weight: 800; color: var(--bad); line-height: 1.15; word-break: keep-all; }
 .all-correct { font-size: clamp(26px, 6.5vmin, 64px); font-weight: 800; color: var(--ok); }
 .side-list { font-size: clamp(13px, 2.8vmin, 24px); color: var(--muted); }
+
+/* 방 닫기: 헤더에 버튼이 늘어도 폰에서 넘치지 않게 줄바꿈 허용 */
+@media (max-width: 600px) {
+  .host-head { flex-wrap: wrap; gap: 6px 10px; }
+  .host-head .head-left { gap: 6px; }
+  .host-head .head-left .home-btn { padding: 4px 8px; font-size: 13px; }
+  .host-head .head-progress { flex-basis: 100%; }
+}
+.btn.small-btn { align-self: center; min-height: 0; padding: 4px 12px; font-size: 14px; border-width: 1px; border-color: var(--line); color: var(--muted); }

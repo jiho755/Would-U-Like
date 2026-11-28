@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApi } from '../api';
-import { LAST_HOST_KEY } from '../ConfirmHome';
+import { CLOSE_MESSAGE, ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
 import { PACK_IDS } from '../game/questions';
 
@@ -27,6 +27,23 @@ export default function Home() {
     })();
     return () => { alive = false; };
   }, []);
+
+  const [closeOpen, setCloseOpen] = useState(false);
+  const closeResume = async () => {
+    if (!resume) return;
+    setCloseOpen(false);
+    setBusy(true);
+    setError(null);
+    try {
+      await getApi().closeRoom(resume);
+      forgetRoom(resume);
+      setResume(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const create = async () => {
     setBusy(true);
@@ -59,6 +76,20 @@ export default function Home() {
         <button className="btn primary big" onClick={() => nav(`/host/${resume}`)} data-testid="resume-room">
           진행 중인 방 {resume}로 돌아가기
         </button>
+      )}
+      {resume && (
+        <button type="button" className="btn small-btn" disabled={busy} onClick={() => setCloseOpen(true)} data-testid="resume-close">
+          방 닫기
+        </button>
+      )}
+      {closeOpen && (
+        <ConfirmModal
+          message={CLOSE_MESSAGE}
+          confirmLabel="방 닫기"
+          onConfirm={() => void closeResume()}
+          onCancel={() => setCloseOpen(false)}
+          testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
+        />
       )}
 
       <section className="card">

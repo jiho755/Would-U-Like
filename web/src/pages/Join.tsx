@@ -18,6 +18,8 @@ export default function Join() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [kicked, setKicked] = useState(false);
   const wasMember = useRef(false);
+  const seenRoom = useRef(false); // 방을 한 번이라도 본 뒤 사라지면 "방장이 닫음"
+  if (room) seenRoom.current = true;
   // 게임이 한 번이라도 진행된 뒤 다시 대기실이 되면 "다음 판을 기다리는 중"
   const [playedBefore, setPlayedBefore] = useState(false);
 
@@ -64,6 +66,15 @@ export default function Join() {
 
   if (room === undefined) {
     return <main className="page player"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
+  }
+  if (room === null && seenRoom.current) {
+    return (
+      <main className="page player" data-testid="room-closed">
+        <h1>방장이 방을 닫았어요</h1>
+        <p className="muted">이 방은 더 이상 열 수 없어요.</p>
+        <Link className="btn big" to="/" data-testid="closed-home">홈으로</Link>
+      </main>
+    );
   }
   if (room === null) {
     return (
