@@ -13,7 +13,7 @@
 ```
 data/
   GUIDE.md            질문 작성 기준
-  questions/*.json    팩별 질문 100개씩 (daily, friends, work, family, church, couple)
+  questions/*.json    팩별 질문 120개씩(순한맛 40·중간맛 40·매운맛 40) (daily, friends, work, family, church, couple)
 scripts/
   validate.py         질문 데이터 형식 검사
 supabase/migrations/  DB 스키마 + RLS

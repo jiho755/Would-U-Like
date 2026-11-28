@@ -898,5 +898,185 @@
     "b": "매일 쌓이는 작은 변화",
     "followWrong": "변화가 오는 방식을 어떻게 짐작했어요?",
     "followTarget": "최근 작게 달라진 점이 있다면요?"
+  },
+  {
+    "id": "church-101",
+    "pack": "church",
+    "level": 3,
+    "a": "설교 중 졸다 눈 마주치기",
+    "b": "설교 중 폰 보다 들키기",
+    "followWrong": "예배 중 어느 쪽이 더 위험하다 봤어요?",
+    "followTarget": "예배 중 가장 민망했던 순간은 뭐예요?"
+  },
+  {
+    "id": "church-102",
+    "pack": "church",
+    "level": 3,
+    "a": "찬양 시간이 제일 길게 느껴짐",
+    "b": "설교 시간이 제일 길게 느껴짐",
+    "followWrong": "예배 중 언제 시계를 볼 것 같았어요?",
+    "followTarget": "예배 중 시계를 가장 자주 본 순간은요?"
+  },
+  {
+    "id": "church-103",
+    "pack": "church",
+    "level": 3,
+    "a": "봉사 칭찬 못 받으면 서운",
+    "b": "봉사 부탁받으면 속으로 한숨",
+    "followWrong": "봉사 마음가짐을 어떻게 짐작했어요?",
+    "followTarget": "봉사 후 칭찬이 간절했던 적 있어요?"
+  },
+  {
+    "id": "church-104",
+    "pack": "church",
+    "level": 3,
+    "a": "소그룹 숙제 안 하고 눈치",
+    "b": "소그룹 숙제 대충 해 발표",
+    "followWrong": "준비 안 한 날 어떻게 할 거라 봤어요?",
+    "followTarget": "소그룹 숙제 안 하고 간 날 어땠어요?"
+  },
+  {
+    "id": "church-105",
+    "pack": "church",
+    "level": 3,
+    "a": "돌아가며 기도 차례 피하기",
+    "b": "돌아가며 나눔 차례 피하기",
+    "followWrong": "어느 쪽이 더 부담스러울 거라 봤어요?",
+    "followTarget": "차례가 올 때 속으로 한 생각은 뭐예요?"
+  },
+  {
+    "id": "church-106",
+    "pack": "church",
+    "level": 3,
+    "a": "헌금 액수 괜히 신경 쓰임",
+    "b": "헌금 봉투 깜빡해 당황",
+    "followWrong": "헌금 앞에서 어떤 쪽일 거라 봤어요?",
+    "followTarget": "헌금 때 속으로 제일 당황한 순간은요?"
+  },
+  {
+    "id": "church-107",
+    "pack": "church",
+    "level": 3,
+    "a": "취향 아닌 찬양도 열심히 부름",
+    "b": "취향 아닌 찬양엔 입만 뻥긋",
+    "followWrong": "찬양 때 솔직한 편이라 봤어요?",
+    "followTarget": "정말 취향이 아닌 찬양 스타일은 뭐예요?"
+  },
+  {
+    "id": "church-108",
+    "pack": "church",
+    "level": 3,
+    "a": "내 취향 찬양만 매주",
+    "b": "취향 아닌 찬양 매주",
+    "followWrong": "찬양 취향이 얼마나 확고하다 봤어요?",
+    "followTarget": "매주 듣고 싶은 찬양 한 곡은 뭐예요?"
+  },
+  {
+    "id": "church-109",
+    "pack": "church",
+    "level": 3,
+    "a": "피곤해서 예배 한 번 건너뜀",
+    "b": "피곤해도 가서 내내 졸기",
+    "followWrong": "피곤한 일요일엔 어떨 거라 봤어요?",
+    "followTarget": "피곤한 일요일에 제일 먼저 든 생각은?"
+  },
+  {
+    "id": "church-110",
+    "pack": "church",
+    "level": 3,
+    "a": "봉사 맡고 생색 안 내기",
+    "b": "봉사 안 맡고 마음 편히",
+    "followWrong": "봉사에 대한 부담을 어떻게 봤어요?",
+    "followTarget": "봉사 맡고 후회했던 순간이 있어요?"
+  },
+  {
+    "id": "church-111",
+    "pack": "church",
+    "level": 3,
+    "a": "소그룹 모임 직전 약속 취소",
+    "b": "소그룹 모임 억지로 참석",
+    "followWrong": "귀찮은 날 어떻게 할 거라 봤어요?",
+    "followTarget": "소그룹 가기 싫어 댄 핑계가 있어요?"
+  },
+  {
+    "id": "church-112",
+    "pack": "church",
+    "level": 3,
+    "a": "교회 단톡 읽고 답 안 하기",
+    "b": "교회 연락 바로 답하고 지침",
+    "followWrong": "교회 연락을 어떻게 받을 거라 봤어요?",
+    "followTarget": "교회 연락 중 답하기 부담된 건 뭐예요?"
+  },
+  {
+    "id": "church-113",
+    "pack": "church",
+    "level": 3,
+    "a": "기도제목 대충 지어내기",
+    "b": "기도제목 솔직히 공유",
+    "followWrong": "기도제목 나눌 때 어떨 거라 봤어요?",
+    "followTarget": "기도제목 나누다 속으로 머뭇한 적은요?"
+  },
+  {
+    "id": "church-114",
+    "pack": "church",
+    "level": 3,
+    "a": "광고 시간에 폰 확인",
+    "b": "광고 시간에 멍때리기",
+    "followWrong": "광고 시간에 뭘 할 거라 봤어요?",
+    "followTarget": "광고 시간에 가장 몰입한 딴짓은 뭐예요?"
+  },
+  {
+    "id": "church-115",
+    "pack": "church",
+    "level": 3,
+    "a": "점심 뒷정리 슬쩍 피하기",
+    "b": "뒷정리하며 칭찬 기대하기",
+    "followWrong": "뒷정리 때 어떤 모습일 거라 봤어요?",
+    "followTarget": "교회 뒷정리 중 제일 하기 싫은 일은요?"
+  },
+  {
+    "id": "church-116",
+    "pack": "church",
+    "level": 3,
+    "a": "설교 내용이 하나도 기억 안 남",
+    "b": "점심 메뉴만 또렷이 기억",
+    "followWrong": "예배 후 뭐가 남을 거라 봤어요?",
+    "followTarget": "최근 가장 기억에 남은 교회 점심은요?"
+  },
+  {
+    "id": "church-117",
+    "pack": "church",
+    "level": 3,
+    "a": "성경 통독 또 실패",
+    "b": "성경 통독 했다고 살짝 허세",
+    "followWrong": "성경 읽기 스타일을 어떻게 봤어요?",
+    "followTarget": "성경 읽기를 포기했던 가장 빠른 때는요?"
+  },
+  {
+    "id": "church-118",
+    "pack": "church",
+    "level": 3,
+    "a": "교회 행사 사진에 꼭 나오기",
+    "b": "교회 행사 사진 피해 다니기",
+    "followWrong": "사진 앞에서 어떤 모습일 거라 봤어요?",
+    "followTarget": "교회 사진 중 지우고 싶은 한 장은요?"
+  },
+  {
+    "id": "church-119",
+    "pack": "church",
+    "level": 3,
+    "a": "청년부 모임 일찍 빠지기",
+    "b": "청년부 모임 끝까지 남아 피곤",
+    "followWrong": "모임 끝 무렵 어떻게 할 거라 봤어요?",
+    "followTarget": "모임 중 몰래 집에 가고 싶던 순간은?"
+  },
+  {
+    "id": "church-120",
+    "pack": "church",
+    "level": 3,
+    "a": "기도할 때 눈 살짝 뜨기",
+    "b": "기도할 때 딴생각 인정",
+    "followWrong": "기도 시간에 어떤 쪽이라 봤어요?",
+    "followTarget": "기도 중 가장 엉뚱했던 딴생각은 뭐예요?"
   }
 ]

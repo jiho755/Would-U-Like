@@ -898,5 +898,185 @@
     "b": "문제 생기면 그때 대화",
     "followWrong": "관계 점검 습관을 어떻게 봤어요?",
     "followTarget": "점검 대화를 한다면 첫 질문은 뭐예요?"
+  },
+  {
+    "id": "couple-101",
+    "pack": "couple",
+    "level": 3,
+    "a": "서로 폰 비번 공유",
+    "b": "서로 폰 절대 안 보기",
+    "followWrong": "믿음을 확인하는 사람이라 봤어요?",
+    "followTarget": "연인 폰이 궁금했던 적이 있어요?"
+  },
+  {
+    "id": "couple-102",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인이 나보다 친구 우선",
+    "b": "연인이 나보다 가족 우선",
+    "followWrong": "어느 쪽이 더 서운할 거라 봤어요?",
+    "followTarget": "서운했던 우선순위 순간이 있었어요?"
+  },
+  {
+    "id": "couple-103",
+    "pack": "couple",
+    "level": 3,
+    "a": "내 친구를 싫어하는 연인",
+    "b": "내 가족을 싫어하는 연인",
+    "followWrong": "어느 쪽을 더 못 참을 거라 봤어요?",
+    "followTarget": "연인에게 소개하기 망설인 사람이 있어요?"
+  },
+  {
+    "id": "couple-104",
+    "pack": "couple",
+    "level": 3,
+    "a": "기념일 잊은 연인 참기",
+    "b": "기념일 챙기라 요구하기",
+    "followWrong": "서운함을 말하는 편이라 봤어요?",
+    "followTarget": "기념일에 가장 서운했던 순간은 언제예요?"
+  },
+  {
+    "id": "couple-105",
+    "pack": "couple",
+    "level": 3,
+    "a": "연락 뜸한 연인",
+    "b": "연락 감시하는 연인",
+    "followWrong": "연락에 대한 기준을 어떻게 봤어요?",
+    "followTarget": "연락 문제로 다퉜던 가장 큰 이유는요?"
+  },
+  {
+    "id": "couple-106",
+    "pack": "couple",
+    "level": 3,
+    "a": "데이트비용 내가 더 내기",
+    "b": "더치페이 칼같이 하기",
+    "followWrong": "돈 앞에서 따지는 편이라 봤어요?",
+    "followTarget": "데이트 비용으로 속으로 계산한 적 있어요?"
+  },
+  {
+    "id": "couple-107",
+    "pack": "couple",
+    "level": 3,
+    "a": "명절엔 우리 집 먼저",
+    "b": "명절엔 상대 집 먼저",
+    "followWrong": "명절 문제에서 누가 양보할 거라 봤어요?",
+    "followTarget": "명절 일정 때문에 마음 상한 적 있나요?"
+  },
+  {
+    "id": "couple-108",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인 월급 정확히 알기",
+    "b": "내 월급 비밀로 하기",
+    "followWrong": "돈 정보에 얼마나 열려 있다고 봤어요?",
+    "followTarget": "연인에게 말 못 한 돈 얘기가 있어요?"
+  },
+  {
+    "id": "couple-109",
+    "pack": "couple",
+    "level": 3,
+    "a": "서운해도 꾹 참기",
+    "b": "서운하면 바로 따지기",
+    "followWrong": "참다 터지는 타입이라 봤어요?",
+    "followTarget": "참다가 터졌던 마지막 일은 뭐였어요?"
+  },
+  {
+    "id": "couple-110",
+    "pack": "couple",
+    "level": 3,
+    "a": "나보다 잘나가는 연인",
+    "b": "나보다 뒤처진 연인",
+    "followWrong": "자존심이 더 상할 쪽을 어디로 봤어요?",
+    "followTarget": "연인이 부러웠던 순간이 있었어요?"
+  },
+  {
+    "id": "couple-111",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인의 숨은 빚 알게 됨",
+    "b": "연인의 숨은 큰 지출 알게 됨",
+    "followWrong": "어느 쪽에 더 크게 화낼 거라 봤어요?",
+    "followTarget": "연인에게 숨긴 지출이 있다면 어떤 거예요?"
+  },
+  {
+    "id": "couple-112",
+    "pack": "couple",
+    "level": 3,
+    "a": "SNS에 연애 비공개",
+    "b": "SNS에 연애 도배",
+    "followWrong": "연애를 드러내는 편이라 봤어요?",
+    "followTarget": "SNS 때문에 서운했던 적이 있나요?"
+  },
+  {
+    "id": "couple-113",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인 모임에 매번 동행",
+    "b": "내 모임에 연인 매번 동행",
+    "followWrong": "혼자만의 시간이 더 중요하다 봤어요?",
+    "followTarget": "연인 없이 가고 싶었던 모임은 어떤 거예요?"
+  },
+  {
+    "id": "couple-114",
+    "pack": "couple",
+    "level": 3,
+    "a": "싸우면 내가 먼저 사과",
+    "b": "끝까지 상대 사과 기다림",
+    "followWrong": "자존심과 관계 중 뭘 택할 거라 봤어요?",
+    "followTarget": "끝까지 사과 못 한 싸움이 있었어요?"
+  },
+  {
+    "id": "couple-115",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인 부모님께 잘 보이려 연기",
+    "b": "있는 그대로 하다 밉보임",
+    "followWrong": "부모님 앞에서 어떤 모습일 거라 봤어요?",
+    "followTarget": "연인 부모님 앞에서 가장 긴장한 건 뭐예요?"
+  },
+  {
+    "id": "couple-116",
+    "pack": "couple",
+    "level": 3,
+    "a": "남의 커플과 비교당함",
+    "b": "남의 커플과 속으로 비교",
+    "followWrong": "비교가 더 아픈 쪽은 어디라 봤어요?",
+    "followTarget": "부러웠던 다른 커플의 모습이 있어요?"
+  },
+  {
+    "id": "couple-117",
+    "pack": "couple",
+    "level": 3,
+    "a": "내 취미 시간에 연인 불만",
+    "b": "연인 취미 시간에 내가 불만",
+    "followWrong": "시간 문제로 누가 더 서운할 거라 봤어요?",
+    "followTarget": "취미 때문에 다툰 적이 있었나요?"
+  },
+  {
+    "id": "couple-118",
+    "pack": "couple",
+    "level": 3,
+    "a": "내가 더 많이 사랑하는 관계",
+    "b": "상대가 더 많이 사랑하는 관계",
+    "followWrong": "사랑의 크기를 어떻게 따질 거라 봤어요?",
+    "followTarget": "사랑이 기울어졌다고 느낀 순간은요?"
+  },
+  {
+    "id": "couple-119",
+    "pack": "couple",
+    "level": 3,
+    "a": "연인 앞에서 약한 모습 들킴",
+    "b": "연인 앞에서 센 척하다 들킴",
+    "followWrong": "약한 모습을 보일 수 있는 사람이라 봤어요?",
+    "followTarget": "연인 앞에서 센 척했던 일이 있어요?"
+  },
+  {
+    "id": "couple-120",
+    "pack": "couple",
+    "level": 3,
+    "a": "집안일 못해도 돈 더 벌기",
+    "b": "집안일 잘하고 돈 덜 벌기",
+    "followWrong": "돈과 집안일 기여를 어떻게 따질 거라 봤어요?",
+    "followTarget": "집안일 분담에서 가장 억울했던 건 뭐예요?"
   }
 ]

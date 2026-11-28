@@ -1,7 +1,7 @@
 """질문 데이터 형식 검사: python3 validate.py <questions_dir>"""
 import json, sys, re, pathlib, collections, difflib
 
-EXPECTED = {"daily": 100, "friends": 100, "work": 101, "family": 100, "church": 100, "couple": 100}
+EXPECTED = {"daily": 120, "friends": 120, "work": 121, "family": 120, "church": 120, "couple": 120}
 KEYS = {"id", "pack", "level", "a", "b", "followWrong", "followTarget"}
 BANNED = ["술", "섹시", "키스", "야한", "정치", "대통령", "자살", "죽어", "살인", "외모", "못생"]
 

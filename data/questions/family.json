@@ -898,5 +898,185 @@
     "b": "받은 도움은 다른 이에게",
     "followWrong": "고마움을 전하는 방식을 어떻게 봤어요?",
     "followTarget": "최근 가장 고마웠던 도움은 뭐예요?"
+  },
+  {
+    "id": "family-101",
+    "pack": "family",
+    "level": 3,
+    "a": "내 몫 집안일 슬쩍 미루기",
+    "b": "남의 몫 몰래 하고 생색내기",
+    "followWrong": "집안일 요령 부리는 모습을 봤어요?",
+    "followTarget": "가장 최근에 미룬 집안일은 뭐였어요?"
+  },
+  {
+    "id": "family-102",
+    "pack": "family",
+    "level": 3,
+    "a": "빨래 개기 평생 담당",
+    "b": "화장실 청소 평생 담당",
+    "followWrong": "둘 중 덜 싫어할 쪽이 어디라 봤어요?",
+    "followTarget": "그 일을 피하려고 댄 핑계가 있어요?"
+  },
+  {
+    "id": "family-103",
+    "pack": "family",
+    "level": 3,
+    "a": "받은 선물 속으로 실망",
+    "b": "준 선물 반응 별로라 실망",
+    "followWrong": "선물 받을 때 표정이 솔직하다 봤어요?",
+    "followTarget": "가족 선물에 속으로 갸웃한 적 있어요?"
+  },
+  {
+    "id": "family-104",
+    "pack": "family",
+    "level": 3,
+    "a": "용돈 많이 받고 눈치 보기",
+    "b": "용돈 적게 받고 마음 편히",
+    "followWrong": "돈 앞에서 눈치 보는 편이라 봤어요?",
+    "followTarget": "용돈으로 몰래 한 가장 사소한 지출은?"
+  },
+  {
+    "id": "family-105",
+    "pack": "family",
+    "level": 3,
+    "a": "세뱃돈 몰래 숨기기",
+    "b": "세뱃돈 순순히 맡기기",
+    "followWrong": "세뱃돈 앞에서 어떤 모습일 것 같았어요?",
+    "followTarget": "세뱃돈으로 제일 사고 싶었던 건요?"
+  },
+  {
+    "id": "family-106",
+    "pack": "family",
+    "level": 3,
+    "a": "명절 잔소리 꾹 참고 웃기",
+    "b": "명절 잔소리에 한마디 하기",
+    "followWrong": "명절 분위기에서 참는 편이라 봤어요?",
+    "followTarget": "명절에 제일 듣기 싫었던 말은 뭐였어요?"
+  },
+  {
+    "id": "family-107",
+    "pack": "family",
+    "level": 3,
+    "a": "명절 당일 일찍 도망",
+    "b": "명절 내내 눈치 보며 버티기",
+    "followWrong": "명절 날 몇 시쯤 지칠 거라 봤어요?",
+    "followTarget": "명절 중 몰래 쉬려고 숨은 곳이 있어요?"
+  },
+  {
+    "id": "family-108",
+    "pack": "family",
+    "level": 3,
+    "a": "가족 여행 계획 완벽 담당",
+    "b": "가족 여행 불평 담당",
+    "followWrong": "여행 때 어떤 역할일 거라 봤어요?",
+    "followTarget": "여행에서 제일 짜증났던 순간은 언제예요?"
+  },
+  {
+    "id": "family-109",
+    "pack": "family",
+    "level": 3,
+    "a": "여행 중 내 취향 포기",
+    "b": "여행 중 가족 눈총 감수",
+    "followWrong": "여행에서 양보하는 편이라 봤어요?",
+    "followTarget": "여행 때 포기했던 가장 아쉬운 일정은?"
+  },
+  {
+    "id": "family-110",
+    "pack": "family",
+    "level": 3,
+    "a": "맛집 줄 두 시간 서기",
+    "b": "아무 데나 들어가 대충 먹기",
+    "followWrong": "먹는 일에 얼마나 진심이라 봤어요?",
+    "followTarget": "가족 여행 중 최악의 식사는 어땠어요?"
+  },
+  {
+    "id": "family-111",
+    "pack": "family",
+    "level": 3,
+    "a": "내 흑역사 가족에게 폭로당함",
+    "b": "형제 흑역사 내가 먼저 폭로",
+    "followWrong": "흑역사 앞에서 어떻게 반응할 것 같았어요?",
+    "followTarget": "가족이 아는 내 최고 흑역사는 뭐예요?"
+  },
+  {
+    "id": "family-112",
+    "pack": "family",
+    "level": 3,
+    "a": "어릴 적 형제 탓한 일 자백",
+    "b": "어릴 적 형제 것 몰래 쓴 일 자백",
+    "followWrong": "어릴 때 어떤 장난꾸러기였다고 봤어요?",
+    "followTarget": "어릴 때 형제 탓으로 넘긴 일이 뭐예요?"
+  },
+  {
+    "id": "family-113",
+    "pack": "family",
+    "level": 3,
+    "a": "형제 간식 몰래 먹고 모른 척",
+    "b": "내 간식 뺏겨도 모른 척",
+    "followWrong": "간식 앞에서 양심이 어떨 거라 봤어요?",
+    "followTarget": "간식 때문에 제일 크게 다툰 기억은?"
+  },
+  {
+    "id": "family-114",
+    "pack": "family",
+    "level": 3,
+    "a": "가족 단톡방 읽고 무시",
+    "b": "가족 단톡방 이모티콘만 답",
+    "followWrong": "가족 연락 스타일을 어떻게 봤어요?",
+    "followTarget": "단톡방에서 답 미룬 가장 긴 시간은요?"
+  },
+  {
+    "id": "family-115",
+    "pack": "family",
+    "level": 3,
+    "a": "집에서 사고 치고 바로 사과",
+    "b": "집에서 사고 숨기고 혼자 해결",
+    "followWrong": "실수했을 때 어떻게 할 거라 봤어요?",
+    "followTarget": "집에서 숨겼던 가장 사소한 사고는요?"
+  },
+  {
+    "id": "family-116",
+    "pack": "family",
+    "level": 3,
+    "a": "가족 요리 맛없다 솔직히 말",
+    "b": "맛없어도 맛있다고 연기",
+    "followWrong": "솔직함과 배려 중 뭐가 앞선다 봤어요?",
+    "followTarget": "맛없는데 맛있다고 한 적 언제예요?"
+  },
+  {
+    "id": "family-117",
+    "pack": "family",
+    "level": 3,
+    "a": "리모컨 독점하고 미움받기",
+    "b": "리모컨 양보하고 속 끓이기",
+    "followWrong": "TV 앞에서 욕심 많을 거라 봤어요?",
+    "followTarget": "TV 때문에 가족과 부딪힌 순간은요?"
+  },
+  {
+    "id": "family-118",
+    "pack": "family",
+    "level": 3,
+    "a": "차 앞자리 끝까지 양보 안 함",
+    "b": "차 뒷자리에서 멀미 참기",
+    "followWrong": "자리 욕심이 있는 편이라 봤어요?",
+    "followTarget": "차 안에서 가장 민망했던 순간은요?"
+  },
+  {
+    "id": "family-119",
+    "pack": "family",
+    "level": 3,
+    "a": "가족에게 서운한 걸 말하기",
+    "b": "서운해도 혼자 삼키기",
+    "followWrong": "서운함을 표현하는 편이라 봤어요?",
+    "followTarget": "최근 가족에게 은근 서운했던 순간은?"
+  },
+  {
+    "id": "family-120",
+    "pack": "family",
+    "level": 3,
+    "a": "집안일 안 한 사람 지적하기",
+    "b": "집안일 그냥 내가 다 하기",
+    "followWrong": "억울할 때 참는 편이라 봤어요?",
+    "followTarget": "집에서 가장 억울했던 집안일은 뭐예요?"
   }
 ]

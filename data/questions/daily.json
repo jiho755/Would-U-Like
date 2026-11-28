@@ -898,5 +898,185 @@
     "b": "상황 바뀌면 약속 바꾸기",
     "followWrong": "약속을 어떻게 대하는 사람 같았어요?",
     "followTarget": "지키느라 힘들었던 약속이 있어요?"
+  },
+  {
+    "id": "daily-101",
+    "pack": "daily",
+    "level": 3,
+    "a": "친구 성공에 속으로 질투",
+    "b": "친구 실패에 속으로 안도",
+    "followWrong": "겉으론 축하하고 속은 쓰렸을 거라 봤어요?",
+    "followTarget": "최근 질투 났던 친구 소식은 뭐였어요?"
+  },
+  {
+    "id": "daily-102",
+    "pack": "daily",
+    "level": 3,
+    "a": "뒤에선 욕먹는 인기인",
+    "b": "앞에선 무시당하는 호구",
+    "followWrong": "인기와 자존심 중 뭘 지킬 사람이었어요?",
+    "followTarget": "무시당했다고 느낀 마지막 순간은요?"
+  },
+  {
+    "id": "daily-103",
+    "pack": "daily",
+    "level": 3,
+    "a": "읽씹 당하고 참기",
+    "b": "읽씹하고 죄책감 갖기",
+    "followWrong": "답장 미루는 사람이라 봤어요?",
+    "followTarget": "답장 안 하고 미룬 사람이 누구예요?"
+  },
+  {
+    "id": "daily-104",
+    "pack": "daily",
+    "level": 3,
+    "a": "부모님께 폰 검사받기",
+    "b": "친구들에게 통장 공개",
+    "followWrong": "더 감추고 싶은 게 뭘 거라 봤어요?",
+    "followTarget": "폰이나 통장에서 제일 들키기 싫은 건요?"
+  },
+  {
+    "id": "daily-105",
+    "pack": "daily",
+    "level": 3,
+    "a": "검색 기록 전부 공개",
+    "b": "카톡 일주일치 공개",
+    "followWrong": "어느 쪽이 더 민망할 거라 봤어요?",
+    "followTarget": "최근 검색 중 가장 민망했던 건 뭐예요?"
+  },
+  {
+    "id": "daily-106",
+    "pack": "daily",
+    "level": 3,
+    "a": "생색내며 도와주기",
+    "b": "몰래 도와주고 욕먹기",
+    "followWrong": "인정욕구가 강한 사람이라 봤어요?",
+    "followTarget": "도와주고 서운했던 적이 언제예요?"
+  },
+  {
+    "id": "daily-107",
+    "pack": "daily",
+    "level": 3,
+    "a": "돈 빌려주고 못 받기",
+    "b": "돈 필요한데 말 못 하기",
+    "followWrong": "돈 문제에서 체면과 손해 중 뭘 봤어요?",
+    "followTarget": "돈 때문에 관계가 어색해진 적 있어요?"
+  },
+  {
+    "id": "daily-108",
+    "pack": "daily",
+    "level": 3,
+    "a": "싫은 사람과 친한 척",
+    "b": "거리 두고 뒷말 듣기",
+    "followWrong": "불편해도 맞출 사람이라 봤어요?",
+    "followTarget": "친한 척하느라 가장 지쳤던 사람은요?"
+  },
+  {
+    "id": "daily-109",
+    "pack": "daily",
+    "level": 3,
+    "a": "내 월급 모두에게 공개",
+    "b": "동료 월급 전부 알게 되기",
+    "followWrong": "연봉 공개를 어떻게 받아들일 것 같았어요?",
+    "followTarget": "내 연봉이 알려지면 제일 걱정되는 건요?"
+  },
+  {
+    "id": "daily-110",
+    "pack": "daily",
+    "level": 3,
+    "a": "솔직해서 미움받기",
+    "b": "맞춰주다 속병 나기",
+    "followWrong": "참는 사람이라 봤나요, 터뜨리는 사람이라 봤나요?",
+    "followTarget": "속으로만 삼킨 말이 가장 많았던 상황은요?"
+  },
+  {
+    "id": "daily-111",
+    "pack": "daily",
+    "level": 3,
+    "a": "남들 앞에서 울다 들킴",
+    "b": "거짓 웃음이 들킴",
+    "followWrong": "감정을 숨기는 편이라고 봤어요?",
+    "followTarget": "마지막으로 일부러 웃어넘긴 일은 뭐예요?"
+  },
+  {
+    "id": "daily-112",
+    "pack": "daily",
+    "level": 3,
+    "a": "가족에게만 인색한 사람",
+    "b": "친구에게만 인색한 사람",
+    "followWrong": "누구에게 더 후할 사람이라 봤어요?",
+    "followTarget": "돈 쓰기 아까웠던 사람이 있었어요?"
+  },
+  {
+    "id": "daily-113",
+    "pack": "daily",
+    "level": 3,
+    "a": "부모 용돈 줄이고 저축",
+    "b": "저축 줄이고 부모 용돈",
+    "followWrong": "효도와 내 미래 중 뭘 택할 거라 봤어요?",
+    "followTarget": "용돈 문제로 마음이 무거웠던 적 있어요?"
+  },
+  {
+    "id": "daily-114",
+    "pack": "daily",
+    "level": 3,
+    "a": "아부해서 인정받기",
+    "b": "소신 지키다 찍히기",
+    "followWrong": "윗사람 앞에서 어떤 모습일 거라 봤어요?",
+    "followTarget": "윗사람 눈치로 속상했던 순간은 언제예요?"
+  },
+  {
+    "id": "daily-115",
+    "pack": "daily",
+    "level": 3,
+    "a": "비교당하며 자극받기",
+    "b": "무관심 속에 편하게 살기",
+    "followWrong": "비교가 약이 되는 사람이라 봤어요?",
+    "followTarget": "비교당해서 가장 아팠던 말은 뭐였어요?"
+  },
+  {
+    "id": "daily-116",
+    "pack": "daily",
+    "level": 3,
+    "a": "거절 못해 손해 보기",
+    "b": "거절해서 이기적이란 말 듣기",
+    "followWrong": "거절을 잘하는 사람이라 봤어요?",
+    "followTarget": "거절 못 해서 후회한 부탁은 뭐였어요?"
+  },
+  {
+    "id": "daily-117",
+    "pack": "daily",
+    "level": 3,
+    "a": "흑역사 영상 공개",
+    "b": "속마음 일기장 공개",
+    "followWrong": "더 감추고 싶은 쪽을 어디라 봤어요?",
+    "followTarget": "지우고 싶은 흑역사 하나만 꼽는다면요?"
+  },
+  {
+    "id": "daily-118",
+    "pack": "daily",
+    "level": 3,
+    "a": "치사해도 이기기",
+    "b": "깨끗하게 지기",
+    "followWrong": "승부욕이 얼마나 강한 사람이라 봤어요?",
+    "followTarget": "이기려고 치사해졌던 순간이 있나요?"
+  },
+  {
+    "id": "daily-119",
+    "pack": "daily",
+    "level": 3,
+    "a": "남이 보면 부끄러운 취미",
+    "b": "남이 보면 부끄러운 소비",
+    "followWrong": "숨기고 싶은 쪽이 어디일 거라 봤어요?",
+    "followTarget": "그 취미나 소비를 누가 알면 제일 곤란해요?"
+  },
+  {
+    "id": "daily-120",
+    "pack": "daily",
+    "level": 3,
+    "a": "칭찬이 가식인 걸 알기",
+    "b": "비난이 진심인 걸 알기",
+    "followWrong": "진심과 가식 중 뭐가 더 아플 거라 봤어요?",
+    "followTarget": "가식 같았던 칭찬을 들은 적 있어요?"
   }
 ]

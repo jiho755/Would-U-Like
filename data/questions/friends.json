@@ -898,5 +898,185 @@
     "b": "내 기회 먼저 챙기기",
     "followWrong": "친구와 기회가 겹치면 누굴 택할까요?",
     "followTarget": "양보해서 얻은 것은 뭐였어요?"
+  },
+  {
+    "id": "friends-101",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 불행에 안도했다 인정",
+    "b": "그런 적 없다고 끝까지 우김",
+    "followWrong": "이 사람이 속마음을 잘 드러낸다고 봤어요?",
+    "followTarget": "친구 불행에 안도했던 순간이 실제로 있었어요?"
+  },
+  {
+    "id": "friends-102",
+    "pack": "friends",
+    "level": 3,
+    "a": "나 빼고 만든 방에 따짐",
+    "b": "모른 척하고 마음만 정리",
+    "followWrong": "서운하면 바로 말하는 타입이라 봤어요?",
+    "followTarget": "나만 빠진 모임을 알게 된 적 있어요?"
+  },
+  {
+    "id": "friends-103",
+    "pack": "friends",
+    "level": 3,
+    "a": "빌려준 돈 포기하고 우정",
+    "b": "끝까지 받고 우정 포기",
+    "followWrong": "돈 앞에서 칼같은 사람이라 봤어요?",
+    "followTarget": "친구에게 돈 얘기 꺼내기 힘들었던 적은?"
+  },
+  {
+    "id": "friends-104",
+    "pack": "friends",
+    "level": 3,
+    "a": "단톡 알림 몰래 끄고 산다",
+    "b": "단톡 나가고 눈치 감수",
+    "followWrong": "단톡방이 은근 부담스러울 거라 봤어요?",
+    "followTarget": "지금 알림 꺼둔 단톡방이 몇 개쯤이에요?"
+  },
+  {
+    "id": "friends-105",
+    "pack": "friends",
+    "level": 3,
+    "a": "의리로 투자하고 날릴 각오",
+    "b": "거절하고 사이 서먹해짐",
+    "followWrong": "의리파라서 돈도 내줄 거라 봤어요?",
+    "followTarget": "친구 부탁이 부담스러워 피한 적 있어요?"
+  },
+  {
+    "id": "friends-106",
+    "pack": "friends",
+    "level": 3,
+    "a": "챙긴 만큼 받으려 계산",
+    "b": "계산 안 하고 속으로 서운",
+    "followWrong": "은근 계산적일 거라고 봤어요?",
+    "followTarget": "내가 더 챙겼다고 느낀 친구가 떠오르나요?"
+  },
+  {
+    "id": "friends-107",
+    "pack": "friends",
+    "level": 3,
+    "a": "나만 연락하면 손절",
+    "b": "나만 연락해도 계속 유지",
+    "followWrong": "관계에 자존심 세울 사람이라 봤어요?",
+    "followTarget": "연락 먼저 하다 지쳐 놓은 친구가 있어요?"
+  },
+  {
+    "id": "friends-108",
+    "pack": "friends",
+    "level": 3,
+    "a": "잘나가는 친구와 거리두기",
+    "b": "속은 쓰려도 억지 축하",
+    "followWrong": "질투가 행동으로 나올 거라 봤어요?",
+    "followTarget": "억지로 축하해준 가장 최근 순간은?"
+  },
+  {
+    "id": "friends-109",
+    "pack": "friends",
+    "level": 3,
+    "a": "부탁 거절 못해 손해 봄",
+    "b": "거절하고 나쁜 사람 됨",
+    "followWrong": "착해서 거절 못할 거라 봤어요?",
+    "followTarget": "거절 못해서 가장 크게 손해 본 일은?"
+  },
+  {
+    "id": "friends-110",
+    "pack": "friends",
+    "level": 3,
+    "a": "반복 하소연에 지친 티 냄",
+    "b": "속으로 지쳐도 계속 들음",
+    "followWrong": "참을성이 많다고 봤어요?",
+    "followTarget": "같은 하소연에 몰래 한숨 쉰 적 있어요?"
+  },
+  {
+    "id": "friends-111",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구들에게 만만한 사람",
+    "b": "친구들이 어려워하는 사람",
+    "followWrong": "친구들 사이 내 위치를 어떻게 봤어요?",
+    "followTarget": "친구들이 나를 어떻게 본다고 느껴요?"
+  },
+  {
+    "id": "friends-112",
+    "pack": "friends",
+    "level": 3,
+    "a": "10년 된 불편한 친구",
+    "b": "1년 된 편한 친구",
+    "followWrong": "오래된 정을 우선할 거라 봤어요?",
+    "followTarget": "불편한데 정 때문에 만나는 친구 있어요?"
+  },
+  {
+    "id": "friends-113",
+    "pack": "friends",
+    "level": 3,
+    "a": "가기 싫은 결혼식 불참",
+    "b": "가기 싫어도 억지 참석",
+    "followWrong": "체면보다 내 마음이 먼저라 봤어요?",
+    "followTarget": "억지로 갔다가 후회한 경조사가 있어요?"
+  },
+  {
+    "id": "friends-114",
+    "pack": "friends",
+    "level": 3,
+    "a": "쓴소리에 속으로 발끈",
+    "b": "쓴소리에 겉으로 발끈",
+    "followWrong": "평소 감정이 얼굴에 드러난다고 봤어요?",
+    "followTarget": "친구 쓴소리에 가장 발끈했던 말은 뭐예요?"
+  },
+  {
+    "id": "friends-115",
+    "pack": "friends",
+    "level": 3,
+    "a": "혼자가 더 편하다 인정",
+    "b": "친구 없으면 불안 인정",
+    "followWrong": "혼자 시간을 즐기는 사람이라 봤어요?",
+    "followTarget": "친구 만나기 싫어 약속 깬 적 있어요?"
+  },
+  {
+    "id": "friends-116",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구에게 나는 2순위 인정",
+    "b": "내게 친구는 2순위 인정",
+    "followWrong": "의리형이라 친구를 우선할 거라 봤어요?",
+    "followTarget": "친구가 나를 2순위로 둔다고 느낀 적은?"
+  },
+  {
+    "id": "friends-117",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 앞에서 잘나가는 척",
+    "b": "친구 앞에서 초라함 들킴",
+    "followWrong": "자존심이 센 편이라 봤어요?",
+    "followTarget": "친구 앞에서 괜찮은 척했던 일이 있어요?"
+  },
+  {
+    "id": "friends-118",
+    "pack": "friends",
+    "level": 3,
+    "a": "내 잘된 일 친구에게 숨김",
+    "b": "자랑 같아도 다 알림",
+    "followWrong": "좋은 소식은 바로 알리는 편이라 봤어요?",
+    "followTarget": "친구에게 일부러 숨긴 좋은 소식이 있어요?"
+  },
+  {
+    "id": "friends-119",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 자랑 SNS 몰래 숨김",
+    "b": "불편해도 팔로우 유지",
+    "followWrong": "SNS 보며 은근히 비교한다고 봤어요?",
+    "followTarget": "친구 SNS 보고 마음 불편했던 적 있어요?"
+  },
+  {
+    "id": "friends-120",
+    "pack": "friends",
+    "level": 3,
+    "a": "친구 인맥 덕 보고 눈치",
+    "b": "인맥 있어도 안 쓰고 손해",
+    "followWrong": "실리를 챙기는 편이라 봤어요?",
+    "followTarget": "친구 덕 본 일이 마음에 걸린 적 있어요?"
   }
 ]
