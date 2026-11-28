@@ -411,7 +411,6 @@ export default function Host() {
         <ConfirmModal
           message={CLOSE_MESSAGE}
           confirmLabel="닫기"
-          cancelFirst
           onConfirm={() => void closeRoom()}
           onCancel={() => setCloseOpen(false)}
           testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
