@@ -57,12 +57,29 @@ export default function Home() {
     }
   };
 
-  const join = (e: React.FormEvent) => {
+  const [checking, setChecking] = useState(false);
+  const join = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checking) return;
     const c = normalizeRoomCode(code);
     if (!isValidRoomCode(c)) {
       setError('방 코드는 4자리예요 (0, O, 1, I 는 없어요)');
       return;
+    }
+    // 화면을 옮기기 전에 방이 있는지 여기서 확인한다
+    setChecking(true);
+    setError(null);
+    try {
+      const room = await getApi().getRoom(c);
+      if (!room) {
+        setError(`${c} 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.`);
+        return;
+      }
+    } catch {
+      setError('방을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      return;
+    } finally {
+      setChecking(false);
     }
     nav(`/j/${c}`);
   };
@@ -102,7 +119,7 @@ export default function Home() {
 
       <section className="card">
         <h2>참여자예요</h2>
-        <form onSubmit={join}>
+        <form onSubmit={(e) => void join(e)}>
           <input
             className="input big"
             placeholder="방 코드 4자리"
@@ -112,7 +129,9 @@ export default function Home() {
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             data-testid="code-input"
           />
-          <button className="btn big" type="submit" data-testid="join-by-code">코드로 입장</button>
+          <button className="btn big" type="submit" disabled={checking} data-testid="join-by-code">
+            {checking ? '확인 중...' : '코드로 입장'}
+          </button>
         </form>
       </section>
       {error && <p className="error" role="alert">{error}</p>}

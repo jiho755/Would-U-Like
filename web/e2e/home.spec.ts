@@ -108,3 +108,23 @@ test('방장이 방 닫기 → 참여자 화면에 "방장이 방을 닫았어�
   await expect(p.getByText('방을 찾을 수 없어요')).toBeVisible();
   void code;
 });
+
+test('홈의 코드 입장: 없는 방 코드는 홈에 머물며 안내, 있는 방은 입장 화면으로', async ({ context }) => {
+  const host = await context.newPage();
+  await host.goto('/?mock=1#/');
+  await host.getByTestId('create-room').click();
+  const code = (await host.getByTestId('room-code').innerText()).trim();
+
+  const p = await context.newPage();
+  await p.goto('/?mock=1#/');
+  const missing = code === 'ZZZZ' ? 'YYYY' : 'ZZZZ';
+  await p.getByTestId('code-input').fill(missing);
+  await p.getByTestId('join-by-code').click();
+  await expect(p.getByRole('alert')).toContainText(`${missing} 방을 찾을 수 없어요`);
+  await expect(p.getByTestId('code-input')).toBeVisible(); // 홈 그대로
+  expect(new URL(p.url()).hash).toBe('#/');
+
+  await p.getByTestId('code-input').fill(code);
+  await p.getByTestId('join-by-code').click();
+  await expect(p.getByTestId('name-input')).toBeVisible();
+});
