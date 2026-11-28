@@ -11,13 +11,15 @@ import { shareInvite } from '../share';
 
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, myId, error, refresh } = useRoomData(code);
+  const { room, players, answers, myId, error, refresh, addLocalAnswer } = useRoomData(code);
   const [name, setName] = useState('');
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [kicked, setKicked] = useState(false);
   const wasMember = useRef(false);
+  // 게임이 한 번이라도 진행된 뒤 다시 대기실이 되면 "다음 판을 기다리는 중"
+  const [playedBefore, setPlayedBefore] = useState(false);
 
   const isMember = !!myId && players.some((p) => p.id === myId);
   // 입장한 사람은 접속 중임을 알린다 (방장 화면의 "나감" 표시용)
@@ -31,12 +33,28 @@ export default function Join() {
     else if (wasMember.current) { wasMember.current = false; setKicked(true); }
   }, [isMember]);
 
-  const run = async (fn: () => Promise<void>) => {
+  const status = room?.status;
+  useEffect(() => {
+    if (isMember && status && status !== 'lobby') setPlayedBefore(true);
+  }, [isMember, status]);
+
+  // 공개 단계에 들어온 뒤 2초가 지나면 (답이 적어도) 있는 그대로 보여준다
+  const [revealSettled, setRevealSettled] = useState(false);
+  const revealed = status === 'reveal' || status === 'talk';
+  useEffect(() => {
+    setRevealSettled(false);
+    if (!revealed) return;
+    const t = setTimeout(() => setRevealSettled(true), 2000);
+    return () => clearTimeout(t);
+  }, [revealed, room?.target_index, room?.q_index]);
+
+  /** refreshAfter=false: 낙관적으로 이미 화면에 반영했으면 다시 읽지 않는다 */
+  const run = async (fn: () => Promise<void>, refreshAfter = true) => {
     setBusy(true);
     setActionError(null);
     try {
       await fn();
-      await refresh();
+      if (refreshAfter) await refresh();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -70,15 +88,19 @@ export default function Join() {
     void run(async () => { await getApi().joinRoom(code, name); });
   };
 
-  const submit = (choice: Choice) =>
-    run(async () => {
+  const submit = (choice: Choice) => {
+    let needRead = false;
+    return run(async () => {
       try {
         await getApi().submitAnswer(code, key, choice);
+        // 제출 직후 내 답을 바로 넣어 "제출 완료" 화면으로
+        addLocalAnswer({ room_code: code, round_key: key, player_id: myId!, choice });
       } catch (e) {
-        if (e instanceof ApiError && e.code === 'conflict') return; // 이미 제출
+        if (e instanceof ApiError && e.code === 'conflict') { needRead = true; return; } // 이미 제출 → 서버 기준으로 다시 읽기
         throw e;
       }
-    });
+    }, false).then(() => { if (needRead) void refresh(); });
+  };
 
   let body: React.ReactNode;
 
@@ -113,8 +135,17 @@ export default function Join() {
   } else if (room.status === 'lobby') {
     body = (
       <div className="stack center">
-        <h1>{me.name}님, 입장했어요</h1>
-        <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
+        {playedBefore ? (
+          <>
+            <h1 data-testid="next-round-wait">다음 판을 기다리는 중</h1>
+            <p className="lead">{me.name}님, 방장이 시작할 때까지 기다려 주세요.</p>
+          </>
+        ) : (
+          <>
+            <h1>{me.name}님, 입장했어요</h1>
+            <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
+          </>
+        )}
         <p className="muted">지금 {players.length}명</p>
         <button
           className="btn big"
@@ -164,7 +195,9 @@ export default function Join() {
     const result = scoreRound(target?.id ?? '', players.map((p) => p.id), answers);
     const mine = answers.find((a) => a.player_id === myId);
     let verdict: React.ReactNode;
-    if (isTarget) verdict = <h1>{result.correct.length}명이 맞혔어요</h1>;
+    // 공개 신호가 먼저 도착하고 전체 답은 곧 이어 읽힌다: 대상자 답이 들어오기 전엔 판정하지 않는다
+    if (!revealSettled && answers.length <= 1) verdict = <h1 className="muted" data-testid="verdict-loading">결과 확인 중...</h1>;
+    else if (isTarget) verdict = <h1>{result.correct.length}명이 맞혔어요</h1>;
     else if (!mine) verdict = <h1>이번엔 못 냈어요</h1>;
     else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">맞았어요!</h1>;
     else verdict = <h1 className="bad" data-testid="verdict">틀렸어요</h1>;
@@ -181,6 +214,12 @@ export default function Join() {
       <div className="stack center">
         <h1>게임 끝!</h1>
         <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점 ({rank?.rank}등)</p>
+        <ol className="ranking" data-testid="ranking">
+          {ranking(players).map(({ player, rank: r }) => (
+            <li key={player.id}><span className="rank">{r}등</span> {player.name} <strong>{player.score}점</strong></li>
+          ))}
+        </ol>
+        <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>
       </div>
     );
   }

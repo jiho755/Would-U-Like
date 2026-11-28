@@ -18,6 +18,10 @@ import {
   scoreRound,
   shuffle,
   startGamePatch,
+  roundAnswers,
+  planReset,
+  RESET_ROOM_PATCH,
+  roomNeedsReread,
 } from './logic';
 import type { Player, Question } from './types';
 import { ALL_QUESTIONS, PACK_IDS } from './questions';
@@ -256,5 +260,55 @@ describe('접속 상태 처리', () => {
     ]);
     expect(r.deltas).toEqual({ t: 0, a: 1, b: 0 });
     expect(r.missing).toEqual(['b']);
+  });
+});
+
+describe('라운드 답 거르기', () => {
+  const all = [
+    { room_code: 'ABCD', round_key: '0-0', player_id: 'a', choice: 'A' as const },
+    { room_code: 'ABCD', round_key: '0-1', player_id: 'a', choice: 'B' as const },
+    { room_code: 'ABCD', round_key: '0-1', player_id: 'b', choice: 'A' as const },
+    { room_code: 'ABCD', round_key: '1-0', player_id: 'b', choice: 'A' as const },
+  ];
+  it('현재 round_key 의 답만 남긴다', () => {
+    expect(roundAnswers(all, '0-1').map((a) => a.player_id)).toEqual(['a', 'b']);
+    expect(roundAnswers(all, '1-0')).toHaveLength(1);
+  });
+  it('없는 라운드는 빈 배열 ("1-0" 과 "0-1"을 혼동하지 않는다)', () => {
+    expect(roundAnswers(all, '2-0')).toEqual([]);
+    expect(roundAnswers(all, '0-10')).toEqual([]);
+  });
+});
+
+describe('한 판 더 (resetRoom 계획)', () => {
+  it('rooms 를 대기실 상태로: 순서·대상자·질문 위치 초기화', () => {
+    const plan = planReset(['a', 'b'], new Set(['a', 'b']));
+    expect(plan.roomPatch).toEqual({ status: 'lobby', target_order: [], target_index: 0, q_index: 0, question_id: null });
+    expect(plan.removeIds).toEqual([]);
+    expect(plan.keepIds).toEqual(['a', 'b']);
+  });
+  it('오프라인(접속 집합에 없는) 참여자만 정리한다', () => {
+    const plan = planReset(['a', 'b', 'c'], new Set(['a', 'c']));
+    expect(plan.removeIds).toEqual(['b']);
+    expect(plan.keepIds).toEqual(['a', 'c']);
+  });
+  it('접속 상태 첫 동기화 전(null)이면 아무도 지우지 않는다', () => {
+    const plan = planReset(['a', 'b'], null);
+    expect(plan.removeIds).toEqual([]);
+    expect(plan.keepIds).toEqual(['a', 'b']);
+  });
+  it('계획의 roomPatch 를 고쳐도 상수는 안 변한다', () => {
+    planReset([], null).roomPatch.target_order!.push('x');
+    expect(RESET_ROOM_PATCH.target_order).toEqual([]);
+  });
+});
+
+describe('방 변화 → 다시 읽기 필요 여부', () => {
+  const base = { status: 'choosing' as const, target_index: 0, q_index: 0 };
+  it('단계·라운드가 바뀌면 true, 설정만 바뀌면 false', () => {
+    expect(roomNeedsReread(null, base)).toBe(true);
+    expect(roomNeedsReread(base, { ...base, status: 'reveal' })).toBe(true);
+    expect(roomNeedsReread(base, { ...base, q_index: 1 })).toBe(true);
+    expect(roomNeedsReread(base, { ...base })).toBe(false);
   });
 });

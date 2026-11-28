@@ -14,6 +14,16 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 실시간 신호. 'room'은 방장이 보낸 갱신된 rooms 행 전체(바로 반영),
+ * 'answers'/'players'는 해당 데이터만 다시 읽으라는 뜻, 'any'는 무엇이 바뀌었는지 모를 때(다 읽기).
+ */
+export type RoomEvent =
+  | { kind: 'room'; room: Room }
+  | { kind: 'answers' }
+  | { kind: 'players' }
+  | { kind: 'any' };
+
 export interface CreateRoomInput {
   pack_id: string;
   per_target: number;
@@ -55,8 +65,18 @@ export interface GameApi {
    */
   removePlayer(code: string, playerId: string): Promise<void>;
 
-  /** 방/참여자/답이 바뀔 때마다 호출. 반환값으로 구독 해제. */
-  subscribe(code: string, onChange: () => void): () => void;
+  /**
+   * "한 판 더": 방장이 같은 멤버로 대기실부터 다시. answers 전부 삭제, 모든 score=0,
+   * onlineIds 에 없는(오프라인) 참여자 정리(null이면 아무도 안 지움), rooms 를 lobby 로.
+   * 갱신된 rooms 행을 돌려준다.
+   */
+  resetRoom(code: string, onlineIds?: ReadonlySet<string> | null): Promise<Room>;
+
+  /**
+   * 방/참여자/답이 바뀔 때마다 onEvent. onStatus: 실시간 연결이 정상(true)인지 알린다
+   * (정상이 아니면 호출 쪽이 폴링을 촘촘히 한다). 반환값으로 구독 해제.
+   */
+  subscribe(code: string, onEvent: (e: RoomEvent) => void, onStatus?: (connected: boolean) => void): () => void;
 
   /** 참여자 화면이 입장 후 호출: "나 지금 접속 중"을 알린다. 반환값으로 중단(나감). */
   trackPresence(code: string): () => void;

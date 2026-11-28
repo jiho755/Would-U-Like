@@ -1,6 +1,6 @@
-import { generateRoomCode, cleanName } from '../game/logic';
+import { generateRoomCode, cleanName, planReset } from '../game/logic';
 import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
-import { ApiError, type CreateRoomInput, type GameApi } from './GameApi';
+import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
 /**
  * localStorage + BroadcastChannel 기반 테스트용 백엔드.
@@ -50,30 +50,41 @@ function uuid(): string {
   return crypto.randomUUID();
 }
 
+type MockMsg = { code: string; ev: RoomEvent };
+/** 방 행에만 붙는 보이지 않는 갱신 번호. 다른 탭의 localStorage 반영이 늦어도 더 새 값을 고르기 위해 쓴다 */
+type MockRoom = Room & { _rev?: number };
+const revOf = (r: MockRoom | null | undefined) => r?._rev ?? 0;
+
 export class MockApi implements GameApi {
   readonly kind = 'mock' as const;
   private channel = new BroadcastChannel(CHANNEL);
-  private listeners = new Set<(room: string) => void>();
+  private listeners = new Set<(room: string, ev: RoomEvent) => void>();
+  /** 신호로 받은(또는 내가 쓴) 가장 새로운 방 행 */
+  private latest = new Map<string, MockRoom>();
 
   constructor() {
+    // Supabase 의 Broadcast 에 해당: 같은 방의 다른 탭에 즉시 신호 (자기 자신에게는 안 옴)
     this.channel.onmessage = (e) => {
-      const code = e.data as string;
-      this.emit(code);
+      const { code, ev } = e.data as MockMsg;
+      if (ev.kind === 'room') this.remember(ev.room as MockRoom);
+      this.emit(code, ev);
       // 다른 탭의 localStorage 쓰기가 이쪽에 반영되기까지 잠깐 걸릴 수 있어 한 번 더 알린다
-      setTimeout(() => this.emit(code), 150);
+      setTimeout(() => this.emit(code, { kind: 'any' }), 150);
     };
-    window.addEventListener('storage', (e) => {
-      if (e.key?.startsWith(PREFIX)) this.emit('*');
-    });
   }
 
-  private emit(room: string) {
-    this.listeners.forEach((l) => l(room));
+  private remember(room: MockRoom) {
+    if (revOf(room) >= revOf(this.latest.get(room.code))) this.latest.set(room.code, room);
   }
 
-  private notify(code: string) {
-    this.channel.postMessage(code);
-    this.emit(code);
+  private emit(room: string, ev: RoomEvent) {
+    this.listeners.forEach((l) => l(room, ev));
+  }
+
+  /** 다른 탭에는 ev 를 그대로, 이 탭에는 DB 변경 알림(postgres_changes 에 해당)처럼 'any' */
+  private notify(code: string, ev: RoomEvent) {
+    this.channel.postMessage({ code, ev } satisfies MockMsg);
+    this.emit(code, { kind: 'any' });
   }
 
   async getUserId(): Promise<string> {
@@ -85,8 +96,16 @@ export class MockApi implements GameApi {
     return id;
   }
 
-  private room(code: string) {
-    return getRow<Room>(rowKey('room', code));
+  private room(code: string): MockRoom | null {
+    const stored = getRow<MockRoom>(rowKey('room', code));
+    const mem = this.latest.get(code);
+    return mem && revOf(mem) > revOf(stored) ? mem : stored;
+  }
+  private writeRoom(room: MockRoom): MockRoom {
+    const next = { ...room, _rev: revOf(this.room(room.code)) + 1 };
+    setRow(rowKey('room', room.code), next);
+    this.remember(next);
+    return next;
   }
   private players(code: string) {
     return listRows<Player>(rowKey('player', code, ''));
@@ -124,8 +143,8 @@ export class MockApi implements GameApi {
       q_index: 0,
       question_id: null,
     };
-    setRow(rowKey('room', code), room);
-    this.notify(code);
+    this.writeRoom(room);
+    this.notify(code, { kind: 'any' });
     return room;
   }
 
@@ -140,9 +159,8 @@ export class MockApi implements GameApi {
     const room = this.room(code);
     if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
     if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 바꿀 수 있어요'); // rooms_update
-    const updated = { ...room, ...patch };
-    setRow(rowKey('room', code), updated);
-    this.notify(code);
+    const updated = this.writeRoom({ ...room, ...patch });
+    this.notify(code, { kind: 'room', room: updated });
     return updated;
   }
 
@@ -170,7 +188,7 @@ export class MockApi implements GameApi {
       player = { room_code: code, id: uid, name, score: 0 };
     }
     setRow(key, player);
-    this.notify(code);
+    this.notify(code, { kind: 'players' });
     return player;
   }
 
@@ -180,7 +198,7 @@ export class MockApi implements GameApi {
     for (const p of this.players(code)) {
       if (p.id in scores) setRow(rowKey('player', code, p.id), { ...p, score: scores[p.id] });
     }
-    this.notify(code);
+    this.notify(code, { kind: 'players' });
   }
 
   async submitAnswer(code: string, key: string, choice: Choice): Promise<void> {
@@ -194,7 +212,7 @@ export class MockApi implements GameApi {
     const k = rowKey('answer', code, key, uid);
     if (localStorage.getItem(k)) throw new ApiError('conflict', '이미 제출했어요');
     setRow(k, { room_code: code, round_key: key, player_id: uid, choice } satisfies Answer);
-    this.notify(code);
+    this.notify(code, { kind: 'answers' });
   }
 
   async listAnswers(code: string, key: string): Promise<Answer[]> {
@@ -224,7 +242,33 @@ export class MockApi implements GameApi {
     const key = rowKey('player', code, playerId);
     if (localStorage.getItem(key) === null) return;
     localStorage.removeItem(key);
-    this.notify(code);
+    this.notify(code, { kind: 'players' });
+  }
+
+  async resetRoom(code: string, onlineIds: ReadonlySet<string> | null = null): Promise<Room> {
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 다시 시작할 수 있어요');
+    const players = this.players(code);
+    const plan = planReset(players.map((p) => p.id), onlineIds);
+    // 1) 답 전부 삭제 (answers_delete: 방장)
+    const prefix = rowKey('answer', code, '');
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) doomed.push(k);
+    }
+    doomed.forEach((k) => localStorage.removeItem(k));
+    // 2) 점수 0 (players_update_host)  3) 오프라인 정리 (players_delete)
+    for (const p of players) {
+      if (plan.removeIds.includes(p.id)) localStorage.removeItem(rowKey('player', code, p.id));
+      else setRow(rowKey('player', code, p.id), { ...p, score: 0 });
+    }
+    // 4) 대기실로
+    const updated = this.writeRoom({ ...room, ...plan.roomPatch });
+    this.notify(code, { kind: 'room', room: updated });
+    return updated;
   }
 
   /** BroadcastChannel 하트비트(2초). 탭을 닫으면(pagehide) leave 신호, 그래도 6초 신호가 없으면 오프라인 */
@@ -287,11 +331,12 @@ export class MockApi implements GameApi {
     };
   }
 
-  subscribe(code: string, onChange: () => void): () => void {
-    const l = (room: string) => {
-      if (room === code || room === '*') onChange();
+  subscribe(code: string, onEvent: (e: RoomEvent) => void, onStatus?: (connected: boolean) => void): () => void {
+    const l = (room: string, ev: RoomEvent) => {
+      if (room === code) onEvent(ev);
     };
     this.listeners.add(l);
+    onStatus?.(true); // BroadcastChannel 은 항상 연결된 것으로 본다
     return () => this.listeners.delete(l);
   }
 }

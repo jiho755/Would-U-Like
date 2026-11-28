@@ -7,9 +7,11 @@ export const PRESENCE_GRACE_MS = 5000;
 
 /**
  * 방장 화면용: 접속 상태를 구독해 오프라인 참여자 id 집합을 돌려준다.
- * 첫 동기화 전에는 모두 접속 중으로 본다. epoch 가 바뀌면 구독을 다시 붙인다.
+ * 첫 동기화 전(synced=false)에는 모두 접속 중으로 본다. epoch 가 바뀌면 구독을 다시 붙인다.
  */
-export function useOfflinePlayers(code: string, playerIds: string[], ready: boolean, epoch: number): Set<string> {
+export function useOfflinePlayers(
+  code: string, playerIds: string[], ready: boolean, epoch: number,
+): { offline: Set<string>; /** 접속 상태 첫 동기화가 끝났는지 */ synced: boolean } {
   const [online, setOnline] = useState<Set<string> | null>(null);
   const [, setTick] = useState(0);
   const seenAt = useRef(new Map<string, number>());
@@ -38,5 +40,5 @@ export function useOfflinePlayers(code: string, playerIds: string[], ready: bool
   const effective = online
     ? new Set([...online, ...playerIds.filter((id) => now - (seenAt.current.get(id) ?? 0) < PRESENCE_GRACE_MS)])
     : null;
-  return offlineIds(playerIds, effective);
+  return { offline: offlineIds(playerIds, effective), synced: online !== null };
 }

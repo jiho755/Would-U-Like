@@ -1,4 +1,4 @@
-import type { Answer, Choice, Player, Question, RoomPatch } from './types';
+import type { Answer, Choice, Player, Question, Room, RoomPatch } from './types';
 
 /** 헷갈리는 0/O/1/I 제외 */
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -248,4 +248,44 @@ export function ranking(players: readonly Player[]): { player: Player; rank: num
     }
     return { player, rank };
   });
+}
+
+/** 현재 라운드의 답만 걸러낸다 (RLS가 보여주는 것 중에서). 전체 답을 한 번에 읽은 뒤 클라이언트에서 쓴다. */
+export function roundAnswers<T extends Pick<Answer, 'round_key'>>(all: readonly T[], key: string): T[] {
+  return all.filter((a) => a.round_key === key);
+}
+
+/** "한 판 더": rooms 를 대기실로 되돌리는 값 (팩/수위/질문 수/방장은 그대로) */
+export const RESET_ROOM_PATCH: RoomPatch = {
+  status: 'lobby',
+  target_order: [],
+  target_index: 0,
+  q_index: 0,
+  question_id: null,
+};
+
+export interface ResetPlan {
+  /** 오프라인이라 정리할 참여자 */
+  removeIds: string[];
+  /** 남는 참여자 (점수 0으로) */
+  keepIds: string[];
+  roomPatch: RoomPatch;
+}
+
+/**
+ * resetRoom 이 할 일을 계산한다. onlineIds 가 null(접속 상태 첫 동기화 전)이면 아무도 지우지 않는다.
+ */
+export function planReset(playerIds: readonly string[], onlineIds: ReadonlySet<string> | null): ResetPlan {
+  const removeIds = onlineIds ? playerIds.filter((id) => !onlineIds.has(id)) : [];
+  const gone = new Set(removeIds);
+  return {
+    removeIds,
+    keepIds: playerIds.filter((id) => !gone.has(id)),
+    roomPatch: { ...RESET_ROOM_PATCH, target_order: [] },
+  };
+}
+
+/** 방 상태 변화가 화면의 다른 데이터(답/참여자/점수)를 다시 읽어야 하는 변화인지 */
+export function roomNeedsReread(prev: Pick<Room, 'status' | 'target_index' | 'q_index'> | null, next: Pick<Room, 'status' | 'target_index' | 'q_index'>): boolean {
+  return !prev || prev.status !== next.status || prev.target_index !== next.target_index || prev.q_index !== next.q_index;
 }

@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
   REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, followUpKind, requiredSubmitters,
-  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores,
+  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores,
 } from '../game/logic';
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
@@ -30,8 +30,8 @@ function Qr({ url }: { url: string }) {
 
 export default function Host() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, myId, error, refresh, refreshing, reload, epoch } = useRoomData(code);
-  const offline = useOfflinePlayers(code, players.map((p) => p.id), room != null, epoch);
+  const { room, players, answers, myId, error, refresh, refreshing, reload, epoch, applyRoom } = useRoomData(code);
+  const { offline, synced } = useOfflinePlayers(code, players.map((p) => p.id), room != null, epoch);
   const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -73,12 +73,14 @@ export default function Host() {
     else setShareMsg(r === 'failed' ? '공유하지 못했어요. 주소를 길게 눌러 복사해 주세요' : null);
   };
 
-  const run = async (fn: () => Promise<void>) => {
+  /** fn 이 갱신된 방 행을 돌려주면 구독을 기다리지 않고 바로 반영(다른 데이터는 백그라운드로 다시 읽음). 아니면 바로 전부 다시 읽는다. */
+  const run = async (fn: () => Promise<Room | void>) => {
     setBusy(true);
     setActionError(null);
     try {
-      await fn();
-      await refresh();
+      const r = await fn();
+      if (r) applyRoom(r);
+      else await refresh();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -103,7 +105,7 @@ export default function Host() {
       </main>
     );
 
-  const update = (patch: RoomPatch) => run(async () => { await getApi().updateRoom(code, patch); });
+  const update = (patch: RoomPatch) => run(() => getApi().updateRoom(code, patch));
 
   /** 질문을 뽑아 choosing 으로 (이 방에서 안 나온 질문 우선, 다 쓰면 처음부터) */
   const beginChoosing = async (targetIndex: number, qIndex: number, r: Room) => {
@@ -112,7 +114,7 @@ export default function Host() {
     const q = pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: used }) ?? pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: [] });
     if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
     localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
-    await getApi().updateRoom(code, { status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id });
+    return getApi().updateRoom(code, { status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id });
   };
 
   const playerIds = players.map((p) => p.id);
@@ -123,13 +125,13 @@ export default function Host() {
   const reveal = () =>
     run(async () => {
       const api = getApi();
-      const fresh = await api.listAnswers(code, key); // 방장은 전부 보인다
-      const result = scoreRound(targetId, playerIds, fresh);
+      // 한 번 읽은 전체 답으로 대상자 답 확인과 총점 계산을 함께 한다 (방장은 전부 보인다)
+      const all = await api.listAllAnswers(code);
+      const result = scoreRound(targetId, playerIds, roundAnswers(all, key));
       if (!result.targetChoice) throw new Error('대상자가 아직 안 냈어요');
       // 저장된 점수에 더하지 않고 답 기록 전체에서 총점을 다시 계산 → 재시도해도 결과가 같다
-      const all = await api.listAllAnswers(code);
-      await api.setScores(code, totalScores(room.target_order, playerIds, all, key)); // 점수 먼저
-      await api.updateRoom(code, { status: 'reveal' });
+      await api.setScores(code, totalScores(room.target_order, playerIds, all, key)); // 점수 먼저 (내부에서 병렬)
+      return api.updateRoom(code, { status: 'reveal' });
     });
 
   const position = {
@@ -140,10 +142,10 @@ export default function Host() {
   const next = () =>
     run(async () => {
       const n = nextPosition(position);
-      if (n.status === 'choosing') await beginChoosing(n.targetIndex, n.qIndex, room);
-      else if (n.status === 'intro')
-        await getApi().updateRoom(code, { status: 'intro', target_index: n.targetIndex, q_index: 0, question_id: null });
-      else await getApi().updateRoom(code, { status: 'ended' });
+      if (n.status === 'choosing') return beginChoosing(n.targetIndex, n.qIndex, room);
+      if (n.status === 'intro')
+        return getApi().updateRoom(code, { status: 'intro', target_index: n.targetIndex, q_index: 0, question_id: null });
+      return getApi().updateRoom(code, { status: 'ended' });
     });
 
   const result = scoreRound(targetId ?? '', playerIds, answers);
@@ -165,6 +167,9 @@ export default function Host() {
       <button className="btn" disabled={busy} onClick={() => void skipTarget()} data-testid="skip-target">이 대상자 건너뛰기</button>
     </div>
   );
+  // 한 판 더: 접속 상태가 아직 동기화 전이면 아무도 지우지 않는다(null)
+  const playAgain = () =>
+    run(() => getApi().resetRoom(code, synced ? new Set(playerIds.filter((id) => !offline.has(id))) : null));
   const nextStatus = nextPosition(position).status;
   const nextLabel = nextStatus === 'choosing' ? '다음 질문' : nextStatus === 'intro' ? '다음 주인공' : '결과 보기';
 
@@ -344,6 +349,9 @@ export default function Host() {
             <li key={player.id}><span className="rank">{rank}등</span> {player.name} <strong>{player.score}점</strong></li>
           ))}
         </ol>
+        <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
+          같은 멤버로 한 판 더
+        </button>
         <Link className="btn huge-btn" to="/">처음으로</Link>
       </div>
     );

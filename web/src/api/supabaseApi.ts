@@ -1,12 +1,14 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
-import { generateRoomCode, cleanName } from '../game/logic';
+import { generateRoomCode, cleanName, planReset } from '../game/logic';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
-import { ApiError, type CreateRoomInput, type GameApi } from './GameApi';
+import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
 /**
  * 실서비스용. supabase/migrations/0001_init.sql 의 테이블/컬럼/RLS와 맞춰 쓴다.
  * - 익명 로그인(세션이 있으면 재사용)으로 auth.uid() 확보
  * - rooms/players/answers: postgres_changes 구독 (RLS를 따르므로 공개 전 남의 답 변경은 안 온다)
+ * - 방 단위 공용 채널 `game:{CODE}` (Realtime Broadcast, self:false)로 "바뀌었어요" 신호를 즉시 보낸다.
+ *   postgres_changes 는 보조 경로(놓친 신호 보충)로 남기고, 같은 변경은 한 번만 읽도록 겹치는 신호를 거른다.
  * - service_role 키는 쓰지 않는다 (publishable 키만)
  *
  * 주의: insert 뒤 .select()로 되읽지 않는다. players_select 정책이 같은 문장 안에서
@@ -85,7 +87,9 @@ export class SupabaseApi implements GameApi {
     const { data, error } = await this.sb.from('rooms').update(patch).eq('code', code).select();
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 바꿀 수 있어요');
-    return data[0] as Room;
+    const room = data[0] as Room;
+    this.sendGame(code, 'room', room);
+    return room;
   }
 
   async listPlayers(code: string): Promise<Player[]> {
@@ -114,6 +118,7 @@ export class SupabaseApi implements GameApi {
       if ((existing as Player).name !== name) {
         const { error } = await this.sb.from('players').update({ name }).eq('room_code', code).eq('id', uid);
         if (error) throw mapError(error);
+        this.sendGame(code, 'players', {});
       }
       return { ...(existing as Player), name };
     }
@@ -121,6 +126,7 @@ export class SupabaseApi implements GameApi {
     if (room.status !== 'lobby') throw new ApiError('forbidden', '이미 시작된 방이에요');
     const { error } = await this.sb.from('players').insert({ room_code: code, id: uid, name });
     if (error) throw mapError(error);
+    this.sendGame(code, 'players', {});
     return { room_code: code, id: uid, name, score: 0 };
   }
 
@@ -143,6 +149,7 @@ export class SupabaseApi implements GameApi {
       .from('answers')
       .insert({ room_code: code, round_key: roundKey, player_id: uid, choice });
     if (error) throw mapError(error);
+    this.sendGame(code, 'answer', { player_id: uid });
   }
 
   async listAnswers(code: string, roundKey: string): Promise<Answer[]> {
@@ -172,6 +179,89 @@ export class SupabaseApi implements GameApi {
     // 삭제 결과를 .select()로 되읽지 않는다 (select 정책이 이미 지워진 행에 걸릴 수 있음).
     const { error } = await this.sb.from('players').delete().eq('room_code', code).eq('id', playerId);
     if (error) throw mapError(error);
+    this.sendGame(code, 'players', {});
+  }
+
+  async resetRoom(code: string, onlineIds: ReadonlySet<string> | null = null): Promise<Room> {
+    await this.getUserId();
+    const players = await this.listPlayers(code);
+    const plan = planReset(players.map((p) => p.id), onlineIds);
+    // 1) 답 전부 삭제 (answers_delete: 방장)  2) 점수 0 (players_update_host)  3) 오프라인 정리 (players_delete)
+    const [r1, r2, r3] = await Promise.all([
+      this.sb.from('answers').delete().eq('room_code', code),
+      plan.keepIds.length > 0
+        ? this.sb.from('players').update({ score: 0 }).eq('room_code', code).in('id', plan.keepIds)
+        : Promise.resolve({ error: null }),
+      plan.removeIds.length > 0
+        ? this.sb.from('players').delete().eq('room_code', code).in('id', plan.removeIds)
+        : Promise.resolve({ error: null }),
+    ]);
+    const failed = [r1, r2, r3].find((r) => r.error);
+    if (failed?.error) throw mapError(failed.error);
+    // 4) 마지막에 대기실로 (참여자는 이 신호로 화면이 바뀐다)
+    const room = await this.updateRoom(code, plan.roomPatch); // 'room' 신호 포함
+    this.sendGame(code, 'players', {});
+    return room;
+  }
+
+  // ── 방 공용 Broadcast 채널 `game:{CODE}` ──
+  // 같은 코드의 구독은 하나를 공유한다(참조 수). 보내기도 같은 채널로.
+  private games = new Map<string, GameEntry>();
+  private gameClosing = new Map<string, Promise<unknown>>();
+
+  private acquireGame(code: string): GameEntry {
+    let e = this.games.get(code);
+    if (!e) {
+      const entry: GameEntry = { refs: 0, ch: null, subscribed: false, listeners: new Set(), statusListeners: new Set(), lastBroadcast: {} };
+      e = entry;
+      this.games.set(code, entry);
+      void (async () => {
+        try { await this.getUserId(); } catch { return; }
+        await this.gameClosing.get(code); // 같은 topic 의 이전 채널 정리가 끝난 뒤에 연다
+        if (this.games.get(code) !== entry) return; // 그 사이 해제됨
+        const ch = this.sb.channel(`game:${code}`, { config: { broadcast: { self: false } } });
+        entry.ch = ch;
+        const dispatch = (ev: RoomEvent) => entry.listeners.forEach((l) => l(ev));
+        ch.on('broadcast', { event: 'room' }, ({ payload }) => {
+          const room = payload as Room | undefined;
+          if (!room || room.code !== code) return;
+          entry.lastBroadcast.room = Date.now();
+          dispatch({ kind: 'room', room });
+        });
+        ch.on('broadcast', { event: 'answer' }, () => {
+          entry.lastBroadcast.answers = Date.now();
+          dispatch({ kind: 'answers' });
+        });
+        ch.on('broadcast', { event: 'players' }, () => {
+          entry.lastBroadcast.players = Date.now();
+          dispatch({ kind: 'players' });
+        });
+        ch.subscribe((status) => {
+          entry.subscribed = status === 'SUBSCRIBED';
+          entry.statusListeners.forEach((l) => l(entry.subscribed));
+        });
+      })();
+    }
+    e.refs++;
+    return e;
+  }
+
+  private releaseGame(code: string, entry: GameEntry) {
+    if (--entry.refs > 0) return;
+    if (this.games.get(code) === entry) this.games.delete(code);
+    if (entry.ch) {
+      const p = this.sb.removeChannel(entry.ch).catch(() => undefined);
+      this.gameClosing.set(code, p);
+      entry.ch = null;
+    }
+    entry.subscribed = false;
+  }
+
+  /** 신호 보내기. 채널이 아직 안 붙었으면 건너뛴다 (상대는 postgres_changes/폴링으로 따라온다). */
+  private sendGame(code: string, event: 'room' | 'answer' | 'players', payload: unknown) {
+    const e = this.games.get(code);
+    if (!e?.ch || !e.subscribed) return;
+    void e.ch.send({ type: 'broadcast', event, payload }).catch(() => undefined);
   }
 
   // realtime-js 는 같은 topic 의 채널을 재사용한다. 이전 채널이 완전히 정리되기 전에 같은 topic 을
@@ -230,30 +320,59 @@ export class SupabaseApi implements GameApi {
     };
   }
 
-  subscribe(code: string, onChange: () => void): () => void {
+  subscribe(code: string, onEvent: (e: RoomEvent) => void, onStatus?: (connected: boolean) => void): () => void {
     let cancelled = false;
     let channel: RealtimeChannel | null = null;
+    const game = this.acquireGame(code);
+    let gameOk = game.subscribed;
+    let pgOk = false;
+    const report = () => { if (!cancelled) onStatus?.(gameOk && pgOk); };
+    const listener = (ev: RoomEvent) => { if (!cancelled) onEvent(ev); };
+    const statusListener = (ok: boolean) => { gameOk = ok; report(); };
+    game.listeners.add(listener);
+    game.statusListeners.add(statusListener);
     // 로그인 토큰이 붙은 뒤에 구독해야 RLS(authenticated)를 통과한 변경을 받는다
     void (async () => {
       try { await this.getUserId(); } catch { return; }
       if (cancelled) return;
       const ch = this.sb.channel(`room:${code}:${Math.random().toString(36).slice(2)}`);
       channel = ch;
-      const watch = (table: string, column: string) =>
+      // 보조 경로: 같은 변경을 방금 Broadcast 로 받았다면 또 읽지 않는다
+      const watch = (table: string, column: string, kind: 'room' | 'players' | 'answers') =>
         ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `${column}=eq.${code}` }, () => {
-          if (!cancelled) onChange();
+          if (cancelled) return;
+          const last = game.lastBroadcast[kind];
+          if (last && Date.now() - last < DUP_WINDOW_MS) return;
+          onEvent({ kind: kind === 'room' ? 'any' : kind });
         });
-      watch('rooms', 'code');
-      watch('players', 'room_code');
-      watch('answers', 'room_code');
+      watch('rooms', 'code', 'room');
+      watch('players', 'room_code', 'players');
+      watch('answers', 'room_code', 'answers');
       // 구독이 붙기 전에 놓친 변경을 메우기 위해 연결되면 한 번 더 읽는다
       ch.subscribe((status) => {
-        if (status === 'SUBSCRIBED' && !cancelled) onChange();
+        pgOk = status === 'SUBSCRIBED';
+        report();
+        if (pgOk && !cancelled) onEvent({ kind: 'any' });
       });
     })();
     return () => {
       cancelled = true;
+      game.listeners.delete(listener);
+      game.statusListeners.delete(statusListener);
+      this.releaseGame(code, game);
       if (channel) void this.sb.removeChannel(channel);
     };
   }
+}
+
+/** Broadcast 로 받은 뒤 이 시간 안에 온 같은 종류의 postgres_changes 는 중복으로 본다 */
+const DUP_WINDOW_MS = 1000;
+
+interface GameEntry {
+  refs: number;
+  ch: RealtimeChannel | null;
+  subscribed: boolean;
+  listeners: Set<(ev: RoomEvent) => void>;
+  statusListeners: Set<(ok: boolean) => void>;
+  lastBroadcast: Partial<Record<'room' | 'players' | 'answers', number>>;
 }
