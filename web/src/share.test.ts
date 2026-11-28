@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Capacitor } from '@capacitor/core';
+
+// Share는 프록시 플러그인이라 spyOn이 안 돼서 모듈째 목킹
+const shareMock = vi.hoisted(() => vi.fn());
+vi.mock('@capacitor/share', () => ({ Share: { share: shareMock } }));
 import { joinUrl, shareInvite } from './share';
 
 const setLoc = (search = '') =>
@@ -76,5 +80,29 @@ describe('shareInvite', () => {
     nav(undefined, false);
     execCommand.mockReturnValue(false);
     expect(await shareInvite('ABCD')).toBe('failed');
+  });
+});
+
+describe('shareInvite (네이티브 앱)', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const native = () => {
+    setLoc();
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isPluginAvailable').mockReturnValue(true);
+  };
+  it('시스템 공유 시트(Capacitor Share)로 공개 웹 주소를 공유', async () => {
+    native();
+    const spy = shareMock.mockResolvedValue({});
+    vi.stubGlobal('navigator', {});
+    expect(await shareInvite('ABCD')).toBe('shared');
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/Would-U-Like/#/j/ABCD' }));
+  });
+  it('공유 시트를 닫으면 조용히 무시', async () => {
+    native();
+    shareMock.mockRejectedValue(new Error('Share canceled'));
+    const writeText = vi.fn();
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    expect(await shareInvite('ABCD')).toBe('shared');
+    expect(writeText).not.toHaveBeenCalled();
   });
 });

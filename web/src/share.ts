@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
@@ -41,12 +42,26 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** 공유창(Web Share) 우선, 안 되면 복사. 공유창을 닫은 경우(AbortError)는 조용히 무시 */
+/**
+ * 공유창 우선, 안 되면 복사. 공유창을 닫은 경우는 조용히 무시.
+ * - 안드로이드 앱(WebView)은 navigator.share가 없어서 Capacitor Share 플러그인(시스템 공유 시트)을 쓴다.
+ * - 웹은 Web Share API.
+ */
 export async function shareInvite(code: string): Promise<ShareResult> {
   const url = joinUrl(code);
+  const text = `우쥬라익 같이 해요! 방 코드 ${code}`;
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
+    try {
+      await Share.share({ title: '우쥬라익', text, url, dialogTitle: '초대 링크 공유' });
+      return 'shared';
+    } catch (e) {
+      // 사용자가 공유 시트를 닫으면 'Share canceled' 류 오류가 온다
+      if (e instanceof Error && /cancel/i.test(e.message)) return 'shared';
+    }
+  }
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: '우쥬라익', text: `우쥬라익 같이 해요! 방 코드 ${code}`, url });
+      await navigator.share({ title: '우쥬라익', text, url });
       return 'shared';
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return 'shared';
