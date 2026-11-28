@@ -3,13 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
-  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmitted, canStart, followUpKind,
-  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, startGamePatch, totalScores,
+  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, followUpKind, requiredSubmitters,
+  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores,
 } from '../game/logic';
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
-import { HomeButton, LAST_HOST_KEY } from '../ConfirmHome';
+import { useOfflinePlayers } from '../usePresence';
+import { ConfirmModal, HomeButton, LAST_HOST_KEY } from '../ConfirmHome';
 import { copyInvite, joinUrl, shareInvite } from '../share';
 
 const usedKey = (code: string) => `wul:used:${code}`;
@@ -29,7 +30,9 @@ function Qr({ url }: { url: string }) {
 
 export default function Host() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, myId, error, refresh } = useRoomData(code);
+  const { room, players, answers, myId, error, refresh, refreshing, reload, epoch } = useRoomData(code);
+  const offline = useOfflinePlayers(code, players.map((p) => p.id), room != null, epoch);
+  const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -145,8 +148,23 @@ export default function Host() {
 
   const result = scoreRound(targetId ?? '', playerIds, answers);
   const submittedIds = new Set(answers.map((a) => a.player_id));
-  const notSubmitted = players.filter((p) => !submittedIds.has(p.id));
-  const everyone = allSubmitted(playerIds, answers);
+  // 오프라인 참여자는 기다리지 않는다 (대상자는 예외: 반드시 제출해야 함)
+  const required = new Set(requiredSubmitters(targetId ?? '', playerIds, offline));
+  const notSubmitted = players.filter((p) => required.has(p.id) && !submittedIds.has(p.id));
+  const goneNotSubmitted = players.filter((p) => !required.has(p.id) && !submittedIds.has(p.id));
+  const submittedRequired = answers.filter((a) => required.has(a.player_id)).length;
+  const everyone = allSubmittedOnline(targetId ?? '', playerIds, offline, answers);
+  const targetGone = !!target && offline.has(target.id);
+  const goneBadge = (id: string) =>
+    offline.has(id) ? <span className="gone" data-testid={`gone-${nameOf(id)}`}>나감</span> : null;
+  const skipTarget = () =>
+    update(skipTargetPatch({ targetIndex: room.target_index, targetCount: room.target_order.length }));
+  const targetGoneBanner = targetGone && room.status !== 'lobby' && room.status !== 'ended' && (
+    <div className="target-gone" data-testid="target-gone">
+      <span><strong>{target?.name}</strong>님이 나갔어요</span>
+      <button className="btn" disabled={busy} onClick={() => void skipTarget()} data-testid="skip-target">이 대상자 건너뛰기</button>
+    </div>
+  );
   const nextStatus = nextPosition(position).status;
   const nextLabel = nextStatus === 'choosing' ? '다음 질문' : nextStatus === 'intro' ? '다음 주인공' : '결과 보기';
 
@@ -170,7 +188,16 @@ export default function Host() {
         <div className="lobby-right">
           <h2>참여자 {players.length}명</h2>
           <ul className="names" data-testid="player-list">
-            {players.map((p) => <li key={p.id}>{p.name}</li>)}
+            {players.map((p) => (
+              <li key={p.id} className={offline.has(p.id) ? 'is-gone' : undefined} data-testid={`player-${p.name}`}>
+                {p.name}
+                {goneBadge(p.id)}
+                <button
+                  type="button" className="kick-btn" aria-label={`${p.name} 내보내기`} title="내보내기"
+                  onClick={() => setKickTarget({ id: p.id, name: p.name })} data-testid={`kick-${p.name}`}
+                >✕</button>
+              </li>
+            ))}
             {players.length === 0 && <li className="muted">QR을 찍거나 코드를 입력해 입장해 주세요</li>}
           </ul>
           <div className="settings">
@@ -212,6 +239,7 @@ export default function Host() {
       <div className="center-col">
         <p className="muted">이번 주인공은</p>
         <h1 className="giant" data-testid="intro-target">{target?.name ?? '?'}!</h1>
+        {targetGoneBanner}
         <button className="btn primary huge-btn" disabled={busy} onClick={() => void run(() => beginChoosing(room.target_index, 0, room))} data-testid="show-question">
           질문 보기
         </button>
@@ -223,18 +251,24 @@ export default function Host() {
     body = (
       <div className="center-col">
         <p className="muted">{target?.name}의 선택은?</p>
+        {targetGoneBanner}
         {question && (
           <div className="ab">
             <div className="ab-item a"><span className="tag">A</span>{question.a}</div>
             <div className="ab-item b"><span className="tag">B</span>{question.b}</div>
           </div>
         )}
-        <p className="progress" data-testid="progress">제출 {answers.length}/{players.length}</p>
+        <p className="progress" data-testid="progress">제출 {submittedRequired}/{required.size}</p>
         {everyone ? (
           <p className="ok lead" data-testid="all-submitted">모두 제출!</p>
         ) : (
           <p className="muted lead" data-testid="waiting">
             기다리는 중: {notSubmitted.map((p) => p.name).join(', ')}
+          </p>
+        )}
+        {goneNotSubmitted.length > 0 && (
+          <p className="muted small" data-testid="gone-list">
+            안 기다려요: {goneNotSubmitted.map((p) => <span key={p.id}>{p.name}{goneBadge(p.id)} </span>)}
           </p>
         )}
         {everyone && (
@@ -255,6 +289,7 @@ export default function Host() {
     const kind = followUpKind(result);
     body = (
       <div className="center-col">
+        {targetGoneBanner}
         {question && (
           <>
             <p className="muted">{target?.name}의 선택</p>
@@ -315,12 +350,17 @@ export default function Host() {
   return (
     <main className="page host" data-testid="host-page">
       <header className="host-head">
-        <HomeButton
-          label="홈"
-          confirm={room.status !== 'lobby' && room.status !== 'ended'}
-          message="홈으로 가도 방은 그대로 남아요. 홈에서 다시 돌아올 수 있어요."
-          testId="home-btn"
-        />
+        <div className="head-left">
+          <HomeButton
+            label="홈"
+            confirm={room.status !== 'lobby' && room.status !== 'ended'}
+            message="홈으로 가도 방은 그대로 남아요. 홈에서 다시 돌아올 수 있어요."
+            testId="home-btn"
+          />
+          <button type="button" className="home-btn" disabled={refreshing} onClick={() => void reload()} data-testid="refresh-btn">
+            {refreshing ? '읽는 중...' : '새로고침'}
+          </button>
+        </div>
         <span>방 코드 <strong>{code}</strong></span>
         {room.status !== 'lobby' && room.status !== 'ended' && (
           <span className="muted">
@@ -330,6 +370,19 @@ export default function Host() {
       </header>
       {body}
       {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
+      {kickTarget && (
+        <ConfirmModal
+          message={`${kickTarget.name}님을 내보낼까요? 내보내도 같은 코드로 다시 들어올 수 있어요.`}
+          confirmLabel="내보내기"
+          onConfirm={() => {
+            const k = kickTarget;
+            setKickTarget(null);
+            void run(async () => { await getApi().removePlayer(code, k.id); });
+          }}
+          onCancel={() => setKickTarget(null)}
+          testIds={{ modal: 'kick-modal', confirm: 'kick-confirm', cancel: 'kick-cancel' }}
+        />
+      )}
     </main>
   );
 }

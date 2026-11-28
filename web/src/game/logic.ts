@@ -161,6 +161,50 @@ export function allSubmitted(
   return playerIds.length > 0 && playerIds.every((id) => got.has(id));
 }
 
+/**
+ * 접속 중이 아닌 참여자 id. online 이 null 이면(아직 첫 동기화 전) 모두 접속 중으로 본다.
+ */
+export function offlineIds(
+  playerIds: readonly string[],
+  online: ReadonlySet<string> | null,
+): Set<string> {
+  if (!online) return new Set();
+  return new Set(playerIds.filter((id) => !online.has(id)));
+}
+
+/**
+ * 제출 판정에서 기다려야 하는 사람: 오프라인 참여자는 빼되, 대상자는 오프라인이어도 반드시 포함.
+ */
+export function requiredSubmitters(
+  targetId: string,
+  playerIds: readonly string[],
+  offline: ReadonlySet<string>,
+): string[] {
+  return playerIds.filter((id) => id === targetId || !offline.has(id));
+}
+
+/** 오프라인 참여자를 빼고 "모두 제출" 인지 (대상자는 반드시 제출). 점수 계산은 그대로. */
+export function allSubmittedOnline(
+  targetId: string,
+  playerIds: readonly string[],
+  offline: ReadonlySet<string>,
+  answers: readonly Pick<Answer, 'player_id'>[],
+): boolean {
+  if (!playerIds.includes(targetId)) return false;
+  return allSubmitted(requiredSubmitters(targetId, playerIds, offline), answers);
+}
+
+/**
+ * 나간 대상자 건너뛰기: 다음 대상자 소개(target_index+1, q_index=0)로.
+ * 마지막 대상자였으면 ended.
+ */
+export function skipTargetPatch(p: Pick<Position, 'targetIndex' | 'targetCount'>): RoomPatch {
+  if (p.targetIndex + 1 < p.targetCount) {
+    return { status: 'intro', target_index: p.targetIndex + 1, q_index: 0, question_id: null };
+  }
+  return { status: 'ended' };
+}
+
 /** 이야기 타임에서 던질 꼬리 질문: 틀린 사람이 있으면 followWrong, 모두 맞혔으면 followTarget */
 export function followUpKind(result: RoundResult): 'wrong' | 'target' {
   return result.wrong.length > 0 ? 'wrong' : 'target';

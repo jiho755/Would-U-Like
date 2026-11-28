@@ -3,25 +3,55 @@ import { useNavigate } from 'react-router-dom';
 
 export const LAST_HOST_KEY = 'wul:lastHostRoom';
 
-/** 왼쪽 위 작은 홈/나가기 버튼. confirm=true 면 앱 안 모달로 한 번 물어본다 (방 데이터는 지우지 않음) */
-export function HomeButton({ label, confirm, message, testId }: { label: string; confirm: boolean; message: string; testId: string }) {
+/** 앱 안 확인 모달 (브라우저 confirm 대신). 홈/나가기 확인과 내보내기 확인이 같이 쓴다 */
+export function ConfirmModal({
+  message, confirmLabel, onConfirm, onCancel, testIds,
+}: {
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  testIds: { modal: string; confirm: string; cancel: string };
+}) {
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid={testIds.modal}>
+        <p className="modal-msg">{message}</p>
+        <div className="modal-actions">
+          <button type="button" className="btn primary" onClick={onConfirm} data-testid={testIds.confirm}>{confirmLabel}</button>
+          <button type="button" className="btn" onClick={onCancel} data-testid={testIds.cancel}>취소</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 왼쪽 위 작은 홈/나가기 버튼. confirm=true 면 앱 안 모달로 한 번 물어본다 (방 데이터는 지우지 않음).
+ * beforeLeave: 홈으로 가기 직전에 할 일 (대기실 나가기에서 내 참여 기록 삭제). 실패해도 홈으로 간다.
+ */
+export function HomeButton({
+  label, confirm, message, testId, beforeLeave,
+}: { label: string; confirm: boolean; message: string; testId: string; beforeLeave?: () => Promise<void> }) {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
+  const go = async () => {
+    try { await beforeLeave?.(); } catch { /* 지우지 못해도 홈으로 */ }
+    nav('/');
+  };
   return (
     <>
-      <button type="button" className="home-btn" onClick={() => (confirm ? setOpen(true) : nav('/'))} data-testid={testId}>
+      <button type="button" className="home-btn" onClick={() => (confirm ? setOpen(true) : void go())} data-testid={testId}>
         {label}
       </button>
       {open && (
-        <div className="modal-backdrop" onClick={() => setOpen(false)}>
-          <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid="home-modal">
-            <p className="modal-msg">{message}</p>
-            <div className="modal-actions">
-              <button type="button" className="btn primary" onClick={() => nav('/')} data-testid="home-confirm">홈으로</button>
-              <button type="button" className="btn" onClick={() => setOpen(false)} data-testid="home-cancel">취소</button>
-            </div>
-          </div>
-        </div>
+        <ConfirmModal
+          message={message}
+          confirmLabel="홈으로"
+          onConfirm={() => void go()}
+          onCancel={() => setOpen(false)}
+          testIds={{ modal: 'home-modal', confirm: 'home-confirm', cancel: 'home-cancel' }}
+        />
       )}
     </>
   );

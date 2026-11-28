@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
 import { cleanName, normalizeRoomCode, ranking, scoreRound } from '../game/logic';
@@ -16,6 +16,20 @@ export default function Join() {
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [kicked, setKicked] = useState(false);
+  const wasMember = useRef(false);
+
+  const isMember = !!myId && players.some((p) => p.id === myId);
+  // 입장한 사람은 접속 중임을 알린다 (방장 화면의 "나감" 표시용)
+  useEffect(() => {
+    if (!isMember) return;
+    return getApi().trackPresence(code);
+  }, [code, isMember]);
+  // 있던 내 참여 기록이 사라지면 방장이 내보낸 것 (나가기는 홈으로 이동하므로 여기 오지 않음)
+  useEffect(() => {
+    if (isMember) { wasMember.current = true; setKicked(false); }
+    else if (wasMember.current) { wasMember.current = false; setKicked(true); }
+  }, [isMember]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -71,7 +85,13 @@ export default function Join() {
   if (!me) {
     body = room.status === 'lobby' ? (
       <form onSubmit={join} className="stack">
-        <h1>이름을 알려주세요</h1>
+        {kicked && (
+          <div className="stack center" data-testid="kicked">
+            <h1>방장이 내보냈어요</h1>
+            <p className="muted">다시 들어오려면 이름을 적고 입장해 주세요.</p>
+          </div>
+        )}
+        {!kicked && <h1>이름을 알려주세요</h1>}
         <input
           className="input big"
           placeholder="이름 (10자 이내)"
@@ -85,6 +105,7 @@ export default function Join() {
       </form>
     ) : (
       <div className="stack">
+        {kicked && <p className="error" data-testid="kicked">방장이 내보냈어요</p>}
         <h1>이미 시작된 방이에요</h1>
         <p className="muted">다음 판에 함께해요.</p>
       </div>
@@ -172,6 +193,7 @@ export default function Join() {
           confirm={!!me && room.status !== 'lobby' && room.status !== 'ended'}
           message="홈으로 가도 참여 기록은 그대로 남아요. 같은 링크로 다시 들어오면 이어서 할 수 있어요."
           testId="leave-btn"
+          beforeLeave={me && room.status === 'lobby' ? () => getApi().removePlayer(code, me.id) : undefined}
         />
         <span>방 {code}{me ? ` · ${me.name}` : ''}</span>
       </header>

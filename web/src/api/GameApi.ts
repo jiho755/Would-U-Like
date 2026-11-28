@@ -49,6 +49,20 @@ export interface GameApi {
   /** 방장: 이 방의 모든 라운드 답 (총점 재계산용). 참여자는 RLS상 볼 수 있는 것만. */
   listAllAnswers(code: string): Promise<Answer[]>;
 
+  /**
+   * 참여자 행 삭제. RLS players_delete: 본인(나가기) 또는 방장(내보내기).
+   * 이미 없으면 조용히 넘어간다.
+   */
+  removePlayer(code: string, playerId: string): Promise<void>;
+
   /** 방/참여자/답이 바뀔 때마다 호출. 반환값으로 구독 해제. */
   subscribe(code: string, onChange: () => void): () => void;
+
+  /** 참여자 화면이 입장 후 호출: "나 지금 접속 중"을 알린다. 반환값으로 중단(나감). */
+  trackPresence(code: string): () => void;
+  /**
+   * 방장 화면이 호출: 접속 중인 참여자 id 집합이 바뀔 때마다 onChange.
+   * 첫 동기화 전에는 호출하지 않는다(그동안은 모두 접속 중으로 본다). 반환값으로 해제.
+   */
+  watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void;
 }

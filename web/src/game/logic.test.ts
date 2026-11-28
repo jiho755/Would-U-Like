@@ -8,6 +8,9 @@ import {
   generateRoomCode,
   isValidRoomCode,
   nextPosition,
+  offlineIds,
+  allSubmittedOnline,
+  skipTargetPatch,
   pickQuestion,
   ranking,
   totalScores,
@@ -209,5 +212,49 @@ describe('totalScores', () => {
   it('미래 라운드의 답은 무시한다', () => {
     expect(totalScores(order, ids, answers, '0-0')).toEqual({ t: 0, u: 1, a: 0 });
     expect(totalScores(order, ids, answers, '0-1')).toEqual({ t: 0, u: 2, a: 1 });
+  });
+});
+
+describe('접속 상태 처리', () => {
+  const ids = ['t', 'a', 'b'];
+
+  it('offlineIds: 동기화 전(null)에는 아무도 오프라인이 아니다', () => {
+    expect([...offlineIds(ids, null)]).toEqual([]);
+    expect([...offlineIds(ids, new Set(['t', 'a']))]).toEqual(['b']);
+  });
+
+  it('allSubmittedOnline: 오프라인 예측자는 빼고 판단한다', () => {
+    const off = new Set(['b']);
+    expect(allSubmittedOnline('t', ids, off, [{ player_id: 't' }])).toBe(false);
+    expect(allSubmittedOnline('t', ids, off, [{ player_id: 't' }, { player_id: 'a' }])).toBe(true);
+    // 오프라인이 아니면 전원 필요
+    expect(allSubmittedOnline('t', ids, new Set(), [{ player_id: 't' }, { player_id: 'a' }])).toBe(false);
+  });
+
+  it('allSubmittedOnline: 대상자는 오프라인이어도 반드시 제출해야 한다', () => {
+    const off = new Set(['t']);
+    expect(allSubmittedOnline('t', ids, off, [{ player_id: 'a' }, { player_id: 'b' }])).toBe(false);
+    expect(allSubmittedOnline('t', ids, off, [{ player_id: 't' }, { player_id: 'a' }, { player_id: 'b' }])).toBe(true);
+  });
+
+  it('allSubmittedOnline: 대상자가 목록에 없으면 false', () => {
+    expect(allSubmittedOnline('x', ids, new Set(), ids.map((player_id) => ({ player_id })))).toBe(false);
+  });
+
+  it('skipTargetPatch: 다음 대상자 intro, 마지막이면 ended', () => {
+    expect(skipTargetPatch({ targetIndex: 0, targetCount: 3 })).toEqual({
+      status: 'intro', target_index: 1, q_index: 0, question_id: null,
+    });
+    expect(skipTargetPatch({ targetIndex: 1, targetCount: 3 })).toMatchObject({ status: 'intro', target_index: 2 });
+    expect(skipTargetPatch({ targetIndex: 2, targetCount: 3 })).toEqual({ status: 'ended' });
+  });
+
+  it('오프라인 참여자가 안 낸 라운드도 점수는 그대로 (안 낸 사람 0점)', () => {
+    const r = scoreRound('t', ids, [
+      { player_id: 't', choice: 'A' },
+      { player_id: 'a', choice: 'A' },
+    ]);
+    expect(r.deltas).toEqual({ t: 0, a: 1, b: 0 });
+    expect(r.missing).toEqual(['b']);
   });
 });

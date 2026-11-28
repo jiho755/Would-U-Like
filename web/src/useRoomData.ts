@@ -12,6 +12,12 @@ export interface RoomData {
   myId: string | null;
   error: string | null;
   refresh: () => Promise<void>;
+  /** 수동 새로고침 중 (버튼 비활성용) */
+  refreshing: boolean;
+  /** 수동 새로고침: 지금 바로 다시 읽고 구독도 다시 붙인다 */
+  reload: () => Promise<void>;
+  /** reload 할 때마다 올라간다. 다른 구독(접속 상태 등)을 다시 붙일 때 의존성으로 쓴다 */
+  epoch: number;
 }
 
 const POLL_MS = 3000;
@@ -24,7 +30,10 @@ export function useRoomData(code: string): RoomData {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [epoch, setEpoch] = useState(0);
   const seq = useRef(0);
+  const skipEffectRefresh = useRef(false);
 
   const refresh = useCallback(async () => {
     const my = ++seq.current;
@@ -50,15 +59,27 @@ export function useRoomData(code: string): RoomData {
     }
   }, [api, code]);
 
+  const reload = useCallback(async () => {
+    setRefreshing(true);
+    skipEffectRefresh.current = true; // 아래에서 직접 읽으므로 effect 의 첫 읽기는 건너뛴다
+    setEpoch((n) => n + 1); // 구독 effect 가 다시 돌면서 Realtime 구독을 새로 붙인다
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refresh]);
+
   useEffect(() => {
-    void refresh();
+    if (skipEffectRefresh.current) skipEffectRefresh.current = false;
+    else void refresh();
     const unsub = api.subscribe(code, () => void refresh());
     const timer = setInterval(() => void refresh(), POLL_MS);
     return () => {
       unsub();
       clearInterval(timer);
     };
-  }, [api, code, refresh]);
+  }, [api, code, refresh, epoch]);
 
-  return { room, players, answers, myId, error, refresh };
+  return { room, players, answers, myId, error, refresh, refreshing, reload, epoch };
 }

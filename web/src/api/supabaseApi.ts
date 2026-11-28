@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { generateRoomCode, cleanName } from '../game/logic';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi } from './GameApi';
@@ -158,6 +158,68 @@ export class SupabaseApi implements GameApi {
       .eq('room_code', code);
     if (error) throw mapError(error);
     return (data ?? []) as Answer[];
+  }
+
+  async removePlayer(code: string, playerId: string): Promise<void> {
+    // players_delete: id = auth.uid() (나가기) 또는 방장 (내보내기). 권한이 없으면 0행이라 조용히 지나간다.
+    // 삭제 결과를 .select()로 되읽지 않는다 (select 정책이 이미 지워진 행에 걸릴 수 있음).
+    const { error } = await this.sb.from('players').delete().eq('room_code', code).eq('id', playerId);
+    if (error) throw mapError(error);
+  }
+
+  // realtime-js 는 같은 topic 의 채널을 재사용한다. 이전 채널이 완전히 정리되기 전에 같은 topic 을
+  // 다시 열면 이미 구독된 채널이 돌아와 .on() 이 실패하므로, 정리가 끝난 뒤에 새로 연다.
+  private presenceClosing = new Map<string, Promise<unknown>>();
+
+  private closePresenceChannel(code: string, ch: RealtimeChannel) {
+    const p = this.sb.removeChannel(ch).catch(() => undefined);
+    this.presenceClosing.set(code, p);
+  }
+
+  trackPresence(code: string): () => void {
+    let stopped = false;
+    let channel: RealtimeChannel | null = null;
+    let uid = '';
+    const track = () => { if (channel && !stopped) void channel.track({ id: uid }); };
+    const untrack = () => { if (channel) void channel.untrack(); };
+    void (async () => {
+      uid = await this.getUserId();
+      await this.presenceClosing.get(code);
+      if (stopped) return;
+      // presence key = 내 uid → 방장은 키 목록만 보면 접속 중인 id를 안다
+      const ch = this.sb.channel(`presence:${code}`, { config: { presence: { key: uid } } });
+      channel = ch;
+      // 재연결 때마다 SUBSCRIBED 가 다시 오므로 그때마다 track 을 다시 건다
+      ch.subscribe((status) => { if (status === 'SUBSCRIBED') track(); });
+    })();
+    window.addEventListener('pagehide', untrack);
+    window.addEventListener('pageshow', track);
+    return () => {
+      stopped = true;
+      window.removeEventListener('pagehide', untrack);
+      window.removeEventListener('pageshow', track);
+      if (channel) this.closePresenceChannel(code, channel);
+    };
+  }
+
+  watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void {
+    let stopped = false;
+    let channel: RealtimeChannel | null = null;
+    void (async () => {
+      await this.presenceClosing.get(code);
+      if (stopped) return;
+      const ch = this.sb.channel(`presence:${code}`);
+      channel = ch;
+      const emit = () => { if (!stopped) onChange(new Set(Object.keys(ch.presenceState()))); };
+      ch.on('presence', { event: 'sync' }, emit)
+        .on('presence', { event: 'join' }, emit)
+        .on('presence', { event: 'leave' }, emit)
+        .subscribe();
+    })();
+    return () => {
+      stopped = true;
+      if (channel) this.closePresenceChannel(code, channel);
+    };
   }
 
   subscribe(code: string, onChange: () => void): () => void {

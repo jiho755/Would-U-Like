@@ -10,6 +10,12 @@ import { ApiError, type CreateRoomInput, type GameApi } from './GameApi';
 const PREFIX = 'wul:mock:v2:';
 const UID_KEY = 'wul:mock:uid';
 const CHANNEL = 'wul-mock';
+const PRESENCE_CHANNEL = 'wul-mock-presence';
+/** 참여자 탭이 이 간격으로 "접속 중" 신호를 보낸다 */
+export const HEARTBEAT_MS = 2000;
+/** 이 시간 동안 신호가 없으면 오프라인 */
+export const OFFLINE_AFTER_MS = 6000;
+type PresenceMsg = { t: 'hb' | 'leave' | 'ping'; code: string; id?: string };
 
 /*
  * 저장 방식: 행마다 localStorage 키 하나 (room:CODE / player:CODE:ID / answer:CODE:ROUND:ID).
@@ -209,6 +215,76 @@ export class MockApi implements GameApi {
     const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
     // answers_select 와 같은 규칙: 방장 / 내 답 / 참여자는 공개 이후
     return listRows<Answer>(rowKey('answer', code, '')).filter((a) => host || a.player_id === uid || revealed);
+  }
+
+  async removePlayer(code: string, playerId: string): Promise<void> {
+    const uid = await this.getUserId();
+    // players_delete: 본인 또는 방장
+    if (uid !== playerId && !this.isHost(code, uid)) throw new ApiError('forbidden', '내보낼 수 있는 사람이 아니에요');
+    const key = rowKey('player', code, playerId);
+    if (localStorage.getItem(key) === null) return;
+    localStorage.removeItem(key);
+    this.notify(code);
+  }
+
+  /** BroadcastChannel 하트비트(2초). 탭을 닫으면(pagehide) leave 신호, 그래도 6초 신호가 없으면 오프라인 */
+  trackPresence(code: string): () => void {
+    const id = sessionStorage.getItem(UID_KEY) ?? '';
+    const ch = new BroadcastChannel(PRESENCE_CHANNEL);
+    const send = (t: PresenceMsg['t']) => ch.postMessage({ t, code, id } satisfies PresenceMsg);
+    const beat = () => send('hb');
+    ch.onmessage = (e) => {
+      const m = e.data as PresenceMsg;
+      if (m.t === 'ping' && m.code === code) beat();
+    };
+    const timer = setInterval(beat, HEARTBEAT_MS);
+    const onHide = () => send('leave');
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('pageshow', beat);
+    beat();
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('pageshow', beat);
+      send('leave');
+      ch.close();
+    };
+  }
+
+  watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void {
+    const ch = new BroadcastChannel(PRESENCE_CHANNEL);
+    const lastSeen = new Map<string, number>();
+    let last = '';
+    let ready = false;
+    const emit = (force = false) => {
+      const now = Date.now();
+      for (const [id, t] of lastSeen) if (now - t > OFFLINE_AFTER_MS) lastSeen.delete(id);
+      const ids = [...lastSeen.keys()].sort();
+      const sig = ids.join(',');
+      if (!ready || (!force && sig === last)) return;
+      last = sig;
+      onChange(new Set(ids));
+    };
+    ch.onmessage = (e) => {
+      const m = e.data as PresenceMsg;
+      if (m.code !== code || !m.id) return;
+      if (m.t === 'hb') lastSeen.set(m.id, Date.now());
+      else if (m.t === 'leave') lastSeen.delete(m.id);
+      else return;
+      emit();
+    };
+    const timer = setInterval(() => emit(), 1000);
+    // 이미 접속 중인 참여자에게 바로 신호를 달라고 하고, 잠깐 모은 뒤 첫 결과를 알린다
+    ch.postMessage({ t: 'ping', code } satisfies PresenceMsg);
+    const first = setTimeout(() => {
+      ready = true;
+      emit(true);
+    }, 600);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(first);
+      ch.close();
+    };
   }
 
   subscribe(code: string, onChange: () => void): () => void {
