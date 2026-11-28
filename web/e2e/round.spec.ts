@@ -125,7 +125,7 @@ test('방장 1 + 참여자 3: 한 라운드를 끝까지 돌리고 다음 질문
   // 다음 질문: 같은 대상자, 새 질문, 제출 상태 초기화
   await host.getByTestId('next').click();
   await expect(host.getByTestId('progress')).toHaveText('제출 0/3');
-  await expect(host.locator('.host-head')).toContainText('2/2번째 질문');
+  await expect(host.locator('.host-head')).toContainText('질문 2/2');
   expect(await host.locator('.ab').innerText()).not.toBe(q1);
   for (const name of NAMES) await expect(players[name].getByTestId('choice-A')).toBeVisible();
   // 점수는 유지된다

@@ -148,7 +148,7 @@ test('(c) 대상자가 나가면 건너뛰기 버튼이 뜨고, 다시 들어오
   }
   await expect(host.getByTestId('skip-target')).toBeVisible(SLOW);
   await host.getByTestId('skip-target').click();
-  await expect(host.locator('.host-head')).toContainText('2/3번째 주인공');
+  await expect(host.locator('.host-head')).toContainText('주인공 2/3');
   await expect(host.getByTestId('intro-target')).toBeVisible();
   expect((await host.getByTestId('intro-target').innerText()).replace('!', '').trim()).not.toBe(target);
 });

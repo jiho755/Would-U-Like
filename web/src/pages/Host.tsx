@@ -176,14 +176,16 @@ export default function Host() {
       <div className="lobby">
         <div className="lobby-left">
           <Qr url={url} />
-          <p className="code" data-testid="room-code">{code}</p>
-          <p className="muted small" data-testid="join-url">{url}</p>
-          <div className="share-row">
-            <button className="btn primary" onClick={() => void onShare()} data-testid="share-link">링크 공유하기</button>
-            <button className="btn" onClick={() => void onCopy()} data-testid="copy-link">링크 복사</button>
+          <div className="code-col">
+            <p className="code" data-testid="room-code">{code}</p>
+            <div className="share-row">
+              <button className="btn primary" onClick={() => void onShare()} data-testid="share-link">링크 공유하기</button>
+              <button className="btn" onClick={() => void onCopy()} data-testid="copy-link">링크 복사</button>
+            </div>
+            {copied && <p className="ok" role="status" data-testid="copied-msg">복사됐어요!</p>}
+            {shareMsg && <p className="error" role="alert">{shareMsg}</p>}
           </div>
-          {copied && <p className="ok" role="status" data-testid="copied-msg">복사됐어요!</p>}
-          {shareMsg && <p className="error" role="alert">{shareMsg}</p>}
+          <p className="muted small join-url" data-testid="join-url">{url}</p>
         </div>
         <div className="lobby-right">
           <h2>참여자 {players.length}명</h2>
@@ -363,8 +365,8 @@ export default function Host() {
         </div>
         <span>방 코드 <strong>{code}</strong></span>
         {room.status !== 'lobby' && room.status !== 'ended' && (
-          <span className="muted">
-            {target?.name} {room.q_index + 1}/{room.per_target}번째 질문 · {room.target_index + 1}/{room.target_order.length}번째 주인공
+          <span className="muted head-progress">
+            질문 {room.q_index + 1}/{room.per_target} · 주인공 {room.target_index + 1}/{room.target_order.length}
           </span>
         )}
       </header>
