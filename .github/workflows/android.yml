@@ -45,7 +45,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # 디버그 앱은 GitHub Pages 웹을 직접 불러온다: 웹 배포 후 앱 재시작만으로 업데이트
       - run: npx cap sync android
+        env:
+          CAP_SERVER_URL: https://jiho755.github.io/Would-U-Like/
       - name: Build debug APK
         working-directory: web/android
         run: |
@@ -71,6 +74,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           overwrite_files: true
           body: |
-            main 최신 빌드의 디버그 APK (방장용). 커밋: ${{ github.sha }}
+            디버그 APK (방장용). 앱이 https://jiho755.github.io/Would-U-Like/ 를 직접 불러오므로, 화면 업데이트는 앱 재시작만으로 반영됩니다. 커밋: ${{ github.sha }}
             설치 시 '출처를 알 수 없는 앱' 허용이 필요합니다.
           files: ${{ runner.temp }}/wouldulike-debug.apk
