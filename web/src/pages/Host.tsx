@@ -217,7 +217,7 @@ export default function Host() {
             <label>
               수위
               <select value={room.level} onChange={(e) => void update({ level: Number(e.target.value) })} data-testid="level-select">
-                {[1, 2, 3].map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}{l > 1 ? ' 이하' : ''}</option>)}
+                {[1, 2, 3].map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
               </select>
             </label>
             <label>

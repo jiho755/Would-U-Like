@@ -26,4 +26,4 @@ export const packLabel = (id: string) => PACK_LABELS[id] ?? id;
 const byId = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
 export const getQuestion = (id: string | null): Question | null => (id ? byId.get(id) ?? null : null);
 
-export const LEVEL_LABELS: Record<number, string> = { 1: '순한맛', 2: '보통', 3: '매운맛' };
+export const LEVEL_LABELS: Record<number, string> = { 1: '순한맛', 2: '중간맛', 3: '매운맛' };
