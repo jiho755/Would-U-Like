@@ -49,7 +49,7 @@ export function cleanName(name: string): string | null {
 }
 
 /**
- * 질문 뽑기: 팩 일치 + 수위 ≤ level + 아직 안 나온 질문 중 무작위.
+ * 질문 뽑기: 팩 일치 + 고른 수위와 같은 질문만 + 아직 안 나온 질문 중 무작위.
  * 안 나온 질문이 없으면(소진) null.
  */
 export function pickQuestion(
@@ -59,7 +59,7 @@ export function pickQuestion(
 ): Question | null {
   const used = new Set(opts.usedIds);
   const candidates = pool.filter(
-    (q) => q.pack === opts.pack && q.level <= opts.level && !used.has(q.id),
+    (q) => q.pack === opts.pack && q.level === opts.level && !used.has(q.id),
   );
   if (candidates.length === 0) return null;
   return candidates[Math.floor(rand() * candidates.length)];

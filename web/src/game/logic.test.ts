@@ -83,12 +83,17 @@ describe('질문 뽑기', () => {
   const mk = (id: string, pack: string, level: 1 | 2 | 3): Question => ({
     id, pack, level, a: 'a', b: 'b', followWrong: 'w', followTarget: 't',
   });
-  const pool = [mk('d1', 'daily', 1), mk('d2', 'daily', 2), mk('d3', 'daily', 3), mk('w1', 'work', 1)];
+  const pool = [
+    mk('d1', 'daily', 1), mk('d2', 'daily', 2), mk('d3', 'daily', 3),
+    mk('d4', 'daily', 3), mk('d5', 'daily', 3), mk('w1', 'work', 3),
+  ];
 
-  it('팩과 수위(이하)로 거른다', () => {
+  it('팩과 고른 수위가 정확히 같은 질문만 (매운맛이면 매운맛만)', () => {
     const seen = new Set<string>();
-    for (let i = 0; i < 50; i++) seen.add(pickQuestion(pool, { pack: 'daily', level: 2, usedIds: [] })!.id);
-    expect([...seen].sort()).toEqual(['d1', 'd2']);
+    for (let i = 0; i < 80; i++) seen.add(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] })!.id);
+    expect([...seen].sort()).toEqual(['d3', 'd4', 'd5']);
+    expect(pickQuestion(pool, { pack: 'daily', level: 2, usedIds: [] })!.id).toBe('d2');
+    expect(pickQuestion(pool, { pack: 'daily', level: 1, usedIds: [] })!.id).toBe('d1');
   });
   it('이미 나온 질문은 다시 안 나오고, 소진되면 null', () => {
     const used: string[] = [];
@@ -97,19 +102,21 @@ describe('질문 뽑기', () => {
       expect(used).not.toContain(q.id);
       used.push(q.id);
     }
-    expect(used.sort()).toEqual(['d1', 'd2', 'd3']);
+    expect(used.sort()).toEqual(['d3', 'd4', 'd5']);
     expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: used })).toBeNull();
   });
   it('난수에 따라 선택한다', () => {
-    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0))!.id).toBe('d1');
-    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0.99))!.id).toBe('d3');
+    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0))!.id).toBe('d3');
+    expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0.99))!.id).toBe('d5');
   });
-  it('실제 질문 데이터: 모든 팩에서 수위 1만으로도 질문이 나온다', () => {
+  it('실제 질문 데이터: 모든 팩·모든 수위에서 그 수위 질문이 나온다', () => {
     expect(PACK_IDS.length).toBeGreaterThanOrEqual(6);
     for (const pack of PACK_IDS) {
-      const q = pickQuestion(ALL_QUESTIONS, { pack, level: 1, usedIds: [] });
-      expect(q, pack).not.toBeNull();
-      expect(q!.level).toBe(1);
+      for (const level of [1, 2, 3]) {
+        const q = pickQuestion(ALL_QUESTIONS, { pack, level, usedIds: [] });
+        expect(q, `${pack} ${level}`).not.toBeNull();
+        expect(q!.level).toBe(level);
+      }
     }
   });
 });
