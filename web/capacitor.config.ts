@@ -11,6 +11,10 @@ const config: CapacitorConfig = {
   appId: 'com.zihozium.wouldulike',
   appName: '우쥬라익',
   webDir: 'dist',
+  plugins: {
+    // 시스템 바 영역 값을 --safe-area-inset-* CSS 변수로 넣어준다 (styles.css 에서 사용)
+    SystemBars: { insetsHandling: 'css' },
+  },
   server: serverUrl
     ? { url: serverUrl, androidScheme: 'https', allowNavigation: [new URL(serverUrl).host] }
     : { androidScheme: 'https' },
