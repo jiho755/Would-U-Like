@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApi } from '../api';
+import { LAST_HOST_KEY } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
 import { PACK_IDS } from '../game/questions';
 
@@ -9,6 +10,23 @@ export default function Home() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [resume, setResume] = useState<string | null>(null);
+  useEffect(() => {
+    const saved = localStorage.getItem(LAST_HOST_KEY);
+    if (!saved) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const api = getApi();
+        const [room, uid] = await Promise.all([api.getRoom(saved), api.getUserId()]);
+        if (!alive) return;
+        if (room && room.host_id === uid && room.status !== 'ended') setResume(saved);
+        else localStorage.removeItem(LAST_HOST_KEY);
+      } catch { /* 네트워크 오류면 저장값은 그대로 둔다 */ }
+    })();
+    return () => { alive = false; };
+  }, []);
 
   const create = async () => {
     setBusy(true);
@@ -36,6 +54,12 @@ export default function Home() {
     <main className="page narrow">
       <h1 className="logo">우쥬라익</h1>
       <p className="muted">너 마음 맞히기 밸런스게임</p>
+
+      {resume && (
+        <button className="btn primary big" onClick={() => nav(`/host/${resume}`)} data-testid="resume-room">
+          진행 중인 방 {resume}로 돌아가기
+        </button>
+      )}
 
       <section className="card">
         <h2>방장이에요</h2>

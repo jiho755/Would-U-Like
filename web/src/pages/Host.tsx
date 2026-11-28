@@ -9,6 +9,7 @@ import {
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
+import { HomeButton, LAST_HOST_KEY } from '../ConfirmHome';
 import { copyInvite, joinUrl, shareInvite } from '../share';
 
 const usedKey = (code: string) => `wul:used:${code}`;
@@ -34,6 +35,11 @@ export default function Host() {
   const [elapsed, setElapsed] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shareMsg, setShareMsg] = useState<string | null>(null);
+
+  const isMyRoom = !!room && !!myId && room.host_id === myId;
+  useEffect(() => {
+    if (isMyRoom) localStorage.setItem(LAST_HOST_KEY, code);
+  }, [isMyRoom, code]);
 
   const key = room ? roundKey(room.target_index, room.q_index) : '';
   const status = room?.status;
@@ -309,6 +315,12 @@ export default function Host() {
   return (
     <main className="page host" data-testid="host-page">
       <header className="host-head">
+        <HomeButton
+          label="홈"
+          confirm={room.status !== 'lobby' && room.status !== 'ended'}
+          message="홈으로 가도 방은 그대로 남아요. 홈에서 다시 돌아올 수 있어요."
+          testId="home-btn"
+        />
         <span>방 코드 <strong>{code}</strong></span>
         {room.status !== 'lobby' && room.status !== 'ended' && (
           <span className="muted">

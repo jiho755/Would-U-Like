@@ -76,3 +76,13 @@ h1, h2, h3, p { margin: 0; }
   .giant { font-size: 72px; } .ab { grid-template-columns: 1fr; } .ab-item { font-size: 36px; }
 }
 .share-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* 홈/나가기 버튼과 확인 모달 */
+.home-btn { align-self: flex-start; padding: 4px 12px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); cursor: pointer; font-family: inherit; }
+.host-head { align-items: center; gap: 16px; }
+.host-head .home-btn { align-self: center; margin-right: auto; }
+.room-tag { display: flex; align-items: center; gap: 12px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 100; }
+.modal { background: #fff; border-radius: 16px; padding: 24px; max-width: 460px; width: 100%; display: flex; flex-direction: column; gap: 20px; font-size: 20px; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+.modal-actions .btn { font-size: 18px; }

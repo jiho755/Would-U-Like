@@ -6,6 +6,7 @@ import { getQuestion } from '../game/questions';
 import type { Choice } from '../game/types';
 import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
+import { HomeButton } from '../ConfirmHome';
 import { shareInvite } from '../share';
 
 export default function Join() {
@@ -165,7 +166,15 @@ export default function Join() {
 
   return (
     <main className="page player" data-testid="player-page">
-      <header className="room-tag">방 {code}{me ? ` · ${me.name}` : ''}</header>
+      <header className="room-tag">
+        <HomeButton
+          label="나가기"
+          confirm={!!me && room.status !== 'lobby' && room.status !== 'ended'}
+          message="홈으로 가도 참여 기록은 그대로 남아요. 같은 링크로 다시 들어오면 이어서 할 수 있어요."
+          testId="leave-btn"
+        />
+        <span>방 {code}{me ? ` · ${me.name}` : ''}</span>
+      </header>
       {body}
       {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
     </main>
