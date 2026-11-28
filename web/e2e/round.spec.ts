@@ -119,7 +119,7 @@ test('방장 1 + 참여자 3: 한 라운드를 끝까지 돌리고 다음 질문
 
   // 이야기 타임: 틀린 사람에게 꼬리 질문
   await host.getByTestId('to-talk').click();
-  await expect(host.getByTestId('talk')).toContainText(wrong);
+  await expect(host.getByTestId('talk')).toContainText(targetName);
   await expect(host.getByTestId('next')).toHaveText('다음 질문');
 
   // 다음 질문: 같은 대상자, 새 질문, 제출 상태 초기화

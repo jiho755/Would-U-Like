@@ -4,7 +4,6 @@ import {
   allSubmitted,
   canStart,
   cleanName,
-  followUpKind,
   generateRoomCode,
   isValidRoomCode,
   nextPosition,
@@ -134,12 +133,10 @@ describe('점수 계산', () => {
     expect(r.correct).toEqual(['a', 'c']);
     expect(r.wrong).toEqual(['b']);
     expect(r.deltas).toEqual({ t: 0, a: 1, b: 0, c: 1 });
-    expect(followUpKind(r)).toBe('wrong');
   });
-  it('모두 맞히면 followTarget', () => {
+  it('모두 맞히면 틀린 사람 없음', () => {
     const r = scoreRound('t', ids, ids.map((id) => ({ player_id: id, choice: 'B' as const })));
     expect(r.wrong).toEqual([]);
-    expect(followUpKind(r)).toBe('target');
   });
   it('안 낸 사람은 맞음도 틀림도 아니고 0점', () => {
     const r = scoreRound('t', ids, [

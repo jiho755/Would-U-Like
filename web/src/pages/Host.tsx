@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
-  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, followUpKind, requiredSubmitters,
+  REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, requiredSubmitters,
   nextPosition, normalizeRoomCode, pickQuestion, ranking, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores,
 } from '../game/logic';
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
@@ -293,7 +293,6 @@ export default function Host() {
     );
   } else if (room.status === 'reveal' || room.status === 'talk') {
     const talk = room.status === 'talk';
-    const kind = followUpKind(result);
     body = (
       <div className="center-col">
         {targetGoneBanner}
@@ -306,30 +305,24 @@ export default function Host() {
             </div>
           </>
         )}
-        <div className="verdicts">
-          <div>
-            <h3 className="ok">맞힌 사람</h3>
-            <p data-testid="correct-list">{result.correct.map(nameOf).join(', ') || '없어요'}</p>
-          </div>
-          <div>
-            <h3 className="bad">틀린 사람</h3>
-            <p data-testid="wrong-list">{result.wrong.map(nameOf).join(', ') || '없어요'}</p>
-          </div>
-          {result.missing.length > 0 && (
-            <div>
-              <h3 className="muted">안 낸 사람</h3>
-              <p>{result.missing.map(nameOf).join(', ')}</p>
-            </div>
+        <div className="wrong-board" data-testid="verdicts">
+          {result.wrong.length > 0 ? (
+            <>
+              <h3 className="bad">틀린 사람</h3>
+              <p className="wrong-names" data-testid="wrong-list">{result.wrong.map(nameOf).join(', ')}</p>
+            </>
+          ) : (
+            <p className="all-correct" data-testid="wrong-list">모두 맞혔어요!</p>
           )}
+          <p className="side-list">
+            <span className="ok">맞힌 사람</span> <span data-testid="correct-list">{result.correct.map(nameOf).join(', ') || '없어요'}</span>
+            {result.missing.length > 0 && <> · <span className="muted">안 낸 사람 {result.missing.map(nameOf).join(', ')}</span></>}
+          </p>
         </div>
         {talk && question && (
           <div className="talk" data-testid="talk">
-            <h2>이야기 타임</h2>
-            {kind === 'wrong' ? (
-              <p className="bigtext"><strong>{result.wrong.map(nameOf).join(', ')}</strong>님, {question.followWrong}</p>
-            ) : (
-              <p className="bigtext"><strong>{target?.name}</strong>님, {question.followTarget}</p>
-            )}
+            <h2>이야기 타임 · <strong>{target?.name}</strong>에게 질문!</h2>
+            <p className="bigtext">{question.followTarget}</p>
           </div>
         )}
         <Scoreboard players={players} />

@@ -113,3 +113,10 @@ h1, h2, h3, p { margin: 0; }
   .lobby-left .share-row .btn { padding: 8px 12px; font-size: 14px; }
 }
 .head-progress { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* 공개 화면: 틀린 사람을 크게 */
+.wrong-board { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wrong-board h3 { font-size: clamp(14px, 3.2vmin, 28px); }
+.wrong-names { font-size: clamp(30px, 8vmin, 80px); font-weight: 800; color: var(--bad); line-height: 1.15; word-break: keep-all; }
+.all-correct { font-size: clamp(26px, 6.5vmin, 64px); font-weight: 800; color: var(--ok); }
+.side-list { font-size: clamp(13px, 2.8vmin, 24px); color: var(--muted); }

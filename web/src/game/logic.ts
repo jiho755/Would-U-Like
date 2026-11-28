@@ -205,11 +205,6 @@ export function skipTargetPatch(p: Pick<Position, 'targetIndex' | 'targetCount'>
   return { status: 'ended' };
 }
 
-/** 이야기 타임에서 던질 꼬리 질문: 틀린 사람이 있으면 followWrong, 모두 맞혔으면 followTarget */
-export function followUpKind(result: RoundResult): 'wrong' | 'target' {
-  return result.wrong.length > 0 ? 'wrong' : 'target';
-}
-
 export interface Position {
   targetIndex: number;
   qIndex: number;
