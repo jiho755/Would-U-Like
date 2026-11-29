@@ -11,8 +11,8 @@ import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './
  *   postgres_changes 는 보조 경로(놓친 신호 보충)로 남기고, 같은 변경은 한 번만 읽도록 겹치는 신호를 거른다.
  * - service_role 키는 쓰지 않는다 (publishable 키만)
  *
- * 주의: insert 뒤 .select()로 되읽지 않는다. players_select 정책이 같은 문장 안에서
- * 방금 넣은 행을 못 볼 수 있어서, insert와 select를 따로 한다.
+ * 주의: players insert 뒤에는 .select()로 되읽지 않는다. players_select 정책이 같은 문장 안에서
+ * 방금 넣은 행을 못 볼 수 있어서, insert와 select를 따로 한다. (rooms 는 누구나 읽을 수 있어 insert+select 한 번에 한다)
  */
 type PgError = { code?: string; message: string } | null;
 
@@ -30,6 +30,8 @@ export class SupabaseApi implements GameApi {
   readonly kind = 'supabase' as const;
   private sb: SupabaseClient;
   private uidPromise: Promise<string> | null = null;
+  /** 마지막으로 알고 있는 방 행 (peekRoom 용) */
+  private roomCache = new Map<string, Room>();
 
   constructor(url: string, key: string) {
     this.sb = createClient(url, key, {
@@ -53,21 +55,40 @@ export class SupabaseApi implements GameApi {
     return this.uidPromise;
   }
 
+  peekRoom(code: string): Room | undefined {
+    return this.roomCache.get(code);
+  }
+
+  /** 홈에서 미리 호출: 토큰 갱신 → DB 연결 데우기 → 실시간 소켓 미리 연결. 절대 던지지 않는다. */
+  async warmUp(): Promise<void> {
+    try {
+      await this.getUserId(); // 만료된 세션이면 여기서 토큰을 미리 갱신한다
+    } catch { return; }
+    try {
+      await this.sb.from('rooms').select('code').limit(1); // 에러는 무시: 연결만 데우면 된다
+    } catch { /* 무시 */ }
+    try {
+      // 이미 연결 중/연결됨이면 아무 일도 안 한다. 채널 구독(subscribe)도 내부에서 같은 소켓의 connect() 를 부르므로 소켓은 하나다.
+      this.sb.realtime.connect();
+    } catch { /* 무시 */ }
+  }
+
   async createRoom(input: CreateRoomInput): Promise<Room> {
     const uid = await this.getUserId();
     for (let i = 0; i < 8; i++) {
       const code = generateRoomCode();
-      const { error } = await this.sb.from('rooms').insert({
+      // 한 번의 왕복으로 넣고 행을 돌려받는다 (rooms_select 는 로그인한 누구나 읽을 수 있다)
+      const { data, error } = await this.sb.from('rooms').insert({
         code,
         host_id: uid,
         pack_id: input.pack_id,
         per_target: input.per_target,
         level: input.level,
-      });
+      }).select().single();
       if (!error) {
-        const room = await this.getRoom(code);
-        if (room) return room;
-        throw new ApiError('not_found', '방을 만들었지만 읽지 못했어요');
+        const room = data as Room;
+        this.roomCache.set(room.code, room);
+        return room;
       }
       if (error.code !== '23505') throw mapError(error); // 코드 충돌이면 다시 뽑는다
     }
@@ -78,7 +99,9 @@ export class SupabaseApi implements GameApi {
     await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     const { data, error } = await this.sb.from('rooms').select('*').eq('code', code).maybeSingle();
     if (error) throw mapError(error);
-    return (data as Room | null) ?? null;
+    const room = (data as Room | null) ?? null;
+    if (room) this.roomCache.set(code, room); else this.roomCache.delete(code);
+    return room;
   }
 
   async updateRoom(code: string, patch: RoomPatch): Promise<Room> {
@@ -88,6 +111,7 @@ export class SupabaseApi implements GameApi {
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 바꿀 수 있어요');
     const room = data[0] as Room;
+    this.roomCache.set(code, room);
     this.sendGame(code, 'room', room);
     return room;
   }
@@ -213,6 +237,7 @@ export class SupabaseApi implements GameApi {
     const { data, error } = await this.sb.from('rooms').delete().eq('code', code).select('code');
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
+    this.roomCache.delete(code);
     // 2) 참여자에게 알린다 (DELETE 의 postgres_changes 는 RLS 때문에 안 갈 수 있다).
     //    받는 쪽은 방이 정말 없는지 다시 읽어 확인하므로, 삭제를 마친 뒤에 보낸다.
     await this.broadcastClosed(code);

@@ -41,6 +41,13 @@ export interface GameApi {
   /** 현재 사용자 id (Supabase: 익명 로그인 uid, Mock: 탭별 uuid) */
   getUserId(): Promise<string>;
 
+  /**
+   * 홈 화면에 있는 동안 미리 데운다 (토큰 갱신, DB 연결, 실시간 소켓). 실패해도 던지지 않는다.
+   */
+  warmUp(): Promise<void>;
+  /** 이 탭이 마지막으로 알고 있는 방 (createRoom/updateRoom 결과). 없으면 undefined. 화면을 바로 그리는 용도. */
+  peekRoom?(code: string): Room | undefined;
+
   createRoom(input: CreateRoomInput): Promise<Room>;
   getRoom(code: string): Promise<Room | null>;
   /** 방장만 가능 */

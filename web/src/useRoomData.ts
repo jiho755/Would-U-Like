@@ -42,7 +42,9 @@ type Part = 'all' | 'players' | 'answers';
  */
 export function useRoomData(code: string): RoomData {
   const api = getApi();
-  const [room, setRoom] = useState<Room | null | undefined>(undefined);
+  // 이 탭이 방금 만들거나 바꾼 방이면 바로 그린다 (백그라운드 읽기가 곧 덮어쓴다). 방장 여부는 myId 가 정해진 뒤에만 판단한다.
+  const [peeked] = useState(() => api.peekRoom?.(code));
+  const [room, setRoom] = useState<Room | null | undefined>(peeked);
   const [players, setPlayers] = useState<Player[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function useRoomData(code: string): RoomData {
   const [epoch, setEpoch] = useState(0);
   const [connected, setConnected] = useState(false);
   const seq = useRef({ all: 0, players: 0, answers: 0 });
-  const roomRef = useRef<Room | null | undefined>(undefined);
+  const roomRef = useRef<Room | null | undefined>(peeked);
   const roomVer = useRef(0); // 신호/낙관적 반영으로 방이 바뀔 때마다 +1
   const myIdRef = useRef<string | null>(null);
   const batcherRef = useRef<ReturnType<typeof createBatcher<Part>> | null>(null);

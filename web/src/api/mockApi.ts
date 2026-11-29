@@ -126,6 +126,12 @@ export class MockApi implements GameApi {
     if (v.status !== undefined && !STATUSES.includes(v.status)) throw new ApiError('invalid', '잘못된 status');
   }
 
+  async warmUp(): Promise<void> { /* 미리 데울 것이 없다 */ }
+
+  peekRoom(code: string): Room | undefined {
+    return this.latest.get(code);
+  }
+
   async createRoom(input: CreateRoomInput): Promise<Room> {
     const uid = await this.getUserId();
     this.checkRoomValues(input);

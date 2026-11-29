@@ -9,7 +9,11 @@ export default function Home() {
   const nav = useNavigate();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // 방 만들기를 누르기 전에 토큰 갱신/DB 연결/실시간 소켓을 미리 데운다 (렌더를 막지 않는다)
+  useEffect(() => { void getApi().warmUp().catch(() => {}); }, []);
 
   const [resume, setResume] = useState<string | null>(null);
   useEffect(() => {
@@ -47,6 +51,7 @@ export default function Home() {
 
   const create = async () => {
     setBusy(true);
+    setCreating(true);
     setError(null);
     try {
       const room = await getApi().createRoom({ pack_id: PACK_IDS[0] ?? 'daily', per_target: 3, level: 2 });
@@ -54,6 +59,7 @@ export default function Home() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
+      setCreating(false);
     }
   };
 
@@ -113,7 +119,7 @@ export default function Home() {
         <h2>방장이에요</h2>
         <p className="muted">큰 화면(공용 화면)에서 방을 만들어요.</p>
         <button className="btn primary big" onClick={create} disabled={busy} data-testid="create-room">
-          방 만들기
+          {creating ? '만드는 중...' : '방 만들기'}
         </button>
       </section>
 

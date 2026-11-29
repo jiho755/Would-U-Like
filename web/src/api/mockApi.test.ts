@@ -79,3 +79,29 @@ describe('forgetRoom', () => {
     expect(local.getItem(usedKey('ABCD'))).toBeNull();
   });
 });
+
+describe('MockApi.createRoom / peekRoom', () => {
+  it('createRoom 은 방을 돌려주고 peekRoom 이 바로 같은 행을 준다', async () => {
+    const api = await newApi('host-1');
+    expect(api.peekRoom('ZZZZ')).toBeUndefined();
+    const room = await api.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    expect(room.host_id).toBe('host-1');
+    expect(room.status).toBe('lobby');
+    expect(api.peekRoom(room.code)).toMatchObject({ code: room.code, host_id: 'host-1' });
+    expect(await api.getRoom(room.code)).toMatchObject({ code: room.code });
+  });
+
+  it('updateRoom 결과가 peekRoom 에 반영되고, closeRoom 하면 사라진다', async () => {
+    const api = await newApi('host-1');
+    const room = await api.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    await api.updateRoom(room.code, { level: 3 });
+    expect(api.peekRoom(room.code)?.level).toBe(3);
+    await api.closeRoom(room.code);
+    expect(api.peekRoom(room.code)).toBeUndefined();
+  });
+
+  it('warmUp 은 던지지 않는다', async () => {
+    const api = await newApi('host-1');
+    await expect(api.warmUp()).resolves.toBeUndefined();
+  });
+});
