@@ -54,8 +54,7 @@ export interface CardModel {
   headline: string;
   winners: string;
   subline: string | null;
-  winnerTitle: string | null;
-  rows: { rank: number; name: string; score: number; title: string }[];
+  rows: { rank: number; name: string; score: number }[];
   highlights: { label: string; choice: string; question: string }[];
   footer: string;
 }
@@ -65,15 +64,13 @@ export const formatDate = (d: Date): string =>
 
 /** 결과 카드에 들어갈 내용 (순수) */
 export function buildCardModel(awards: Awards, date: Date): CardModel {
-  const winner = awards.players.find((p) => awards.winnerIds.includes(p.playerId));
   return {
     appName: APP_NAME,
     dateLabel: formatDate(date),
     headline: awards.headline,
     winners: awards.winnerNames.join(', '),
     subline: awards.subline,
-    winnerTitle: winner ? winner.title : null,
-    rows: awards.players.slice(0, 5).map((p) => ({ rank: p.rank, name: p.name, score: p.score, title: p.title })),
+    rows: awards.players.slice(0, 5).map((p) => ({ rank: p.rank, name: p.name, score: p.score })),
     highlights: awards.highlights.slice(0, 2).map((h) => ({
       label: h.label,
       choice: `${h.targetName}의 선택: ${h.targetChoice}. ${h.choiceText}`,
@@ -115,9 +112,8 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
     }
     const base = lines.length === 1 ? 350 : 305;
     lines.forEach((l, i) => text(l, CARD_W / 2, base + i * (size + 10), size, 800, INK, 'center'));
-    let y = base + (lines.length - 1) * (size + 10) + 56;
-    if (model.subline) { text(model.subline, CARD_W / 2, y, 40, 700, ACCENT, 'center'); y += 54; }
-    if (model.winnerTitle) text(one(model.winnerTitle, inner - 80, 44, 700), CARD_W / 2, y, 44, 700, ACCENT, 'center');
+    const y = base + (lines.length - 1) * (size + 10) + 56;
+    if (model.subline) text(model.subline, CARD_W / 2, y, 40, 700, ACCENT, 'center');
   } else {
     text('다음 판엔 서로 더 알아가요!', CARD_W / 2, 360, 52, 800, INK, 'center');
   }
@@ -131,12 +127,9 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
     const scoreText = `${r.score}점`;
     text(scoreText, CARD_W - PAD - 10, y, 38, 800, INK, 'right');
     const scoreW = measure(scoreText, 38, 800);
-    const nameW = 300;
+    const nameW = CARD_W - PAD - 10 - scoreW - 24 - (PAD + 130);
     const name = one(r.name, nameW, 40, 700);
     text(name, PAD + 130, y, 40, 700, INK);
-    const titleX = PAD + 130 + nameW + 20;
-    const titleW = CARD_W - PAD - 10 - scoreW - 24 - titleX;
-    text(one(r.title, titleW, 30, 600), titleX, y - 2, 30, 600, MUTED);
   });
 
   // 명장면

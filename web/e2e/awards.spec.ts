@@ -22,7 +22,7 @@ async function setup(context: BrowserContext) {
   return { host, players };
 }
 
-test('종료 화면: 1등 헤드라인, 모두의 칭호, 명장면, 결과 카드 공유 버튼 (방장/참여자)', async ({ context }) => {
+test('종료 화면: 1등 헤드라인, 순위, 명장면, 결과 카드 공유 버튼 (방장/참여자)', async ({ context }) => {
   test.setTimeout(90_000);
   const { host, players } = await setup(context);
   await host.getByTestId('start-game').click();
@@ -49,24 +49,23 @@ test('종료 화면: 1등 헤드라인, 모두의 칭호, 명장면, 결과 카�
   await expect(host.getByTestId('winner-headline')).toHaveText(/너 마음 제일 잘 아는 사람/);
   await expect(host.getByTestId('winner-names')).not.toBeEmpty();
   await expect(host.getByTestId('ranking')).toBeVisible();
-  for (const name of NAMES) await expect(host.getByTestId(`title-${name}`)).not.toBeEmpty();
-  const hostTitles = await Promise.all(NAMES.map((n) => host.getByTestId(`title-${n}`).innerText()));
-  expect(hostTitles).toContain('독심술사');
+  await expect(host.getByTestId('ranking')).not.toContainText('독심술사');
+  await expect(host.locator('.rank-title')).toHaveCount(0);
   await expect(host.getByTestId('highlights')).toBeVisible();
   await expect(host.getByTestId('highlight-fooled')).toContainText('모두를 속인 순간');
   await expect(host.getByTestId('highlight-telepathy')).toContainText('완벽한 텔레파시');
   await expect(host.getByTestId('share-card')).toBeVisible();
   await expect(host.getByTestId('play-again')).toBeVisible();
 
-  // 참여자 종료 화면: 내 순위/칭호, 방장과 같은 칭호, 공유 버튼
+  // 참여자 종료 화면: 내 순위/점수, 공유 버튼
   for (const name of NAMES) {
     const p = players[name];
-    await expect(p.getByTestId('my-title')).not.toBeEmpty();
+    await expect(p.getByTestId('my-award-score')).toContainText('점');
     await expect(p.getByTestId('my-rank')).toContainText('등');
     await expect(p.getByTestId('winner-headline')).toHaveText(/너 마음 제일 잘 아는 사람/);
     await expect(p.getByTestId('share-card')).toBeVisible();
     await expect(p.getByTestId('highlights')).toBeVisible();
-    expect(await p.getByTestId('my-title').innerText()).toBe(await host.getByTestId(`title-${name}`).innerText());
+    await expect(p.locator('.my-title')).toHaveCount(0);
     expect(await p.getByTestId('winner-names').innerText()).toBe(await host.getByTestId('winner-names').innerText());
   }
 

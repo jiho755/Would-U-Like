@@ -22,7 +22,6 @@ export function AwardRanking({ awards, meId }: { awards: Awards; meId?: string |
         <li key={p.playerId} className={p.playerId === meId ? 'me' : undefined} data-testid={`rank-${p.name}`}>
           <span className="rank">{p.rank}등</span>
           <span className="rank-name">{p.name}</span>
-          <span className="rank-title" data-testid={`title-${p.name}`}>{p.title}</span>
           <strong className="rank-score">{p.score}점</strong>
         </li>
       ))}
@@ -34,8 +33,7 @@ export function MyAward({ me }: { me: PlayerAward }) {
   return (
     <section className="my-award" data-testid="my-award">
       <p className="my-rank" data-testid="my-rank">{me.rank}등</p>
-      <p className="my-title" data-testid="my-title">{me.title}</p>
-      <p className="my-reason">{me.reason}</p>
+      <p className="my-score" data-testid="my-award-score">{me.score}점</p>
     </section>
   );
 }

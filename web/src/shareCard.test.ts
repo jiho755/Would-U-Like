@@ -31,7 +31,7 @@ describe('wrapText / ellipsize', () => {
 
 const awards: Awards = {
   winnerIds: ['a', 'b'], winnerNames: ['가나다라마바사아자차', '카타파하'], isTie: true, headline: '너 마음 제일 잘 아는 사람', subline: '공동 1등',
-  players: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, i) => ({ playerId: id, name: `열글자이름이에요요요`.slice(0, 10), score: 7 - i, rank: i + 1, title: '마음의 벽 (다음엔 뚫자!)', reason: '' })),
+  players: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, i) => ({ playerId: id, name: `열글자이름이에요요요`.slice(0, 10), score: 7 - i, rank: i + 1 })),
   highlights: [1, 2, 3].map((n) => ({
     kind: 'fooled' as const, label: '모두를 속인 순간', roundKey: `${n}-0`, targetId: 'a', targetName: '가나', targetChoice: 'A' as const,
     choiceText: '아주아주아주아주아주아주아주아주아주아주아주 긴 선택지 문장입니다 정말로', a: '가'.repeat(40), b: '나'.repeat(40), guessers: 3, correctCount: 0,
@@ -48,7 +48,7 @@ describe('buildCardModel / layoutCard', () => {
     expect(m.footer).toBe('너 마음 맞히기 밸런스게임');
   });
   it('formatDate', () => expect(formatDate(new Date(2026, 0, 5))).toBe('2026.01.05'));
-  it('모든 글자가 카드 안에 들어온다 (긴 이름/제목/질문 포함)', () => {
+  it('모든 글자가 카드 안에 들어온다 (긴 이름/질문 포함)', () => {
     const cmds = layoutCard(buildCardModel(awards, new Date()), measure);
     for (const c of cmds) {
       if (c.t === 'rect') {
