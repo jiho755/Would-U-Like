@@ -11,6 +11,8 @@ export interface RoomData {
   players: Player[];
   /** 현재 라운드의 답 (RLS가 허용한 것만) */
   answers: Answer[];
+  /** 마지막으로 전부 읽은 모든 라운드의 답 (RLS가 허용한 것만: 종료 화면의 칭호 계산용) */
+  allAnswers: Answer[];
   myId: string | null;
   error: string | null;
   /** 지금 바로 전부 다시 읽는다 */
@@ -47,6 +49,7 @@ export function useRoomData(code: string): RoomData {
   const [room, setRoom] = useState<Room | null | undefined>(peeked);
   const [players, setPlayers] = useState<Player[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  const [allAnswers, setAllAnswers] = useState<Answer[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -82,6 +85,7 @@ export function useRoomData(code: string): RoomData {
       if (!r) { commitRoom(null); return; }
       commitRoom(r);
       setPlayers(ps);
+      setAllAnswers(all);
       setAnswers(roundAnswers(all, roundKey(r.target_index, r.q_index)));
       setError(null);
     } catch (e) {
@@ -200,5 +204,5 @@ export function useRoomData(code: string): RoomData {
     };
   }, [refresh, connected, epoch]);
 
-  return { room, players, answers, myId, error, refresh, refreshing, reload, epoch, applyRoom, addLocalAnswer };
+  return { room, players, answers, allAnswers, myId, error, refresh, refreshing, reload, epoch, applyRoom, addLocalAnswer };
 }

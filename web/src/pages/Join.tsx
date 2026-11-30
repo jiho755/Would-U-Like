@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
-import { cleanName, normalizeRoomCode, ranking, scoreRound } from '../game/logic';
+import { cleanName, normalizeRoomCode, scoreRound } from '../game/logic';
+import { computeAwards } from '../game/awards';
+import { AwardRanking, Highlights, MyAward, ResultShare, WinnerCard } from '../EndedBoard';
 import { getQuestion } from '../game/questions';
 import type { Choice } from '../game/types';
 import { roundKey } from '../game/logic';
@@ -11,7 +13,7 @@ import { shareInvite } from '../share';
 
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, myId, error, refresh, addLocalAnswer } = useRoomData(code);
+  const { room, players, answers, allAnswers, myId, error, refresh, addLocalAnswer } = useRoomData(code);
   const [name, setName] = useState('');
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,10 @@ export default function Join() {
   }, [isMember]);
 
   const status = room?.status;
+  const awards = useMemo(
+    () => (room && room.status === 'ended' ? computeAwards(room, players, allAnswers, getQuestion) : null),
+    [room, players, allAnswers],
+  );
   useEffect(() => {
     if (isMember && status && status !== 'lobby') setPlayedBefore(true);
   }, [isMember, status]);
@@ -220,16 +226,16 @@ export default function Join() {
       </div>
     );
   } else {
-    const rank = ranking(players).find((r) => r.player.id === me.id);
+    const mine = awards?.players.find((p) => p.playerId === me.id);
     body = (
-      <div className="stack center">
+      <div className="stack center ended">
         <h1>게임 끝!</h1>
-        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점 ({rank?.rank}등)</p>
-        <ol className="ranking" data-testid="ranking">
-          {ranking(players).map(({ player, rank: r }) => (
-            <li key={player.id}><span className="rank">{r}등</span> {player.name} <strong>{player.score}점</strong></li>
-          ))}
-        </ol>
+        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점{mine ? ` (${mine.rank}등)` : ''}</p>
+        {mine && <MyAward me={mine} />}
+        {awards && <WinnerCard awards={awards} />}
+        {awards && <AwardRanking awards={awards} meId={me.id} />}
+        {awards && <Highlights awards={awards} />}
+        {awards && <ResultShare awards={awards} />}
         <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>
       </div>
     );

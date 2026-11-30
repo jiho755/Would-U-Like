@@ -149,6 +149,7 @@ export class MockApi implements GameApi {
       target_index: 0,
       q_index: 0,
       question_id: null,
+      round_questions: {},
     };
     this.writeRoom(room);
     this.notify(code, { kind: 'any' });

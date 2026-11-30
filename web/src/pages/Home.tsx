@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApi } from '../api';
@@ -92,7 +93,7 @@ export default function Home() {
 
   return (
     <main className="page narrow">
-      <h1 className="logo">우쥬라익</h1>
+      <h1 className="logo">{APP_NAME}</h1>
       <p className="muted">너 마음 맞히기 밸런스게임</p>
 
       {resume && (

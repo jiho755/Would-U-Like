@@ -105,3 +105,18 @@ describe('MockApi.createRoom / peekRoom', () => {
     await expect(api.warmUp()).resolves.toBeUndefined();
   });
 });
+
+describe('MockApi round_questions', () => {
+  it('질문 id 와 함께 기록되고, 한 판 더(resetRoom)에서 비워진다', async () => {
+    const api = await newApi('host-1');
+    const room = await api.createRoom({ pack_id: 'daily', per_target: 2, level: 2 });
+    expect(room.round_questions).toEqual({});
+    const r1 = await api.updateRoom(room.code, { status: 'choosing', question_id: 'q1', round_questions: { '0-0': 'q1' } });
+    expect(r1.round_questions).toEqual({ '0-0': 'q1' });
+    const r2 = await api.updateRoom(room.code, { q_index: 1, question_id: 'q2', round_questions: { '0-0': 'q1', '0-1': 'q2' } });
+    expect((await api.getRoom(room.code))?.round_questions).toEqual({ '0-0': 'q1', '0-1': 'q2' });
+    expect(r2.question_id).toBe('q2');
+    const reset = await api.resetRoom(room.code, null);
+    expect(reset.round_questions).toEqual({});
+  });
+});

@@ -73,7 +73,18 @@ export function startGamePatch(playerIds: readonly string[], rand: Rand = Math.r
     target_index: 0,
     q_index: 0,
     question_id: null,
+    round_questions: {},
   };
+}
+
+/** 이번 라운드의 질문을 기록한 round_questions 새 값 (기존 기록은 유지) */
+export function withRoundQuestion(
+  prev: Record<string, string> | null | undefined,
+  targetIndex: number,
+  qIndex: number,
+  questionId: string,
+): Record<string, string> {
+  return { ...(prev ?? {}), [roundKey(targetIndex, qIndex)]: questionId };
 }
 
 export interface RoundResult {
@@ -257,6 +268,7 @@ export const RESET_ROOM_PATCH: RoomPatch = {
   target_index: 0,
   q_index: 0,
   question_id: null,
+  round_questions: {},
 };
 
 export interface ResetPlan {
@@ -276,7 +288,7 @@ export function planReset(playerIds: readonly string[], onlineIds: ReadonlySet<s
   return {
     removeIds,
     keepIds: playerIds.filter((id) => !gone.has(id)),
-    roomPatch: { ...RESET_ROOM_PATCH, target_order: [] },
+    roomPatch: { ...RESET_ROOM_PATCH, target_order: [], round_questions: {} },
   };
 }
 

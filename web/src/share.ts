@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
+import { APP_NAME } from './brand';
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
@@ -49,10 +50,10 @@ export async function copyText(text: string): Promise<boolean> {
  */
 export async function shareInvite(code: string): Promise<ShareResult> {
   const url = joinUrl(code);
-  const text = `우쥬라익 같이 해요! 방 코드 ${code}`;
+  const text = `${APP_NAME} 같이 해요! 방 코드 ${code}`;
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
     try {
-      await Share.share({ title: '우쥬라익', text, url, dialogTitle: '초대 링크 공유' });
+      await Share.share({ title: APP_NAME, text, url, dialogTitle: '초대 링크 공유' });
       return 'shared';
     } catch (e) {
       // 사용자가 공유 시트를 닫으면 'Share canceled' 류 오류가 온다
@@ -61,7 +62,7 @@ export async function shareInvite(code: string): Promise<ShareResult> {
   }
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: '우쥬라익', text, url });
+      await navigator.share({ title: APP_NAME, text, url });
       return 'shared';
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return 'shared';

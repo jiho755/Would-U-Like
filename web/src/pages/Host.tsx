@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
   REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, requiredSubmitters,
-  nextPosition, normalizeRoomCode, pickQuestion, ranking, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores,
+  nextPosition, normalizeRoomCode, pickQuestion, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores, withRoundQuestion,
 } from '../game/logic';
 import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import type { Room, RoomPatch } from '../game/types';
@@ -12,6 +12,9 @@ import { useRoomData } from '../useRoomData';
 import { useOfflinePlayers } from '../usePresence';
 import { CLOSE_MESSAGE, ConfirmModal, HomeButton, LAST_HOST_KEY, forgetRoom, usedKey } from '../ConfirmHome';
 import { copyInvite, joinUrl, shareInvite } from '../share';
+import { useKeepAwake } from '../keepAwake';
+import { computeAwards } from '../game/awards';
+import { AwardRanking, Highlights, ResultShare, WinnerCard } from '../EndedBoard';
 
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
@@ -28,8 +31,9 @@ function Qr({ url }: { url: string }) {
 }
 
 export default function Host() {
+  useKeepAwake(); // 방장 화면은 로비부터 결과까지 계속 켜 둔다
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, myId, error, refresh, refreshing, reload, epoch, applyRoom } = useRoomData(code);
+  const { room, players, answers, allAnswers, myId, error, refresh, refreshing, reload, epoch, applyRoom } = useRoomData(code);
   const { offline, synced } = useOfflinePlayers(code, players.map((p) => p.id), room != null, epoch);
   const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,6 +71,11 @@ export default function Host() {
     const m = new Map(players.map((p) => [p.id, p.name]));
     return (id: string) => m.get(id) ?? '(나간 사람)';
   }, [players]);
+
+  const awards = useMemo(
+    () => (room && room.status === 'ended' ? computeAwards(room, players, allAnswers, getQuestion) : null),
+    [room, players, allAnswers],
+  );
 
   const flashCopied = () => {
     setCopied(true);
@@ -145,7 +154,11 @@ export default function Host() {
     const q = pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: used }) ?? pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: [] });
     if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
     localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
-    return getApi().updateRoom(code, { status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id });
+    // 질문 id 와 라운드별 기록(명장면용)을 한 번에 쓴다
+    return getApi().updateRoom(code, {
+      status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id,
+      round_questions: withRoundQuestion(r.round_questions, targetIndex, qIndex, q.id),
+    });
   };
 
   const playerIds = players.map((p) => p.id);
@@ -366,17 +379,18 @@ export default function Host() {
     );
   } else {
     body = (
-      <div className="center-col">
-        <h1 className="giant">게임 끝!</h1>
-        <ol className="ranking" data-testid="ranking">
-          {ranking(players).map(({ player, rank }) => (
-            <li key={player.id}><span className="rank">{rank}등</span> {player.name} <strong>{player.score}점</strong></li>
-          ))}
-        </ol>
-        <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
-          같은 멤버로 한 판 더
-        </button>
-        <Link className="btn huge-btn" to="/">처음으로</Link>
+      <div className="center-col ended">
+        <h1 className="ended-title">게임 끝!</h1>
+        {awards && <WinnerCard awards={awards} />}
+        {awards && <AwardRanking awards={awards} />}
+        {awards && <Highlights awards={awards} />}
+        <div className="ended-actions">
+          {awards && <ResultShare awards={awards} />}
+          <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
+            같은 멤버로 한 판 더
+          </button>
+          <Link className="btn huge-btn" to="/">처음으로</Link>
+        </div>
       </div>
     );
   }

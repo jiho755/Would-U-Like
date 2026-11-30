@@ -19,6 +19,7 @@ import {
   startGamePatch,
   roundAnswers,
   planReset,
+  withRoundQuestion,
   RESET_ROOM_PATCH,
   roomNeedsReread,
 } from './logic';
@@ -287,7 +288,7 @@ describe('라운드 답 거르기', () => {
 describe('한 판 더 (resetRoom 계획)', () => {
   it('rooms 를 대기실 상태로: 순서·대상자·질문 위치 초기화', () => {
     const plan = planReset(['a', 'b'], new Set(['a', 'b']));
-    expect(plan.roomPatch).toEqual({ status: 'lobby', target_order: [], target_index: 0, q_index: 0, question_id: null });
+    expect(plan.roomPatch).toEqual({ status: 'lobby', target_order: [], target_index: 0, q_index: 0, question_id: null, round_questions: {} });
     expect(plan.removeIds).toEqual([]);
     expect(plan.keepIds).toEqual(['a', 'b']);
   });
@@ -314,5 +315,23 @@ describe('방 변화 → 다시 읽기 필요 여부', () => {
     expect(roomNeedsReread(base, { ...base, status: 'reveal' })).toBe(true);
     expect(roomNeedsReread(base, { ...base, q_index: 1 })).toBe(true);
     expect(roomNeedsReread(base, { ...base })).toBe(false);
+  });
+});
+
+describe('round_questions (명장면용 라운드별 질문 기록)', () => {
+  it('withRoundQuestion: 기존 기록을 유지하고 라운드 키로 추가, 원본은 안 바꾼다', () => {
+    const prev = { '0-0': 'q1' };
+    const next = withRoundQuestion(prev, 1, 2, 'q9');
+    expect(next).toEqual({ '0-0': 'q1', '1-2': 'q9' });
+    expect(prev).toEqual({ '0-0': 'q1' });
+  });
+  it('withRoundQuestion: 기록이 없거나 null 이어도 된다 (마이그레이션 전 DB)', () => {
+    expect(withRoundQuestion(undefined, 0, 0, 'a')).toEqual({ '0-0': 'a' });
+    expect(withRoundQuestion(null, 0, 1, 'b')).toEqual({ '0-1': 'b' });
+  });
+  it('시작/다시 시작 패치는 기록을 비운다', () => {
+    expect(startGamePatch(['x', 'y']).round_questions).toEqual({});
+    expect(RESET_ROOM_PATCH.round_questions).toEqual({});
+    expect(planReset(['a'], null).roomPatch.round_questions).toEqual({});
   });
 });

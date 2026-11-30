@@ -107,7 +107,13 @@ export class SupabaseApi implements GameApi {
   async updateRoom(code: string, patch: RoomPatch): Promise<Room> {
     await this.getUserId(); // 로그인 전이면 anon 역할이라 테이블 권한이 없다
     // rooms_update: host_id = auth.uid() 인 행만. 0행이면 RLS에 걸린 것.
-    const { data, error } = await this.sb.from('rooms').update(patch).eq('code', code).select();
+    let { data, error } = await this.sb.from('rooms').update(patch).eq('code', code).select();
+    // 마이그레이션 0004 전의 DB: round_questions 컬럼이 없으면 그 값만 빼고 다시 (명장면만 사라지고 게임은 진행된다)
+    if (error && 'round_questions' in patch && /round_questions/.test(error.message)) {
+      const { round_questions: _drop, ...rest } = patch;
+      void _drop;
+      ({ data, error } = await this.sb.from('rooms').update(rest).eq('code', code).select());
+    }
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 바꿀 수 있어요');
     const room = data[0] as Room;
