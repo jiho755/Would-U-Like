@@ -140,7 +140,8 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
   });
 
   // 명장면
-  const hlTop = rowTop + 5 * rowH + 30;
+  // 순위가 5줄보다 적으면 그만큼 위로 붙인다 (빈 칸 없이)
+  const hlTop = rowTop + Math.max(model.rows.length, 1) * rowH + 30;
   model.highlights.forEach((h, i) => {
     const top = hlTop + i * 142;
     cmds.push({ t: 'rect', x: PAD, y: top, w: inner, h: 130, r: 28, fill: '#ffffff' });
@@ -171,7 +172,9 @@ export async function renderCardPng(model: CardModel): Promise<Blob> {
     if (c.t === 'rect') {
       ctx.fillStyle = c.fill;
       ctx.beginPath();
-      ctx.roundRect(c.x, c.y, c.w, c.h, c.r);
+      // roundRect 가 없는 옛 브라우저(Chrome 99 / Safari 16 이전)는 각진 사각형으로
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(c.x, c.y, c.w, c.h, c.r);
+      else ctx.rect(c.x, c.y, c.w, c.h);
       ctx.fill();
     } else {
       ctx.font = font(c.size, c.weight);
