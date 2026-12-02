@@ -340,7 +340,7 @@ export default function Host() {
   } else if (room.status === 'reveal' || room.status === 'talk') {
     const talk = room.status === 'talk';
     body = (
-      <div className="center-col">
+      <div className={`center-col reveal-col${talk ? ' is-talk' : ''}`}>
         {targetGoneBanner}
         <p className="muted">{target?.name}의 선택</p>
         <div className="reveal-main">

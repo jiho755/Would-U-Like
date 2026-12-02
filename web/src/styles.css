@@ -298,3 +298,15 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 
 .host .home-btn { font-size: clamp(14px, 2.6vmin, 36px); }
 @media (max-width: 600px) { .host .home-btn { font-size: 13px; } }
+
+/* 가로 화면에서 공개/이야기 화면이 스크롤 없이 한 화면에 들어오게 (1024×768, 1280×720 확인) */
+@media (min-width: 701px) and (orientation: landscape) {
+  .reveal-col { gap: clamp(8px, 1.8vmin, 20px); }
+  .reveal-col .ab { padding: 8px 10px 12px; }
+  .reveal-col.is-talk .ab-item { width: clamp(120px, 23vmin, 400px); font-size: clamp(16px, 2.6vmin, 42px); }
+  .reveal-col.is-talk .ab-item .tag { font-size: clamp(40px, 9vmin, 150px); }
+  .reveal-col.is-talk .wrong-names { font-size: clamp(26px, 6vmin, 100px); }
+  .reveal-col .talk { padding: clamp(8px, 1.8vmin, 24px) clamp(14px, 3vmin, 36px); }
+  .reveal-col .bigtext { font-size: clamp(18px, 3.8vmin, 60px); }
+  .reveal-col .huge-btn { min-height: 2.3em; }
+}
