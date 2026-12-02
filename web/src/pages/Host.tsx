@@ -342,9 +342,10 @@ export default function Host() {
     body = (
       <div className="center-col">
         {targetGoneBanner}
+        <p className="muted">{target?.name}의 선택</p>
+        <div className="reveal-main">
         {question && (
           <>
-            <p className="muted">{target?.name}의 선택</p>
             <div className="ab">
               <div className={`ab-item a ${result.targetChoice === 'A' ? 'picked' : 'dim'}`}><span className="tag">A</span>{question.a}</div>
               <div className={`ab-item b ${result.targetChoice === 'B' ? 'picked' : 'dim'}`}><span className="tag">B</span>{question.b}</div>
@@ -364,6 +365,7 @@ export default function Host() {
             <span className="ok">맞힌 사람</span> <span data-testid="correct-list">{result.correct.map(nameOf).join(', ') || '없어요'}</span>
             {result.missing.length > 0 && <> · <span className="muted">안 낸 사람 {result.missing.map(nameOf).join(', ')}</span></>}
           </p>
+        </div>
         </div>
         {talk && question && (
           <div className="talk" data-testid="talk">
