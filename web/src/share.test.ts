@@ -50,7 +50,7 @@ describe('shareInvite', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     nav(share);
     expect(await shareInvite('ABCD')).toBe('shared');
-    expect(share).toHaveBeenCalledWith({ title: '우쥬라익', text: '우쥬라익 같이 해요! 방 코드 ABCD', url: 'https://x.test/app/#/j/ABCD' });
+    expect(share).toHaveBeenCalledWith({ title: '니픽내픽', text: '니픽내픽 같이 해요! 방 코드 ABCD', url: 'https://x.test/app/#/j/ABCD' });
     expect(writeText).not.toHaveBeenCalled();
   });
   it('AbortError 는 조용히 무시 (복사 안 함)', async () => {

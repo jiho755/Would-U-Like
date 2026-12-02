@@ -9,7 +9,7 @@ const serverUrl = process.env.CAP_SERVER_URL;
 
 const config: CapacitorConfig = {
   appId: 'com.zihozium.wouldulike',
-  appName: '우쥬라익',
+  appName: '니픽내픽',
   webDir: 'dist',
   plugins: {
     // 시스템 바 영역 값을 --safe-area-inset-* CSS 변수로 넣어준다 (styles.css 에서 사용)

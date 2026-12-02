@@ -44,7 +44,7 @@ describe('buildCardModel / layoutCard', () => {
     expect(m.rows).toHaveLength(5);
     expect(m.highlights).toHaveLength(2);
     expect(m.dateLabel).toBe('2026.11.30');
-    expect(m.appName).toBe('우쥬라익');
+    expect(m.appName).toBe('니픽내픽');
     expect(m.footer).toBe('너 마음 맞히기 밸런스게임');
   });
   it('formatDate', () => expect(formatDate(new Date(2026, 0, 5))).toBe('2026.01.05'));
