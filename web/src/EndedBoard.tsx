@@ -19,8 +19,8 @@ export function AwardRanking({ awards, meId }: { awards: Awards; meId?: string |
   return (
     <ol className="ranking award-ranking" data-testid="ranking">
       {awards.players.map((p) => (
-        <li key={p.playerId} className={p.playerId === meId ? 'me' : undefined} data-testid={`rank-${p.name}`}>
-          <span className="rank">{p.rank}등</span>
+        <li key={p.playerId} className={p.playerId === meId ? 'me' : undefined} data-rank={p.rank} data-testid={`rank-${p.name}`}>
+          <span className={`rank${p.rank <= 3 ? ` r${p.rank}` : ''}`}>{p.rank}등</span>
           <span className="rank-name">{p.name}</span>
           <strong className="rank-score">{p.score}점</strong>
         </li>

@@ -81,12 +81,22 @@ export function buildCardModel(awards: Awards, date: Date): CardModel {
 }
 
 export type DrawCmd =
-  | { t: 'rect'; x: number; y: number; w: number; h: number; r: number; fill: string }
+  | { t: 'rect'; x: number; y: number; w: number; h: number; r: number; fill: string; edge?: string; stroke?: { color: string; width: number } }
   | { t: 'text'; text: string; x: number; y: number; size: number; weight: number; color: string; align: 'left' | 'center' | 'right' };
 
-const INK = '#2b2340';
-const MUTED = '#6f6788';
-const ACCENT = '#7c5cff';
+// 카드 테이블 테마 (앱 UI의 디자인 토큰과 같은 값)
+const BG = '#232036';
+const BG_LIGHT = '#2B2746';
+const PANEL = '#2E2A47';
+const PANEL_EDGE = '#18152B';
+const INK = '#FFFFFF';
+const MUTED = '#B9B3D9';
+const GOLD = '#FFD54A';
+const GOLD_EDGE = '#C99A00';
+const CORAL = '#FF6B5B';
+const PURPLE = '#7B61FF';
+const ACCENT = GOLD;
+const RANK_COLORS = [GOLD, '#C9CBD6', '#D08A4E'];
 
 /** 그릴 것들의 위치를 계산한다 (순수: 글자 너비 재는 함수만 받는다). y 는 글자의 baseline */
 export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
@@ -97,11 +107,15 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
   const one = (t: string, w: number, size: number, weight: number) => ellipsize(t, w, size, weight, measure);
 
   // 머리
-  text(model.appName, PAD, 100, 48, 800, ACCENT);
+  // 앱 이름: 앞 두 글자는 산호색, 나머지는 보라색
+  const nameHead = [...model.appName].slice(0, 2).join('');
+  const nameTail = [...model.appName].slice(2).join('');
+  text(nameHead, PAD, 100, 48, 800, CORAL);
+  text(nameTail, PAD + measure(nameHead, 48, 800), 100, 48, 800, '#9D89FF');
   text(model.dateLabel, CARD_W - PAD, 100, 34, 500, MUTED, 'right');
 
   // 1등
-  cmds.push({ t: 'rect', x: PAD, y: 150, w: inner, h: 380, r: 40, fill: '#ffffff' });
+  cmds.push({ t: 'rect', x: PAD, y: 150, w: inner, h: 380, r: 40, fill: PANEL, edge: GOLD_EDGE, stroke: { color: GOLD, width: 8 } });
   text(model.headline, CARD_W / 2, 222, 40, 700, MUTED, 'center');
   if (model.winners) {
     // 한 줄에 들어가는 가장 큰 글자 크기, 안 되면 작게 두 줄 (넘치면 …)
@@ -123,13 +137,14 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
   const rowH = 78;
   model.rows.forEach((r, i) => {
     const y = rowTop + i * rowH + 54;
-    text(`${r.rank}등`, PAD + 10, y, 38, 800, ACCENT);
+    cmds.push({ t: 'rect', x: PAD, y: rowTop + i * rowH + 4, w: inner, h: rowH - 14, r: 20, fill: PANEL, edge: PANEL_EDGE });
+    text(`${r.rank}등`, PAD + 24, y, 38, 800, RANK_COLORS[r.rank - 1] ?? MUTED);
     const scoreText = `${r.score}점`;
-    text(scoreText, CARD_W - PAD - 10, y, 38, 800, INK, 'right');
+    text(scoreText, CARD_W - PAD - 24, y, 38, 800, GOLD, 'right');
     const scoreW = measure(scoreText, 38, 800);
-    const nameW = CARD_W - PAD - 10 - scoreW - 24 - (PAD + 130);
+    const nameW = CARD_W - PAD - 24 - scoreW - 24 - (PAD + 140);
     const name = one(r.name, nameW, 40, 700);
-    text(name, PAD + 130, y, 40, 700, INK);
+    text(name, PAD + 140, y, 40, 700, INK);
   });
 
   // 명장면
@@ -137,7 +152,10 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
   const hlTop = rowTop + Math.max(model.rows.length, 1) * rowH + 30;
   model.highlights.forEach((h, i) => {
     const top = hlTop + i * 142;
-    cmds.push({ t: 'rect', x: PAD, y: top, w: inner, h: 130, r: 28, fill: '#ffffff' });
+    cmds.push({ t: 'rect', x: PAD, y: top, w: inner, h: 130, r: 28, fill: PANEL, edge: PANEL_EDGE });
+    // 왼쪽에 A(산호)·B(보라) 색 띠
+    cmds.push({ t: 'rect', x: PAD + 4, y: top + 22, w: 10, h: 40, r: 5, fill: CORAL });
+    cmds.push({ t: 'rect', x: PAD + 4, y: top + 68, w: 10, h: 40, r: 5, fill: PURPLE });
     text(h.label, PAD + 32, top + 44, 32, 800, ACCENT);
     text(one(h.question, inner - 64, 26, 500), PAD + 32, top + 84, 26, 500, MUTED);
     text(one(h.choice, inner - 64, 28, 700), PAD + 32, top + 116, 28, 700, INK);
@@ -156,19 +174,24 @@ export async function renderCardPng(model: CardModel): Promise<Blob> {
   if (!ctx) throw new Error('이미지를 만들 수 없어요');
   const font = (size: number, weight: number) => `${weight} ${size}px ${FONT_FAMILY}`;
   const measure: Measure = (t, size, weight) => { ctx.font = font(size, weight); return ctx.measureText(t).width; };
-  const bg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-  bg.addColorStop(0, '#efe9ff');
-  bg.addColorStop(1, '#ffe9f1');
+  const bg = ctx.createRadialGradient(CARD_W / 2, CARD_H * 0.35, 80, CARD_W / 2, CARD_H * 0.35, CARD_H * 0.8);
+  bg.addColorStop(0, BG_LIGHT);
+  bg.addColorStop(1, BG);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
   for (const c of layoutCard(model, measure)) {
     if (c.t === 'rect') {
-      ctx.fillStyle = c.fill;
-      ctx.beginPath();
       // roundRect 가 없는 옛 브라우저(Chrome 99 / Safari 16 이전)는 각진 사각형으로
-      if (typeof ctx.roundRect === 'function') ctx.roundRect(c.x, c.y, c.w, c.h, c.r);
-      else ctx.rect(c.x, c.y, c.w, c.h);
+      const path = (dy: number) => {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(c.x, c.y + dy, c.w, c.h, c.r);
+        else ctx.rect(c.x, c.y + dy, c.w, c.h);
+      };
+      if (c.edge) { ctx.fillStyle = c.edge; path(6); ctx.fill(); } // 두꺼운 아래 가장자리
+      ctx.fillStyle = c.fill;
+      path(0);
       ctx.fill();
+      if (c.stroke) { ctx.strokeStyle = c.stroke.color; ctx.lineWidth = c.stroke.width; path(0); ctx.stroke(); }
     } else {
       ctx.font = font(c.size, c.weight);
       ctx.fillStyle = c.color;

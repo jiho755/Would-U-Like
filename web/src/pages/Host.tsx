@@ -14,6 +14,7 @@ import { CLOSE_MESSAGE, ConfirmModal, HomeButton, LAST_HOST_KEY, forgetRoom, use
 import { copyInvite, joinUrl, shareInvite } from '../share';
 import { useKeepAwake } from '../keepAwake';
 import { computeAwards } from '../game/awards';
+import { WaitCards } from '../WaitCards';
 import { AwardRanking, Highlights, ResultShare, WinnerCard } from '../EndedBoard';
 
 const loadUsed = (code: string): string[] => {
@@ -288,6 +289,7 @@ export default function Host() {
   } else if (room.status === 'intro') {
     body = (
       <div className="center-col">
+        <WaitCards />
         <p className="muted">이번 주인공은</p>
         <h1 className="giant" data-testid="intro-target">{target?.name ?? '?'}!</h1>
         {targetGoneBanner}
@@ -412,9 +414,9 @@ export default function Host() {
             방 닫기
           </button>
         </div>
-        <span>방 코드 <strong>{code}</strong></span>
+        <span className="code-chip">방 코드 <strong>{code}</strong></span>
         {room.status !== 'lobby' && room.status !== 'ended' && (
-          <span className="muted head-progress">
+          <span className="head-progress">
             질문 {room.q_index + 1}/{room.per_target} · 주인공 {room.target_index + 1}/{room.target_order.length}
           </span>
         )}
@@ -425,6 +427,7 @@ export default function Host() {
         <ConfirmModal
           message={CLOSE_MESSAGE}
           confirmLabel="닫기"
+          danger
           onConfirm={() => void closeRoom()}
           onCancel={() => setCloseOpen(false)}
           testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
@@ -434,6 +437,7 @@ export default function Host() {
         <ConfirmModal
           message={`${kickTarget.name}님을 내보낼까요? 내보내도 같은 코드로 다시 들어올 수 있어요.`}
           confirmLabel="내보내기"
+          danger
           onConfirm={() => {
             const k = kickTarget;
             setKickTarget(null);

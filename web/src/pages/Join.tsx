@@ -10,6 +10,7 @@ import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
 import { HomeButton } from '../ConfirmHome';
 import { shareInvite } from '../share';
+import { WaitCards } from '../WaitCards';
 
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
@@ -152,6 +153,7 @@ export default function Join() {
   } else if (room.status === 'lobby') {
     body = (
       <div className="stack center">
+        <WaitCards />
         {playedBefore ? (
           <>
             <h1 data-testid="next-round-wait">다음 판을 기다리는 중</h1>
@@ -179,6 +181,7 @@ export default function Join() {
   } else if (room.status === 'intro') {
     body = (
       <div className="stack center">
+        <WaitCards />
         <p className="muted">이번 주인공은</p>
         <h1 className="huge">{isTarget ? '바로 나!' : target?.name}</h1>
         <p className="lead">{isTarget ? '곧 질문이 나와요. 이 순간만은 솔직해지기!' : '잠시 후 질문이 나와요'}</p>
@@ -190,6 +193,7 @@ export default function Join() {
     } else if (myAnswer) {
       body = (
         <div className="stack center" data-testid="submitted">
+          <WaitCards />
           <h1>제출 완료!</h1>
           <p className="lead">공용 화면을 봐주세요</p>
           <p className="muted">내가 고른 것: {myAnswer.choice === 'A' ? question.a : question.b}</p>
@@ -199,12 +203,14 @@ export default function Join() {
       body = (
         <div className="stack">
           <p className="lead center">{isTarget ? '이 순간만은 솔직해지기!' : `${target?.name}는 뭘 골랐을까?`}</p>
-          <button className="btn choice a" disabled={busy} onClick={() => void submit('A')} data-testid="choice-A">
-            <span className="tag">A</span>{question.a}
-          </button>
-          <button className="btn choice b" disabled={busy} onClick={() => void submit('B')} data-testid="choice-B">
-            <span className="tag">B</span>{question.b}
-          </button>
+          <div className="choice-row">
+            <button className="btn choice a" disabled={busy} onClick={() => void submit('A')} data-testid="choice-A">
+              <span className="tag">A</span>{question.a}
+            </button>
+            <button className="btn choice b" disabled={busy} onClick={() => void submit('B')} data-testid="choice-B">
+              <span className="tag">B</span>{question.b}
+            </button>
+          </div>
         </div>
       );
     }

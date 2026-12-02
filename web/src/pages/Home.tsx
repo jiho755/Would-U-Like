@@ -93,8 +93,13 @@ export default function Home() {
 
   return (
     <main className="page narrow">
-      <h1 className="logo">{APP_NAME}</h1>
-      <p className="muted">너 마음 맞히기 밸런스게임</p>
+      <header className="logo-area">
+        <img className="logo-mark" src="./favicon.svg" alt="" width="72" height="72" />
+        <h1 className="logo" aria-label={APP_NAME}>
+          <span className="logo-a">{APP_NAME.slice(0, 2)}</span><span className="logo-b">{APP_NAME.slice(2)}</span>
+        </h1>
+        <p className="tagline">너 마음 맞히기 밸런스게임</p>
+      </header>
 
       {resume && (
         <button className="btn primary big" onClick={() => nav(`/host/${resume}`)} data-testid="resume-room">
@@ -110,6 +115,7 @@ export default function Home() {
         <ConfirmModal
           message="방에서 나갈까요? 방장이 나가면 방이 닫혀서 참여자 모두 나가게 되고, 이 방은 다시 열 수 없어요."
           confirmLabel="방 나가기"
+          danger
           onConfirm={() => void closeResume()}
           onCancel={() => setCloseOpen(false)}
           testIds={{ modal: 'close-modal', confirm: 'close-confirm', cancel: 'close-cancel' }}
