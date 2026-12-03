@@ -310,3 +310,22 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
   .reveal-col .bigtext { font-size: clamp(18px, 3.8vmin, 60px); }
   .reveal-col .huge-btn { min-height: 2.3em; }
 }
+
+/* ── 가이드 버튼 (홈 우상단 고정) / 가이드 페이지 ── */
+.guide-btn { position: fixed; z-index: 5; top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + clamp(8px, 2vmin, 20px)); right: calc(var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) + clamp(8px, 2vmin, 20px)); display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; padding: .35em .9em .35em .6em; font-size: clamp(13px, 2.2vmin, 28px); font-weight: 800; border: 0; border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 var(--panel-edge), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.guide-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--panel-edge); }
+.guide-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.guide { max-width: 640px; margin: 0 auto; padding: clamp(12px, 3vmin, 24px); display: flex; flex-direction: column; gap: 14px; font-size: 16px; }
+.guide-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--bg); }
+.guide-bar .home-btn { align-self: center; }
+.guide-title { font-size: 1.3em; margin: 0; }
+.guide h2 { font-size: 1.15em; margin: 0; color: var(--gold); }
+.guide p { margin: 0; line-height: 1.6; }
+.guide ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.guide li { word-break: keep-all; overflow-wrap: anywhere; }
+.guide-intro p { word-break: keep-all; }
+.guide-logo { align-self: center; height: auto; }
+.guide-ab { display: flex; justify-content: center; gap: 18px; padding: 6px 0 10px; }
+.guide .ab-item { width: 64px; aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; animation: none; flex: none; }
+.guide .ab-item .tag { font-size: 34px; }
+@media (min-width: 700px) { .guide { font-size: 19px; } }

@@ -93,6 +93,13 @@ export default function Home() {
 
   return (
     <main className="page narrow">
+      <button type="button" className="guide-btn" onClick={() => nav('/guide')} data-testid="guide-btn">
+        <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="var(--gold)" />
+          <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--gold-ink)" fontFamily="inherit">?</text>
+        </svg>
+        가이드
+      </button>
       <header className="logo-area">
         <img className="logo-mark" src="./favicon.svg" alt="" width="72" height="72" />
         <h1 className="logo" aria-label={APP_NAME}>
