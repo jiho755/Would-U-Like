@@ -1,6 +1,3 @@
-import { Capacitor } from '@capacitor/core';
-import { Share } from '@capacitor/share';
-import { Directory, Filesystem } from '@capacitor/filesystem';
 import { APP_NAME, APP_TAGLINE } from './brand';
 import type { Awards } from './game/awards';
 
@@ -201,63 +198,6 @@ export async function renderCardPng(model: CardModel): Promise<Blob> {
     }
   }
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('이미지를 만들 수 없어요'))), 'image/png'),
+    canvas.toBlob((b) => (b && b.size > 0 ? resolve(b) : reject(new Error('이미지를 만들 수 없어요'))), 'image/png'),
   );
-}
-
-export type ShareImageResult = 'shared' | 'cancelled' | 'downloaded' | 'preview' | 'failed';
-
-const isCancel = (e: unknown) =>
-  e instanceof Error && (e.name === 'AbortError' || /cancel/i.test(e.message));
-
-const blobToBase64 = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(String(fr.result).split(',')[1] ?? '');
-    fr.onerror = () => reject(fr.error);
-    fr.readAsDataURL(blob);
-  });
-
-/**
- * 이미지 공유. 절대 던지지 않는다.
- * - 앱: Filesystem(캐시)에 쓰고 Share.share({files}). 플러그인이 없는 예전 APK면 'preview' (화면에 이미지를 띄워 길게 눌러 저장)
- * - 웹: navigator.share({files}), 안 되면 PNG 내려받기 ('downloaded')
- * 'cancelled' 는 공유창을 그냥 닫은 경우 (오류 아님)
- */
-export async function shareImage(blob: Blob, opts: { fileName: string; title: string; text: string }): Promise<ShareImageResult> {
-  try {
-    if (Capacitor.isNativePlatform()) {
-      if (!Capacitor.isPluginAvailable('Filesystem') || !Capacitor.isPluginAvailable('Share')) return 'preview';
-      try {
-        const data = await blobToBase64(blob);
-        const { uri } = await Filesystem.writeFile({ path: opts.fileName, data, directory: Directory.Cache });
-        await Share.share({ title: opts.title, text: opts.text, files: [uri], dialogTitle: '결과 카드 공유' });
-        return 'shared';
-      } catch (e) {
-        return isCancel(e) ? 'cancelled' : 'preview';
-      }
-    }
-    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    const file = new File([blob], opts.fileName, { type: 'image/png' });
-    if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-      try {
-        await nav.share({ files: [file], title: opts.title, text: opts.text });
-        return 'shared';
-      } catch (e) {
-        if (isCancel(e)) return 'cancelled';
-        // 공유 실패 → 내려받기로
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = opts.fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    return 'downloaded';
-  } catch {
-    return 'failed';
-  }
 }

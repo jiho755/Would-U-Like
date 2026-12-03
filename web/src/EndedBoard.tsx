@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import type { Awards, PlayerAward } from './game/awards';
 import { APP_NAME } from './brand';
-import { buildCardModel, renderCardPng, shareImage } from './shareCard';
+import { buildCardModel, renderCardPng } from './shareCard';
+import { buildFileName, saveCardImage, type SaveResult } from './saveImage';
 import { shareResult } from './share';
 
 export function WinnerCard({ awards }: { awards: Awards }) {
@@ -77,7 +77,7 @@ export function ResultShare({ awards, resultId }: { awards: Awards; resultId: st
     const r = await shareResult(resultId, winner);
     if (timer.current) clearTimeout(timer.current);
     if (r === 'copied') setMsg({ text: '결과 링크를 복사했어요. 단톡방에 붙여넣어 주세요' });
-    else if (r === 'failed') setMsg({ text: '링크를 복사하지 못했어요. "결과 페이지 열기"에서 주소를 복사해 주세요', error: true });
+    else if (r === 'failed') setMsg({ text: '링크를 복사하지 못했어요. 잠시 후 다시 해 주세요', error: true });
     else { setMsg(null); return; }
     timer.current = setTimeout(() => setMsg(null), 4000);
   };
@@ -92,38 +92,26 @@ export function ResultShare({ awards, resultId }: { awards: Awards; resultId: st
   );
 }
 
-/** "결과 페이지 열기": 같은 탭에서 #/r/<id> 로 */
-export function ResultLink({ resultId }: { resultId: string | null | undefined }) {
-  if (!resultId) return null;
-  return <Link className="btn" to={`/r/${resultId}`} data-testid="open-result">결과 페이지 열기</Link>;
-}
-
-/** 결과 페이지 전용 "이미지로 저장": 결과 카드 PNG 를 만들어 공유/저장한다 (사용자가 직접 고른 동작). */
+/**
+ * "이미지로 저장": 결과 카드 PNG 를 만들어 환경에 맞게 저장한다 (saveCardImage).
+ * 결과는 인라인 문구 한 줄. 내려받기가 안 되는 환경이면 같은 자리에 이미지 패널(길게 눌러 저장).
+ */
 export function SaveImageButton({ awards, date }: { awards: Awards; date: Date }) {
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{ url: string; note: string } | null>(null);
+  const [res, setRes] = useState<SaveResult | null>(null);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
-    setMsg(null);
+    setRes(null);
     try {
       const blob = await renderCardPng(buildCardModel(awards, date));
-      const r = await shareImage(blob, {
-        fileName: `result-card-${Date.now()}.png`,
-        title: `${APP_NAME} 결과`,
-        text: `${awards.headline}: ${awards.winnerNames.join(', ') || '다음 판에!'}`,
-      });
-      if (!alive.current) return;
-      if (r === 'downloaded') setPreview({ url: URL.createObjectURL(blob), note: '이미지를 저장했어요. 안 보이면 이미지를 길게 눌러 저장해 주세요.' });
-      else if (r === 'preview') setPreview({ url: URL.createObjectURL(blob), note: '이미지를 길게 눌러 저장해 주세요.' });
-      else if (r === 'failed') setMsg('결과 카드를 만들지 못했어요. 잠시 후 다시 해 주세요.');
+      const r = await saveCardImage(blob, buildFileName(new Date()));
+      if (alive.current) setRes(r.status === 'cancelled' ? null : r);
     } catch {
-      if (alive.current) setMsg('결과 카드를 만들지 못했어요. 잠시 후 다시 해 주세요.');
+      if (alive.current) setRes({ status: 'failed', message: '결과 카드를 만들지 못했어요. 잠시 후 다시 해 주세요' });
     } finally {
       if (alive.current) setBusy(false);
     }
@@ -134,16 +122,15 @@ export function SaveImageButton({ awards, date }: { awards: Awards; date: Date }
       <button type="button" className="btn" disabled={busy} onClick={() => void onClick()} data-testid="save-image">
         {busy ? '만드는 중...' : '이미지로 저장'}
       </button>
-      {msg && <p className="error" role="alert" data-testid="save-image-msg">{msg}</p>}
-      {preview && (
-        <div className="modal-backdrop" onClick={() => setPreview(null)}>
-          <div className="modal card-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid="share-preview-modal">
-            <img className="card-preview" src={preview.url} alt="결과 카드" data-testid="share-preview" />
-            <p className="modal-msg">{preview.note}</p>
-            <div className="modal-actions">
-              <button type="button" className="btn primary" onClick={() => setPreview(null)} data-testid="share-preview-close">닫기</button>
-            </div>
-          </div>
+      {res?.status === 'saved' && <p className="share-toast" role="status" data-testid="save-image-msg">{res.message}</p>}
+      {res?.status === 'failed' && <p className="share-toast error" role="alert" data-testid="save-image-msg">{res.message}</p>}
+      {res?.status === 'panel' && (
+        <div className="save-panel" data-testid="save-panel">
+          <img className="card-preview" src={res.dataUrl} alt="결과 카드" data-testid="save-panel-img" />
+          <p className="share-toast" role="status" data-testid="save-image-msg">{res.message}</p>
+          {res.externalUrl && (
+            <a className="btn" href={res.externalUrl} data-testid="open-external">다른 브라우저로 열기</a>
+          )}
         </div>
       )}
     </>

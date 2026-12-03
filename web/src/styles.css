@@ -331,6 +331,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 @media (min-width: 700px) { .guide { font-size: 19px; } }
 
 /* ── 결과 페이지 (#/r/:id): 폰·데스크톱 브라우저 공통, 가운데 한 줄 ── */
+.save-panel { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .share-toast { width: 100%; text-align: center; font-size: 14px; font-weight: 700; color: var(--ok); margin: 0; }
 .share-toast.error { color: var(--bad); }
 .result-page { align-items: center; }

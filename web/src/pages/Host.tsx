@@ -15,7 +15,7 @@ import { copyInvite, joinUrl, shareInvite } from '../share';
 import { useKeepAwake } from '../keepAwake';
 import { computeAwards } from '../game/awards';
 import { WaitCards } from '../WaitCards';
-import { AwardRanking, Highlights, ResultLink, ResultShare, WinnerCard } from '../EndedBoard';
+import { AwardRanking, Highlights, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
 import { useResultCreation } from '../useResultCreation';
 
 const loadUsed = (code: string): string[] => {
@@ -393,7 +393,7 @@ export default function Host() {
         {awards && <Highlights awards={awards} />}
         <div className="ended-actions">
           {awards && <ResultShare awards={awards} resultId={room.result_id} />}
-          <ResultLink resultId={room.result_id} />
+          {awards && <SaveImageButton awards={awards} date={new Date()} />}
           <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
             같은 멤버로 한 판 더
           </button>
