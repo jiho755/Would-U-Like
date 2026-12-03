@@ -1,4 +1,4 @@
-import { generateRoomCode, cleanName, planReset, isNameTaken, DUPLICATE_NAME_MESSAGE } from '../game/logic';
+import { generateRoomCode, cleanName, planReset, isNameTaken, totalScores, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
@@ -52,6 +52,15 @@ function uuid(): string {
 }
 
 type MockMsg = { code: string; ev: RoomEvent };
+
+/**
+ * 지연 시뮬레이션: URL 에 `?mock=1&lag=150` 이면 모든 API 호출이 150ms 뒤에 서버에 닿은 것처럼 처리하고
+ * (왕복 1회 = lag), 실시간 신호도 같은 시간만큼 늦게 보낸다. 반응성 측정/체감 확인용. 0 이면 꺼짐.
+ */
+export function mockLagMs(search: string = typeof window === 'undefined' ? '' : window.location.search): number {
+  const n = Number(new URLSearchParams(search).get('lag'));
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 5000) : 0;
+}
 /** 방 행에만 붙는 보이지 않는 갱신 번호. 다른 탭의 localStorage 반영이 늦어도 더 새 값을 고르기 위해 쓴다 */
 type MockRoom = Room & { _rev?: number };
 const revOf = (r: MockRoom | null | undefined) => r?._rev ?? 0;
@@ -62,13 +71,22 @@ export class MockApi implements GameApi {
   private listeners = new Set<(room: string, ev: RoomEvent) => void>();
   /** 신호로 받은(또는 내가 쓴) 가장 새로운 방 행 */
   private latest = new Map<string, MockRoom>();
+  private latestAt = new Map<string, number>();
+  /** getRoom 으로 읽은 방 (peekRoom 용). room() 의 판단에는 쓰지 않는다: 다른 탭 localStorage 반영이 늦어 낡은 값일 수 있다 */
+  private peeks = new Map<string, { room: Room; at: number }>();
+  private readonly lag = mockLagMs();
+
+  /** 서버까지 가는 시간 (lag 옵션). 쓰기는 이 시간 뒤에 반영된다 */
+  private wait(): Promise<void> {
+    return this.lag > 0 ? new Promise((r) => setTimeout(r, this.lag)) : Promise.resolve();
+  }
 
   constructor() {
     // Supabase 의 Broadcast 에 해당: 같은 방의 다른 탭에 즉시 신호 (자기 자신에게는 안 옴)
     this.channel.onmessage = (e) => {
       const { code, ev } = e.data as MockMsg;
       if (ev.kind === 'room') this.remember(ev.room as MockRoom);
-      if (ev.kind === 'closed') this.latest.delete(code);
+      if (ev.kind === 'closed') { this.latest.delete(code); this.peeks.delete(code); }
       this.emit(code, ev);
       // 다른 탭의 localStorage 쓰기가 이쪽에 반영되기까지 잠깐 걸릴 수 있어 한 번 더 알린다
       setTimeout(() => this.emit(code, { kind: 'any' }), 150);
@@ -76,7 +94,10 @@ export class MockApi implements GameApi {
   }
 
   private remember(room: MockRoom) {
-    if (revOf(room) >= revOf(this.latest.get(room.code))) this.latest.set(room.code, room);
+    if (revOf(room) >= revOf(this.latest.get(room.code))) {
+      this.latest.set(room.code, room);
+      this.latestAt.set(room.code, Date.now());
+    }
   }
 
   private emit(room: string, ev: RoomEvent) {
@@ -85,8 +106,11 @@ export class MockApi implements GameApi {
 
   /** 다른 탭에는 ev 를 그대로, 이 탭에는 DB 변경 알림(postgres_changes 에 해당)처럼 'any' */
   private notify(code: string, ev: RoomEvent) {
-    this.channel.postMessage({ code, ev } satisfies MockMsg);
-    this.emit(code, { kind: 'any' });
+    const send = () => {
+      this.channel.postMessage({ code, ev } satisfies MockMsg);
+      this.emit(code, { kind: 'any' });
+    };
+    if (this.lag > 0) setTimeout(send, this.lag); else send();
   }
 
   async getUserId(): Promise<string> {
@@ -129,11 +153,17 @@ export class MockApi implements GameApi {
 
   async warmUp(): Promise<void> { /* 미리 데울 것이 없다 */ }
 
-  peekRoom(code: string): Room | undefined {
-    return this.latest.get(code);
+  peekRoom(code: string, maxAgeMs?: number): Room | undefined {
+    const fresh = (at: number | undefined) => maxAgeMs === undefined || Date.now() - (at ?? 0) <= maxAgeMs;
+    const l = this.latest.get(code);
+    const p = this.peeks.get(code);
+    if (l && fresh(this.latestAt.get(code)) && (!p || revOf(l) >= revOf(p.room))) return l;
+    if (p && fresh(p.at)) return p.room;
+    return undefined;
   }
 
   async createRoom(input: CreateRoomInput): Promise<Room> {
+    await this.wait();
     const uid = await this.getUserId();
     this.checkRoomValues(input);
     let code = generateRoomCode();
@@ -158,11 +188,16 @@ export class MockApi implements GameApi {
   }
 
   async getRoom(code: string): Promise<Room | null> {
+    await this.wait();
     // rooms_select: 로그인한 누구나 읽을 수 있다
-    return this.room(code);
+    const room = this.room(code);
+    if (room) this.peeks.set(code, { room, at: Date.now() }); // peekRoom 용 (Supabase 구현의 roomCache 와 같은 역할)
+    else this.peeks.delete(code);
+    return room;
   }
 
   async updateRoom(code: string, patch: RoomPatch): Promise<Room> {
+    await this.wait();
     const uid = await this.getUserId();
     this.checkRoomValues(patch);
     const room = this.room(code);
@@ -173,7 +208,32 @@ export class MockApi implements GameApi {
     return updated;
   }
 
+  /**
+   * 공개를 서버 한 번으로: reveal_round RPC(0007_reveal_rpc.sql)와 같은 규칙.
+   * 방장 확인 → choosing + round_key 일치 확인 → 대상자가 이번 라운드에 답했는지 확인 →
+   * 모든 라운드의 답으로 총점을 다시 계산해 점수 저장(totalScores 와 같다) → status 'reveal'.
+   */
+  async revealRound(code: string, expectedRoundKey: string): Promise<Room> {
+    await this.wait();
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 공개할 수 있어요');
+    const key = `${room.target_index}-${room.q_index}`;
+    if (room.status !== 'choosing' || key !== expectedRoundKey) throw new ApiError('conflict', '지금은 공개할 수 없어요 (이미 공개됐거나 질문이 바뀌었어요)');
+    const answers = listRows<Answer>(rowKey('answer', code, ''));
+    const targetId = room.target_order[room.target_index];
+    if (!answers.some((a) => a.round_key === key && a.player_id === targetId)) throw new ApiError('invalid', '대상자가 아직 안 냈어요');
+    const players = this.players(code);
+    const totals = totalScores(room.target_order, players.map((p) => p.id), answers, key);
+    for (const p of players) setRow(rowKey('player', code, p.id), { ...p, score: totals[p.id] ?? 0 });
+    const updated = this.writeRoom({ ...room, status: 'reveal' });
+    this.notify(code, { kind: 'room', room: updated });
+    return updated;
+  }
+
   async listPlayers(code: string): Promise<Player[]> {
+    await this.wait();
     const uid = await this.getUserId();
     // players_select: 같은 방 참여자 또는 방장
     if (!this.isPlayer(code, uid) && !this.isHost(code, uid)) return [];
@@ -181,6 +241,7 @@ export class MockApi implements GameApi {
   }
 
   async joinRoom(code: string, rawName: string): Promise<Player> {
+    await this.wait();
     const uid = await this.getUserId();
     const name = cleanName(rawName);
     if (!name) throw new ApiError('invalid', '이름은 1~10자로 적어주세요');
@@ -204,6 +265,7 @@ export class MockApi implements GameApi {
   }
 
   async setScores(code: string, scores: Record<string, number>): Promise<void> {
+    await this.wait();
     const uid = await this.getUserId();
     if (!this.isHost(code, uid)) throw new ApiError('forbidden', '방장만 점수를 저장할 수 있어요'); // players_update_host
     for (const p of this.players(code)) {
@@ -213,6 +275,7 @@ export class MockApi implements GameApi {
   }
 
   async submitAnswer(code: string, key: string, choice: Choice): Promise<void> {
+    await this.wait();
     const uid = await this.getUserId();
     if (choice !== 'A' && choice !== 'B') throw new ApiError('invalid', 'A 또는 B');
     const room = this.room(code);
@@ -227,6 +290,7 @@ export class MockApi implements GameApi {
   }
 
   async listAnswers(code: string, key: string): Promise<Answer[]> {
+    await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return [];
@@ -237,6 +301,7 @@ export class MockApi implements GameApi {
   }
 
   async listAllAnswers(code: string): Promise<Answer[]> {
+    await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return [];
@@ -247,6 +312,7 @@ export class MockApi implements GameApi {
   }
 
   async createResult(roomCode: string, payload: ResultSnapshot): Promise<string> {
+    await this.wait();
     const uid = await this.getUserId();
     // results_insert_host: 내 방에 대해서만
     if (!this.isHost(roomCode, uid)) throw new ApiError('forbidden', '방장만 결과를 저장할 수 있어요');
@@ -257,12 +323,14 @@ export class MockApi implements GameApi {
   }
 
   async getResult(id: string): Promise<ResultSnapshot | null> {
+    await this.wait();
     // get_result RPC: 로그인 없이, id 를 아는 사람만
     const row = getRow<{ payload: unknown }>(`${PREFIX}result:${id}`);
     return row ? parseSnapshot(row.payload) : null;
   }
 
   async removePlayer(code: string, playerId: string): Promise<void> {
+    await this.wait();
     const uid = await this.getUserId();
     // players_delete: 본인 또는 방장
     if (uid !== playerId && !this.isHost(code, uid)) throw new ApiError('forbidden', '내보낼 수 있는 사람이 아니에요');
@@ -273,6 +341,7 @@ export class MockApi implements GameApi {
   }
 
   async resetRoom(code: string, onlineIds: ReadonlySet<string> | null = null): Promise<Room> {
+    await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
@@ -299,6 +368,7 @@ export class MockApi implements GameApi {
   }
 
   async closeRoom(code: string): Promise<void> {
+    await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return; // 이미 없음
@@ -312,6 +382,7 @@ export class MockApi implements GameApi {
     }
     doomed.forEach((k) => localStorage.removeItem(k));
     this.latest.delete(code);
+    this.peeks.delete(code);
     this.notify(code, { kind: 'closed' });
   }
 

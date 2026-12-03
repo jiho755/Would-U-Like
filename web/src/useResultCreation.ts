@@ -30,7 +30,12 @@ export function useResultCreation(code: string, room: Room | null | undefined, a
         const api = getApi();
         const [players, all, cur] = await Promise.all([api.listPlayers(code), api.listAllAnswers(code), api.getRoom(code)]);
         const r = cur ?? roomRef.current;
-        if (!r || r.status !== 'ended' || r.result_id) { if (r?.result_id) applyRoom(r); return; }
+        if (!r || r.status !== 'ended' || r.result_id) {
+          if (r?.result_id) applyRoom(r);
+          // 화면은 낙관적으로 먼저 'ended' 가 됐지만 서버 쓰기가 아직 안 닿았을 수 있다: 잠시 뒤 다시 본다
+          else if (r && r.status !== 'ended' && statusRef.current === 'ended') timer = setTimeout(() => setTick((t) => t + 1), 800);
+          return;
+        }
         await loadPacksFor([r.pack_id], Object.values(r.round_questions ?? {}));
         const awards = computeAwards(r, players, all, getQuestion);
         const snap = buildResultSnapshot(awards, r, new Date(), { packLabel, levelLabel: (l) => LEVEL_LABELS[l] ?? '' });

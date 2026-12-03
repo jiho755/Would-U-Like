@@ -15,6 +15,8 @@ export interface RoomData {
   allAnswers: Answer[];
   myId: string | null;
   error: string | null;
+  /** 첫 전체 읽기가 끝났다 (참여자 여부 등을 믿을 수 있다) */
+  loaded: boolean;
   /** 지금 바로 전부 다시 읽는다 */
   refresh: () => Promise<void>;
   /** 수동 새로고침 중 (버튼 비활성용) */
@@ -27,6 +29,34 @@ export interface RoomData {
   applyRoom: (room: Room) => void;
   /** 참여자가 제출 직후 내 답을 바로 화면에 반영 (현재 라운드 것만) */
   addLocalAnswer: (answer: Answer) => void;
+  /** 낙관적으로 넣은 내 답을 되돌린다 (제출 실패) */
+  removeLocalAnswer: (playerId: string, roundKey: string) => void;
+  /** 내 입장을 바로 화면에 반영 (내 id 도 이때 알게 된다) */
+  addLocalPlayer: (player: Player) => void;
+  /**
+   * 방장의 낙관적 변경을 서버를 기다리지 않고 바로 반영한다. 진행 중인 읽기는 버려진다.
+   * room: 새 방 행 / players: 참여자 목록 변환 / clearAnswers: 답을 비운다 (한 판 더)
+   */
+  applyLocal: (opts: { room?: Room; players?: (prev: Player[]) => Player[]; clearAnswers?: boolean }) => void;
+  /**
+   * 서버에 쓰는 동안 읽기 결과가 낙관적 화면을 덮어쓰지 않게 막는다. 반환 함수를 부르면 해제하고,
+   * 그동안 막힌 읽기가 있었으면 다시 읽는다.
+   */
+  holdReads: () => () => void;
+  /** 잠깐 뒤(묶어서) 전부 다시 읽는다 */
+  refreshSoon: () => void;
+}
+
+/** 두 방 행이 화면상 같은지 (updated_at 같은 서버 메타는 무시) */
+export function sameRoom(a: Room, b: Room): boolean {
+  const rq = (r: Room) => JSON.stringify(Object.entries(r.round_questions ?? {}).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));
+  return (
+    a.code === b.code && a.host_id === b.host_id && a.status === b.status && a.pack_id === b.pack_id &&
+    a.per_target === b.per_target && a.level === b.level && a.target_index === b.target_index && a.q_index === b.q_index &&
+    a.question_id === b.question_id && (a.result_id ?? null) === (b.result_id ?? null) &&
+    a.target_order.length === b.target_order.length && a.target_order.every((id, i) => id === b.target_order[i]) &&
+    rq(a) === rq(b)
+  );
 }
 
 /** 실시간이 정상일 때 / 아닐 때 안전망 폴링 간격 */
@@ -34,6 +64,8 @@ export const POLL_OK_MS = 8000;
 export const POLL_FALLBACK_MS = 3000;
 /** 짧은 시간 안에 몰린 다시 읽기 요청을 한 번으로 묶는 시간 */
 export const BATCH_MS = 120;
+/** 이 탭이 방금(홈 확인/방 만들기) 읽은 방이면 이 시간 안에는 그대로 첫 화면에 쓴다 */
+export const PEEK_MAX_AGE_MS = 8000;
 
 type Part = 'all' | 'players' | 'answers';
 
@@ -45,7 +77,7 @@ type Part = 'all' | 'players' | 'answers';
 export function useRoomData(code: string): RoomData {
   const api = getApi();
   // 이 탭이 방금 만들거나 바꾼 방이면 바로 그린다 (백그라운드 읽기가 곧 덮어쓴다). 방장 여부는 myId 가 정해진 뒤에만 판단한다.
-  const [peeked] = useState(() => api.peekRoom?.(code));
+  const [peeked] = useState(() => api.peekRoom?.(code, PEEK_MAX_AGE_MS));
   const [room, setRoom] = useState<Room | null | undefined>(peeked);
   const [players, setPlayers] = useState<Player[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -55,6 +87,10 @@ export function useRoomData(code: string): RoomData {
   const [refreshing, setRefreshing] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [connected, setConnected] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const holds = useRef(0); // 낙관적 쓰기가 진행 중인 수
+  const dirty = useRef(false); // 막혔거나 버려진 읽기가 있어 풀리면 다시 읽어야 함
+  const reading = useRef(0); // 진행 중인 읽기 수
   const seq = useRef({ all: 0, players: 0, answers: 0 });
   const roomRef = useRef<Room | null | undefined>(peeked);
   const roomVer = useRef(0); // 신호/낙관적 반영으로 방이 바뀔 때마다 +1
@@ -63,9 +99,24 @@ export function useRoomData(code: string): RoomData {
   const skipEffectRefresh = useRef(false);
 
   const commitRoom = (r: Room | null) => {
+    const prev = roomRef.current;
+    if (r && prev && sameRoom(prev, r)) return; // 같은 내용이면 다시 그리지 않는다 (내 쓰기의 되돌아온 신호 등)
     roomVer.current++;
     roomRef.current = r;
     setRoom(r);
+  };
+
+  /** 진행 중인 읽기를 버리게 한다 (이미 시작된 읽기가 더 낡은 값으로 덮어쓰지 못하게) */
+  const invalidateReads = () => {
+    const s = seq.current;
+    s.all++; s.players++; s.answers++;
+    if (reading.current > 0) dirty.current = true;
+  };
+  /** 낙관적 쓰기 중이면 읽기 결과를 반영하지 않고 나중에 다시 읽도록 표시 */
+  const blocked = () => {
+    if (holds.current === 0) return false;
+    dirty.current = true;
+    return true;
   };
 
   /** 전부 다시 읽기: 왕복 1회 (방, 참여자, 전체 답을 동시에), 현재 라운드 답은 클라이언트에서 거른다 */
@@ -75,10 +126,12 @@ export function useRoomData(code: string): RoomData {
     s.players++;
     s.answers++;
     const ver = roomVer.current;
+    reading.current++;
     try {
-      const uid = await api.getUserId();
-      const [r, ps, all] = await Promise.all([api.getRoom(code), api.listPlayers(code), api.listAllAnswers(code)]);
+      // 읽기들은 안에서 같은 로그인 Promise 를 기다리므로 id 와 함께 동시에 보낸다
+      const [uid, r, ps, all] = await Promise.all([api.getUserId(), api.getRoom(code), api.listPlayers(code), api.listAllAnswers(code)]);
       if (my !== s.all) return; // 더 최신 요청이 있음
+      if (blocked()) return; // 낙관적 쓰기 중: 풀리면 다시 읽는다
       if (ver !== roomVer.current) { batcherRef.current?.add('all'); return; } // 읽는 사이 더 새 방 신호가 왔다
       myIdRef.current = uid;
       setMyId(uid);
@@ -87,19 +140,26 @@ export function useRoomData(code: string): RoomData {
       setPlayers(ps);
       setAllAnswers(all);
       setAnswers(roundAnswers(all, roundKey(r.target_index, r.q_index)));
+      setLoaded(true);
       setError(null);
     } catch (e) {
       if (my === s.all) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      reading.current--;
     }
   }, [api, code]);
 
   const refreshPlayers = useCallback(async () => {
     const my = ++seq.current.players;
+    reading.current++;
     try {
       const ps = await api.listPlayers(code);
-      if (my === seq.current.players) setPlayers(ps);
+      if (my !== seq.current.players || blocked()) return;
+      setPlayers(ps);
     } catch (e) {
       if (my === seq.current.players) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      reading.current--;
     }
   }, [api, code]);
 
@@ -108,14 +168,18 @@ export function useRoomData(code: string): RoomData {
     const r = roomRef.current;
     if (!r) return;
     const key = roundKey(r.target_index, r.q_index);
+    reading.current++;
     try {
       const list = await api.listAnswers(code, key);
       if (my !== seq.current.answers) return;
       const cur = roomRef.current;
       if (cur && roundKey(cur.target_index, cur.q_index) !== key) return; // 읽는 사이 라운드가 바뀜
+      if (blocked()) return;
       setAnswers(roundAnswers(list, key));
     } catch (e) {
       if (my === seq.current.answers) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      reading.current--;
     }
   }, [api, code]);
 
@@ -133,8 +197,50 @@ export function useRoomData(code: string): RoomData {
   const addLocalAnswer = useCallback((a: Answer) => {
     const r = roomRef.current;
     if (!r || a.round_key !== roundKey(r.target_index, r.q_index)) return;
+    invalidateReads();
     setAnswers((prev) => (prev.some((x) => x.player_id === a.player_id) ? prev : [...prev, a]));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const removeLocalAnswer = useCallback((playerId: string, key: string) => {
+    invalidateReads();
+    setAnswers((prev) => prev.filter((x) => !(x.player_id === playerId && x.round_key === key)));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const addLocalPlayer = useCallback((p: Player) => {
+    invalidateReads();
+    myIdRef.current = p.id;
+    setMyId(p.id);
+    setPlayers((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [...prev, p]));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const applyLocal = useCallback((opts: { room?: Room; players?: (prev: Player[]) => Player[]; clearAnswers?: boolean }) => {
+    invalidateReads();
+    const { room: next, players: fn, clearAnswers } = opts;
+    if (next) {
+      const prev = roomRef.current;
+      const roundChanged = !prev || roundKey(prev.target_index, prev.q_index) !== roundKey(next.target_index, next.q_index);
+      commitRoom(next);
+      if (roundChanged) setAnswers([]);
+    }
+    if (fn) setPlayers(fn);
+    if (clearAnswers) { setAnswers([]); setAllAnswers([]); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const holdReads = useCallback(() => {
+    holds.current++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      holds.current--;
+      if (holds.current === 0 && dirty.current) {
+        dirty.current = false;
+        batcherRef.current?.add('all');
+      }
+    };
   }, []);
+
+  const refreshSoon = useCallback(() => { batcherRef.current?.add('all'); }, []);
 
   const reload = useCallback(async () => {
     setRefreshing(true);
@@ -204,5 +310,8 @@ export function useRoomData(code: string): RoomData {
     };
   }, [refresh, connected, epoch]);
 
-  return { room, players, answers, allAnswers, myId, error, refresh, refreshing, reload, epoch, applyRoom, addLocalAnswer };
+  return {
+    room, players, answers, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch,
+    applyRoom, addLocalAnswer, removeLocalAnswer, addLocalPlayer, applyLocal, holdReads, refreshSoon,
+  };
 }

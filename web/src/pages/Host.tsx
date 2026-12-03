@@ -7,11 +7,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getApi } from '../api';
 import {
   REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, requiredSubmitters,
-  nextPosition, normalizeRoomCode, pickQuestion, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores, withRoundQuestion,
+  nextPosition, normalizeRoomCode, pickQuestion, planReset, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores, withRoundQuestion,
 } from '../game/logic';
 import { LEVEL_LABELS, PACK_IDS, getQuestion, loadPack, packLabel } from '../game/questions';
 import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
-import type { Room, RoomPatch } from '../game/types';
+import type { Player, Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
 import { useOfflinePlayers } from '../usePresence';
 import { CLOSE_MESSAGE, ConfirmModal, HomeButton, LAST_HOST_KEY, forgetRoom, usedKey } from '../ConfirmHome';
@@ -23,7 +23,7 @@ import { AwardRanking, Highlights, ResultShare, SaveImageButton, WinnerCard } fr
 import { useResultCreation } from '../useResultCreation';
 
 /** 공개 버튼을 누른 뒤 카드가 흔들리며 뜸을 들이는 시간 (두 번째 탭으로 건너뛸 수 있다) */
-const SUSPENSE_MS = 1200;
+const SUSPENSE_MS = 800;
 
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
@@ -46,7 +46,7 @@ function Qr({ url }: { url: string }) {
 export default function Host() {
   useKeepAwake(); // 방장 화면은 로비부터 결과까지 계속 켜 둔다
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, allAnswers, myId, error, refresh, refreshing, reload, epoch, applyRoom } = useRoomData(code);
+  const { room, players, answers, allAnswers, myId, error, refresh, refreshing, reload, epoch, applyRoom, applyLocal, holdReads, refreshSoon } = useRoomData(code);
   const { offline, synced } = useOfflinePlayers(code, players.map((p) => p.id), room != null, epoch);
   const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,19 +136,62 @@ export default function Host() {
     else setShareMsg(r === 'failed' ? '공유하지 못했어요. 주소를 길게 눌러 복사해 주세요' : null);
   };
 
-  /** fn 이 갱신된 방 행을 돌려주면 구독을 기다리지 않고 바로 반영(다른 데이터는 백그라운드로 다시 읽음). 아니면 바로 전부 다시 읽는다. */
-  const run = async (fn: () => Promise<Room | void>) => {
-    setBusy(true);
+  /** 방장 동작 하나의 계획: 화면에 바로 반영할 변경(patch/players/clearAnswers)과 서버에 보낼 일 */
+  interface Plan {
+    patch?: RoomPatch;
+    players?: (prev: Player[]) => Player[];
+    clearAnswers?: boolean;
+    send: () => Promise<Room | void>;
+    /** 서버 쓰기가 실패해 되돌릴 때 화면 밖의 부수 효과(localStorage, 연출)를 되돌린다 */
+    undo?: () => void;
+  }
+  const inflight = useRef(new Set<string>()); // 같은 동작 연타 방지 (서버 응답이 올 때까지)
+  const sendQueue = useRef<Promise<void>>(Promise.resolve()); // 서버에는 누른 순서대로 보낸다
+  const queueGen = useRef(0); // 실패하면 올라가서, 그 뒤에 쌓인(낡은 화면 기준의) 동작은 보내지 않는다
+  const pendingActs = useRef(0);
+  const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+  /**
+   * 낙관적 실행: 계획을 화면에 바로 반영하고(applyLocal → roomVer 가 올라간다) 서버에는 뒤에서 보낸다.
+   * 실패하면 서버 상태를 다시 읽어 되돌리고 오류 문구를 보여준다. guard=true 면 같은 name 의 동작은 끝날 때까지 한 번만.
+   */
+  const act = async (name: string, build: () => Plan | Promise<Plan>, guard = true): Promise<void> => {
+    if (guard && inflight.current.has(name)) return;
+    if (guard) inflight.current.add(name);
+    const free = () => { if (guard) inflight.current.delete(name); };
     setActionError(null);
+    let plan: Plan;
     try {
-      const r = await fn();
-      if (r) applyRoom(r);
-      else await refresh();
+      const b = build();
+      plan = b instanceof Promise ? await b : b;
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
+      free();
+      setActionError(errText(e));
+      return;
     }
+    const gen = queueGen.current;
+    const release = holdReads(); // 서버에 닿기 전의 읽기 결과가 낙관적 화면을 덮지 않게
+    pendingActs.current++;
+    applyLocal({ room: plan.patch && room ? { ...room, ...plan.patch } : undefined, players: plan.players, clearAnswers: plan.clearAnswers });
+    sendQueue.current = sendQueue.current.then(async () => {
+      if (gen !== queueGen.current) { pendingActs.current--; free(); release(); return; }
+      try {
+        const r = await plan.send();
+        pendingActs.current--;
+        if (r && pendingActs.current === 0) applyRoom(r); // 마지막 동작이면 서버가 돌려준 행으로 맞춘다 (같은 내용이면 다시 그리지 않는다)
+        free();
+        release();
+        refreshSoon(); // 점수/참여자/답은 백그라운드로 한 번 더 확인
+      } catch (e) {
+        queueGen.current++;
+        pendingActs.current--;
+        plan.undo?.();
+        setActionError(errText(e));
+        free();
+        release();
+        void refresh(); // 서버 상태로 되돌린다
+      }
+    });
   };
 
   if (room === undefined) return <main className="page host"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
@@ -191,10 +234,13 @@ export default function Host() {
     }
   };
 
-  const update = (patch: RoomPatch) => run(() => getApi().updateRoom(code, patch));
+  /** name 을 주면 같은 동작 연타를 막는다 (설정 셀렉트처럼 연속 변경이 자연스러운 것은 이름 없이) */
+  const update = (patch: RoomPatch, name?: string) =>
+    act(name ?? 'update', () => ({ patch, send: () => getApi().updateRoom(code, patch) }), name !== undefined);
 
   /** 질문을 뽑아 choosing 으로 (이 방에서 안 나온 질문 우선, 다 쓰면 처음부터) */
-  const beginChoosing = async (targetIndex: number, qIndex: number, r: Room) => {
+  const choosingPlan = async (targetIndex: number, qIndex: number, r: Room): Promise<Plan> => {
+    const prevUsed = localStorage.getItem(usedKey(code));
     const used = loadUsed(code);
     const opts = { pack: r.pack_id, level: r.level };
     const pool = await loadPack(r.pack_id);
@@ -202,10 +248,15 @@ export default function Host() {
     if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
     localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
     // 질문 id 와 라운드별 기록(명장면용)을 한 번에 쓴다
-    return getApi().updateRoom(code, {
+    const patch: RoomPatch = {
       status: 'choosing', target_index: targetIndex, q_index: qIndex, question_id: q.id,
       round_questions: withRoundQuestion(r.round_questions, targetIndex, qIndex, q.id),
-    });
+    };
+    return {
+      patch,
+      send: () => getApi().updateRoom(code, patch),
+      undo: () => { if (prevUsed === null) localStorage.removeItem(usedKey(code)); else localStorage.setItem(usedKey(code), prevUsed); },
+    };
   };
 
   const playerIds = players.map((p) => p.id);
@@ -213,24 +264,23 @@ export default function Host() {
   const target = players.find((p) => p.id === targetId);
 
   const reveal = () => {
-    // 연출: 드럼롤 + 카드 흔들림 (모션 줄이기면 뜸 없이 바로). 아래 데이터 흐름은 그대로 즉시 진행한다
+    if (inflight.current.has('reveal')) return;
+    // 대상자 답은 이미 화면에 있다 (공개 버튼은 대상자가 낸 뒤에만 보인다). 없으면 연출도 시작하지 않는다
+    if (!scoreRound(targetId, playerIds, answers).targetChoice) { setActionError('대상자가 아직 안 냈어요'); return; }
+    // 저장된 점수에 더하지 않고 답 기록 전체에서 총점을 다시 계산 → 재시도해도 결과가 같다 (서버 RPC 도 같은 규칙)
+    const scores = totalScores(room.target_order, playerIds, [...allAnswers.filter((a) => a.round_key !== key), ...answers], key);
+    // 연출: 드럼롤 + 카드 흔들림 (모션 줄이기면 뜸 없이 바로). 데이터는 기다리지 않고 바로 공개 화면으로
     const reduced = prefersReducedMotion();
     scoreBefore.current = Object.fromEntries(players.map((p) => [p.id, p.score]));
     if (!reduced) playSfx('drumroll', 'host');
     setSuspense({ t0: Date.now(), skipped: reduced });
-    return doReveal();
+    return act('reveal', () => ({
+      patch: { status: 'reveal' },
+      players: (prev) => prev.map((p) => ({ ...p, score: scores[p.id] ?? p.score })),
+      send: () => getApi().revealRound(code, key), // 서버 한 번: 점수 저장 + 공개
+      undo: () => { stopSfx('drumroll'); setSuspense(null); },
+    }));
   };
-  const doReveal = () =>
-    run(async () => {
-      const api = getApi();
-      // 한 번 읽은 전체 답으로 대상자 답 확인과 총점 계산을 함께 한다 (방장은 전부 보인다)
-      const all = await api.listAllAnswers(code);
-      const result = scoreRound(targetId, playerIds, roundAnswers(all, key));
-      if (!result.targetChoice) throw new Error('대상자가 아직 안 냈어요');
-      // 저장된 점수에 더하지 않고 답 기록 전체에서 총점을 다시 계산 → 재시도해도 결과가 같다
-      await api.setScores(code, totalScores(room.target_order, playerIds, all, key)); // 점수 먼저 (내부에서 병렬)
-      return api.updateRoom(code, { status: 'reveal' });
-    });
 
   const position = {
     targetIndex: room.target_index, qIndex: room.q_index,
@@ -238,12 +288,13 @@ export default function Host() {
   };
 
   const next = () =>
-    run(async () => {
+    act('next', async () => {
       const n = nextPosition(position);
-      if (n.status === 'choosing') return beginChoosing(n.targetIndex, n.qIndex, room);
-      if (n.status === 'intro')
-        return getApi().updateRoom(code, { status: 'intro', target_index: n.targetIndex, q_index: 0, question_id: null });
-      return getApi().updateRoom(code, { status: 'ended' });
+      if (n.status === 'choosing') return choosingPlan(n.targetIndex, n.qIndex, room);
+      const patch: RoomPatch = n.status === 'intro'
+        ? { status: 'intro', target_index: n.targetIndex, q_index: 0, question_id: null }
+        : { status: 'ended' };
+      return { patch, send: () => getApi().updateRoom(code, patch) };
     });
 
   const result = scoreRound(targetId ?? '', playerIds, answers);
@@ -260,16 +311,26 @@ export default function Host() {
   const goneBadge = (id: string) =>
     offline.has(id) ? <span className="gone" data-testid={`gone-${nameOf(id)}`}>나감</span> : null;
   const skipTarget = () =>
-    update(skipTargetPatch({ targetIndex: room.target_index, targetCount: room.target_order.length }));
+    update(skipTargetPatch({ targetIndex: room.target_index, targetCount: room.target_order.length }), 'skip');
   const targetGoneBanner = targetGone && room.status !== 'lobby' && room.status !== 'ended' && (
     <div className="target-gone" data-testid="target-gone">
       <span><strong>{target?.name}</strong>님이 나갔어요</span>
-      <button className="btn" disabled={busy} onClick={() => void skipTarget()} data-testid="skip-target">이 대상자 건너뛰기</button>
+      <button className="btn" onClick={() => void skipTarget()} data-testid="skip-target">이 대상자 건너뛰기</button>
     </div>
   );
   // 한 판 더: 접속 상태가 아직 동기화 전이면 아무도 지우지 않는다(null)
   const playAgain = () =>
-    run(() => getApi().resetRoom(code, synced ? new Set(playerIds.filter((id) => !offline.has(id))) : null));
+    act('again', () => {
+      const online = synced ? new Set(playerIds.filter((id) => !offline.has(id))) : null;
+      const plan = planReset(playerIds, online);
+      const gone = new Set(plan.removeIds);
+      return {
+        patch: plan.roomPatch,
+        players: (prev) => prev.filter((p) => !gone.has(p.id)).map((p) => ({ ...p, score: 0 })),
+        clearAnswers: true,
+        send: () => getApi().resetRoom(code, online),
+      };
+    });
   const nextStatus = nextPosition(position).status;
   const nextLabel = nextStatus === 'choosing' ? '다음 질문' : nextStatus === 'intro' ? '다음 주인공' : '결과 보기';
 
@@ -329,8 +390,8 @@ export default function Host() {
           </div>
           <button
             className="btn primary huge-btn"
-            disabled={busy || !canStart(players.length)}
-            onClick={() => void update(startGamePatch(playerIds))}
+            disabled={!canStart(players.length)}
+            onClick={() => void update(startGamePatch(playerIds), 'start')}
             data-testid="start-game"
           >
             시작하기
@@ -349,7 +410,7 @@ export default function Host() {
         <Cue trigger={`intro-${room.target_index}`} sfx="deal" role="host" />
         <h1 className="giant pop-bounce" key={room.target_index} data-testid="intro-target">{target?.name ?? '?'}!</h1>
         {targetGoneBanner}
-        <button className="btn primary huge-btn" disabled={busy} onClick={() => void run(() => beginChoosing(room.target_index, 0, room))} data-testid="show-question">
+        <button className="btn primary huge-btn" onClick={() => void act('show-question', () => choosingPlan(room.target_index, 0, room))} data-testid="show-question">
           질문 보기
         </button>
       </div>
@@ -382,10 +443,10 @@ export default function Host() {
           </p>
         )}
         {everyone && (
-          <button className="btn primary huge-btn" disabled={busy} onClick={() => void reveal()} data-testid="reveal">공개하기</button>
+          <button className="btn primary huge-btn" onClick={() => void reveal()} data-testid="reveal">공개하기</button>
         )}
         {canForce && (
-          <button className="btn huge-btn" disabled={busy} onClick={() => void reveal()} data-testid="reveal-partial">안 낸 사람 빼고 공개</button>
+          <button className="btn huge-btn" onClick={() => void reveal()} data-testid="reveal-partial">안 낸 사람 빼고 공개</button>
         )}
         {!everyone && !canForce && (
           <p className="muted small">
@@ -432,9 +493,9 @@ export default function Host() {
         )}
         <Scoreboard players={players} from={scoreBefore.current} animate={!suspended} />
         {talk ? (
-          <button className="btn primary huge-btn" disabled={busy} onClick={() => void next()} data-testid="next">{nextLabel}</button>
+          <button className="btn primary huge-btn" onClick={() => void next()} data-testid="next">{nextLabel}</button>
         ) : (
-          <button className="btn primary huge-btn" disabled={busy} onClick={() => void update({ status: 'talk' })} data-testid="to-talk">이야기 타임</button>
+          <button className="btn primary huge-btn" onClick={() => void update({ status: 'talk' }, 'talk')} data-testid="to-talk">이야기 타임</button>
         )}
       </div>
     );
@@ -449,7 +510,7 @@ export default function Host() {
         <div className="ended-actions">
           {awards && <ResultShare awards={awards} resultId={room.result_id} />}
           {awards && <SaveImageButton awards={awards} date={new Date()} />}
-          <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
+          <button className="btn primary huge-btn" onClick={() => void playAgain()} data-testid="play-again">
             같은 멤버로 한 판 더
           </button>
           <Link className="btn huge-btn" to="/">처음으로</Link>
@@ -503,7 +564,10 @@ export default function Host() {
           onConfirm={() => {
             const k = kickTarget;
             setKickTarget(null);
-            void run(async () => { await getApi().removePlayer(code, k.id); });
+            void act(`kick:${k.id}`, () => ({
+              players: (prev) => prev.filter((p) => p.id !== k.id),
+              send: async () => { await getApi().removePlayer(code, k.id); },
+            }));
           }}
           onCancel={() => setKickTarget(null)}
           testIds={{ modal: 'kick-modal', confirm: 'kick-confirm', cancel: 'kick-cancel' }}

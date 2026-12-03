@@ -192,3 +192,49 @@ describe('MockApi.joinRoom 닉네임 중복', () => {
     expect((await b.joinRoom(other.code, 'JiHo')).name).toBe('JiHo');
   });
 });
+
+describe('MockApi.revealRound', () => {
+  const setup = async () => {
+    const host = await newApi('host');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 2, level: 2 });
+    const g1 = await newApi('g1');
+    const g2 = await newApi('g2');
+    await g1.joinRoom(room.code, '가나');
+    await g2.joinRoom(room.code, '다라');
+    await host.updateRoom(room.code, { status: 'choosing', target_order: ['g1', 'g2'], target_index: 0, q_index: 0, question_id: 'q' });
+    return { host, g1, g2, code: room.code };
+  };
+
+  it('점수를 저장하고 방을 reveal 로 바꿔 갱신된 행을 돌려준다', async () => {
+    const { host, g1, g2, code } = await setup();
+    await g1.submitAnswer(code, '0-0', 'A');
+    await g2.submitAnswer(code, '0-0', 'A');
+    const room = await host.revealRound(code, '0-0');
+    expect(room.status).toBe('reveal');
+    const players = await host.listPlayers(code);
+    expect(Object.fromEntries(players.map((p) => [p.id, p.score]))).toEqual({ g1: 0, g2: 1 });
+    expect((await host.getRoom(code))?.status).toBe('reveal');
+  });
+
+  it('방장이 아니거나, choosing 이 아니거나, round_key 가 다르거나, 대상자가 안 냈으면 거부', async () => {
+    const { host, g1, g2, code } = await setup();
+    await g2.submitAnswer(code, '0-0', 'A');
+    await expect(g1.revealRound(code, '0-0')).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(host.revealRound(code, '0-1')).rejects.toMatchObject({ code: 'conflict' });
+    await expect(host.revealRound(code, '0-0')).rejects.toMatchObject({ code: 'invalid' }); // 대상자 g1 이 아직
+    await g1.submitAnswer(code, '0-0', 'B');
+    await host.revealRound(code, '0-0');
+    await expect(host.revealRound(code, '0-0')).rejects.toMatchObject({ code: 'conflict' }); // 이미 공개됨
+  });
+});
+
+describe('mockLagMs', () => {
+  it('?lag= 를 ms 로 읽는다 (없거나 잘못되면 0, 최대 5000)', async () => {
+    const { mockLagMs } = await import('./mockApi');
+    expect(mockLagMs('?mock=1&lag=150')).toBe(150);
+    expect(mockLagMs('?mock=1')).toBe(0);
+    expect(mockLagMs('?lag=abc')).toBe(0);
+    expect(mockLagMs('?lag=-5')).toBe(0);
+    expect(mockLagMs('?lag=99999')).toBe(5000);
+  });
+});

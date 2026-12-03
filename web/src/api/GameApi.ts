@@ -48,12 +48,19 @@ export interface GameApi {
    */
   warmUp(): Promise<void>;
   /** 이 탭이 마지막으로 알고 있는 방 (createRoom/updateRoom 결과). 없으면 undefined. 화면을 바로 그리는 용도. */
-  peekRoom?(code: string): Room | undefined;
+  peekRoom?(code: string, maxAgeMs?: number): Room | undefined;
 
   createRoom(input: CreateRoomInput): Promise<Room>;
   getRoom(code: string): Promise<Room | null>;
   /** 방장만 가능 */
   updateRoom(code: string, patch: RoomPatch): Promise<Room>;
+
+  /**
+   * 방장: 공개를 한 번의 서버 호출로 (RPC reveal_round). 방장/choosing/round_key 를 확인하고,
+   * 모든 라운드의 답으로 총점을 다시 계산해 점수를 저장한 뒤 방을 'reveal' 로 바꿔 갱신된 행을 돌려준다.
+   * 서버에 함수가 아직 없으면(마이그레이션 0007 전) 예전 3단계(읽기 → 점수 → 방 갱신)로 대신한다.
+   */
+  revealRound(code: string, expectedRoundKey: string): Promise<Room>;
 
   /** 같은 방 사람/방장만 볼 수 있다 */
   listPlayers(code: string): Promise<Player[]>;

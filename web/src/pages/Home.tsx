@@ -4,7 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { ensureApi } from '../api';
 import { ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
-import { PACK_IDS } from '../game/questions';
+import { PACK_IDS, loadPack } from '../game/questions';
+
+/** 방장/참여자 화면과 API 구현 청크를 미리 받아 둔다 (이미 받았으면 아무 일도 안 한다). 실패해도 조용히 */
+function prefetchRoutes() {
+  void import('./Host').catch(() => {});
+  void import('./Join').catch(() => {});
+  void ensureApi().catch(() => {});
+}
 
 export default function Home() {
   const nav = useNavigate();
@@ -15,6 +22,16 @@ export default function Home() {
 
   // 방 만들기를 누르기 전에 토큰 갱신/DB 연결/실시간 소켓을 미리 데운다 (렌더를 막지 않는다)
   useEffect(() => { void ensureApi().then((a) => a.warmUp()).catch(() => {}); }, []);
+  // 첫 그림이 끝난 뒤 한가할 때 다음 화면 덩어리를 받아 둔다 (누르는 순간에는 이미 와 있다)
+  useEffect(() => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void });
+    if (ric.requestIdleCallback) {
+      const h = ric.requestIdleCallback(prefetchRoutes, { timeout: 1500 });
+      return () => ric.cancelIdleCallback?.(h);
+    }
+    const h = setTimeout(prefetchRoutes, 300);
+    return () => clearTimeout(h);
+  }, []);
 
   const [resume, setResume] = useState<string | null>(null);
   useEffect(() => {
@@ -76,19 +93,24 @@ export default function Home() {
     // 화면을 옮기기 전에 방이 있는지 여기서 확인한다
     setChecking(true);
     setError(null);
+    let member = false;
     try {
-      const room = await (await ensureApi()).getRoom(c);
+      // 방, 내 id, (이미 참여자라면) 참여자 목록을 한 번의 왕복으로. 방은 api 캐시에 남아 Join 이 바로 그린다
+      const api = await ensureApi();
+      const [room, players, uid] = await Promise.all([api.getRoom(c), api.listPlayers(c).catch(() => []), api.getUserId()]);
       if (!room) {
         setError(`${c} 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.`);
         return;
       }
+      void loadPack(room.pack_id).catch(() => {}); // 질문이 나올 때 바로 보이게 미리
+      member = players.some((p) => p.id === uid);
     } catch {
       setError('방을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
       return;
     } finally {
       setChecking(false);
     }
-    nav(`/j/${c}`);
+    nav(`/j/${c}`, { state: { member } });
   };
 
   return (
@@ -132,7 +154,7 @@ export default function Home() {
       <section className="card">
         <h2>방장이에요</h2>
         <p className="muted">큰 화면(공용 화면)에서 방을 만들어요.</p>
-        <button className="btn primary big" onClick={create} disabled={busy} data-testid="create-room">
+        <button className="btn primary big" onClick={create} onPointerDown={prefetchRoutes} disabled={busy} data-testid="create-room">
           {creating ? '만드는 중...' : '방 만들기'}
         </button>
       </section>
@@ -149,7 +171,7 @@ export default function Home() {
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             data-testid="code-input"
           />
-          <button className="btn big" type="submit" disabled={checking} data-testid="join-by-code">
+          <button className="btn big" type="submit" onPointerDown={prefetchRoutes} disabled={checking} data-testid="join-by-code">
             {checking ? '확인 중...' : '코드로 입장'}
           </button>
         </form>

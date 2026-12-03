@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
 import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
@@ -18,7 +18,9 @@ import { WaitCards } from '../WaitCards';
 
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, allAnswers, myId, error, refresh, addLocalAnswer } = useRoomData(code);
+  const { room, players, answers, allAnswers, myId, error, loaded, refresh, refreshSoon, addLocalAnswer, removeLocalAnswer, addLocalPlayer, holdReads } = useRoomData(code);
+  // 홈에서 코드로 들어올 때 이미 이 방의 참여자임을 알았다면, 읽기가 끝나기 전에 이름 입력을 보여주지 않는다
+  const knownMember = (useLocation().state as { member?: boolean } | null)?.member === true;
   const [name, setName] = useState('');
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,19 +69,7 @@ export default function Join() {
     return () => clearTimeout(t);
   }, [revealed, room?.target_index, room?.q_index]);
 
-  /** refreshAfter=false: 낙관적으로 이미 화면에 반영했으면 다시 읽지 않는다 */
-  const run = async (fn: () => Promise<void>, refreshAfter = true) => {
-    setBusy(true);
-    setActionError(null);
-    try {
-      await fn();
-      if (refreshAfter) await refresh();
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const submitting = useRef(false); // 제출 연타 방지 (서버 응답이 올 때까지)
 
   if (room === undefined) {
     return <main className="page player"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
@@ -111,36 +101,57 @@ export default function Join() {
 
   const join = (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (!cleanName(name)) { setActionError('이름은 1~10자로 적어주세요'); return; }
     setNameError(null);
-    void run(async () => {
+    setActionError(null);
+    setBusy(true);
+    const release = holdReads(); // 서버에 닿기 전의 읽기(아직 참여자가 아니라 빈 목록)가 화면을 덮지 않게
+    void (async () => {
       try {
-        await getApi().joinRoom(code, name);
+        // 대기실은 서버가 받아 준 뒤에만 보여준다 (닉네임 중복 오류를 지켜야 한다)
+        addLocalPlayer(await getApi().joinRoom(code, name));
+        refreshSoon(); // 다른 참여자 목록은 백그라운드로
       } catch (err) {
         if (err instanceof ApiError && err.code === 'duplicate') {
           setNameError(err.message);
           setTimeout(() => nameRef.current?.focus(), 0);
-          return;
-        }
-        throw err;
+        } else setActionError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+        release();
       }
-    });
+    })();
   };
 
+  /** 낙관적 제출: "제출 완료"를 바로 보여주고 서버에는 뒤에서 보낸다. 실패하면 선택 화면으로 되돌리고 오류를 보여준다 */
   const submit = (choice: Choice) => {
-    playSfx('tap', 'player');
-    let needRead = false;
-    return run(async () => {
+    if (submitting.current || !myId) return;
+    submitting.current = true;
+    setActionError(null);
+    const roundK = key;
+    const release = holdReads();
+    addLocalAnswer({ room_code: code, round_key: roundK, player_id: myId, choice });
+    void (async () => {
+      let needRead = false;
       try {
-        await getApi().submitAnswer(code, key, choice);
-        // 제출 직후 내 답을 바로 넣어 "제출 완료" 화면으로
-        addLocalAnswer({ room_code: code, round_key: key, player_id: myId!, choice });
+        await getApi().submitAnswer(code, roundK, choice);
       } catch (e) {
-        if (e instanceof ApiError && e.code === 'conflict') { needRead = true; return; } // 이미 제출 → 서버 기준으로 다시 읽기
-        throw e;
+        if (e instanceof ApiError && e.code === 'conflict') needRead = true; // 이미 제출 → 서버 기준으로 다시 읽기
+        else {
+          removeLocalAnswer(myId, roundK);
+          setActionError(e instanceof Error ? e.message : String(e));
+        }
+      } finally {
+        submitting.current = false;
+        release();
+        if (needRead) void refresh();
       }
-    }, false).then(() => { if (needRead) void refresh(); });
+    })();
   };
+
+  /** 누르는 순간 소리 (네트워크나 손 뗌을 기다리지 않는다). 키보드 활성화는 onClick 에서 */
+  const tapDown = () => { playSfx('tap', 'player'); };
 
   // 이미 받아 둔 참여자 목록으로 미리 알려준다 (최종 판단은 서버)
   const localTaken = isNameTaken(name, players, myId) ? DUPLICATE_NAME_MESSAGE : null;
@@ -148,7 +159,9 @@ export default function Join() {
 
   let body: React.ReactNode;
 
-  if (!me) {
+  if (!me && knownMember && !loaded) {
+    body = <p className="muted">불러오는 중...</p>;
+  } else if (!me) {
     body = room.status === 'lobby' ? (
       <form onSubmit={join} className="stack">
         {kicked && (
@@ -181,7 +194,7 @@ export default function Join() {
     );
   } else if (room.status === 'lobby') {
     body = (
-      <div className="stack center">
+      <div className="stack center" data-testid="player-lobby">
         <WaitCards />
         {playedBefore ? (
           <>
@@ -194,7 +207,7 @@ export default function Join() {
             <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
           </>
         )}
-        <p className="muted">지금 {players.length}명</p>
+        {players.length > 1 && <p className="muted">지금 {players.length}명</p>}
         <button
           className="btn big"
           onClick={() => void shareInvite(code).then((r) => {
@@ -234,10 +247,10 @@ export default function Join() {
         <div className="stack">
           <p className="lead center">{isTarget ? '이 순간만은 솔직해지기!' : `${target?.name}는 뭘 골랐을까?`}</p>
           <div className="choice-row">
-            <button className="btn choice a" disabled={busy} onClick={() => void submit('A')} data-testid="choice-A">
+            <button className="btn choice a" onPointerDown={tapDown} onClick={(e) => { if (e.detail === 0) playSfx('tap', 'player'); submit('A'); }} data-testid="choice-A">
               <span className="tag">A</span>{question.a}
             </button>
-            <button className="btn choice b" disabled={busy} onClick={() => void submit('B')} data-testid="choice-B">
+            <button className="btn choice b" onPointerDown={tapDown} onClick={(e) => { if (e.detail === 0) playSfx('tap', 'player'); submit('B'); }} data-testid="choice-B">
               <span className="tag">B</span>{question.b}
             </button>
           </div>

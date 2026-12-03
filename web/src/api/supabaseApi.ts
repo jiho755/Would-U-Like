@@ -1,5 +1,5 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
-import { generateRoomCode, cleanName, planReset, isNameTaken, DUPLICATE_NAME_MESSAGE } from '../game/logic';
+import { generateRoomCode, cleanName, planReset, totalScores, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
@@ -15,13 +15,15 @@ import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './
  * 주의: players insert 뒤에는 .select()로 되읽지 않는다. players_select 정책이 같은 문장 안에서
  * 방금 넣은 행을 못 볼 수 있어서, insert와 select를 따로 한다. (rooms 는 누구나 읽을 수 있어 insert+select 한 번에 한다)
  */
-type PgError = { code?: string; message: string } | null;
+type PgError = { code?: string; message: string; details?: string } | null;
 
 function mapError(e: NonNullable<PgError>): ApiError {
   switch (e.code) {
     case '23505': return new ApiError('conflict', e.message);
     case '23514': return new ApiError('invalid', e.message);
     case '42501': return new ApiError('forbidden', e.message); // RLS 위반
+    case '55000': return new ApiError('conflict', e.message); // reveal_round: 상태/라운드가 안 맞음
+    case 'P0002': return new ApiError('not_found', e.message); // reveal_round: 방이 없음
     case 'PGRST116': return new ApiError('not_found', e.message);
     default: return new ApiError('network', e.message);
   }
@@ -29,11 +31,16 @@ function mapError(e: NonNullable<PgError>): ApiError {
 
 /** players 쓰기 오류: 닉네임 유니크 인덱스 위반이면 duplicate (기본키 충돌 등 다른 23505는 기존 매핑) */
 function mapPlayerWriteError(e: NonNullable<PgError>): ApiError {
-  if (e.code === '23505' && e.message.includes('players_room_name_unique')) {
+  if (e.code === '23505' && isNameUniqueViolation(e)) {
     return new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
   }
   return mapError(e);
 }
+
+const isNameUniqueViolation = (e: NonNullable<PgError>) => `${e.message} ${e.details ?? ''}`.includes('players_room_name_unique');
+const isPrimaryKeyViolation = (e: NonNullable<PgError>) => `${e.message} ${e.details ?? ''}`.includes('players_pkey');
+/** reveal_round 함수가 서버에 없다 (마이그레이션 0007 전): PostgREST 스키마 캐시 PGRST202 / Postgres 42883 */
+const isMissingFunction = (e: NonNullable<PgError>) => e.code === 'PGRST202' || e.code === '42883';
 
 export class SupabaseApi implements GameApi {
   readonly kind = 'supabase' as const;
@@ -41,6 +48,18 @@ export class SupabaseApi implements GameApi {
   private uidPromise: Promise<string> | null = null;
   /** 마지막으로 알고 있는 방 행 (peekRoom 용) */
   private roomCache = new Map<string, Room>();
+  private roomCacheAt = new Map<string, number>();
+  /** reveal_round RPC 가 없다고 한 번 확인되면 이 세션에서는 다시 묻지 않는다 */
+  private revealRpcMissing = false;
+
+  private cacheRoom(room: Room) {
+    this.roomCache.set(room.code, room);
+    this.roomCacheAt.set(room.code, Date.now());
+  }
+  private uncacheRoom(code: string) {
+    this.roomCache.delete(code);
+    this.roomCacheAt.delete(code);
+  }
 
   constructor(url: string, key: string) {
     this.sb = createClient(url, key, {
@@ -64,8 +83,11 @@ export class SupabaseApi implements GameApi {
     return this.uidPromise;
   }
 
-  peekRoom(code: string): Room | undefined {
-    return this.roomCache.get(code);
+  peekRoom(code: string, maxAgeMs?: number): Room | undefined {
+    const r = this.roomCache.get(code);
+    if (!r) return undefined;
+    if (maxAgeMs !== undefined && Date.now() - (this.roomCacheAt.get(code) ?? 0) > maxAgeMs) return undefined;
+    return r;
   }
 
   /** 홈에서 미리 호출: 토큰 갱신 → DB 연결 데우기 → 실시간 소켓 미리 연결. 절대 던지지 않는다. */
@@ -96,7 +118,7 @@ export class SupabaseApi implements GameApi {
       }).select().single();
       if (!error) {
         const room = data as Room;
-        this.roomCache.set(room.code, room);
+        this.cacheRoom(room);
         return room;
       }
       if (error.code !== '23505') throw mapError(error); // 코드 충돌이면 다시 뽑는다
@@ -109,7 +131,7 @@ export class SupabaseApi implements GameApi {
     const { data, error } = await this.sb.from('rooms').select('*').eq('code', code).maybeSingle();
     if (error) throw mapError(error);
     const room = (data as Room | null) ?? null;
-    if (room) this.roomCache.set(code, room); else this.roomCache.delete(code);
+    if (room) this.cacheRoom(room); else this.uncacheRoom(code);
     return room;
   }
 
@@ -132,9 +154,37 @@ export class SupabaseApi implements GameApi {
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 바꿀 수 있어요');
     const room = data[0] as Room;
-    this.roomCache.set(code, room);
+    this.cacheRoom(room);
     this.sendGame(code, 'room', room);
     return room;
+  }
+
+  async revealRound(code: string, expectedRoundKey: string): Promise<Room> {
+    await this.getUserId();
+    if (!this.revealRpcMissing) {
+      // 서버 한 번: 방장/상태/라운드 확인 + 총점 계산·저장 + status 'reveal' (0007_reveal_rpc.sql)
+      const { data, error } = await this.sb.rpc('reveal_round', { p_code: code, p_expected_round_key: expectedRoundKey });
+      if (!error) {
+        const room = (Array.isArray(data) ? data[0] : data) as Room | null | undefined;
+        if (!room) throw new ApiError('network', '공개 응답이 비어 있어요');
+        this.cacheRoom(room);
+        this.sendGame(code, 'room', room);
+        return room;
+      }
+      if (!isMissingFunction(error)) throw mapError(error);
+      this.revealRpcMissing = true; // 함수가 아직 없다 → 예전 3단계로
+    }
+    // 대체 경로 (마이그레이션 0007 전): 읽기 → 점수 → 방 갱신, 왕복 3번. 규칙은 RPC 와 같다.
+    const [room, players, all] = await Promise.all([this.getRoom(code), this.listPlayers(code), this.listAllAnswers(code)]);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    const key = `${room.target_index}-${room.q_index}`;
+    if (room.status !== 'choosing' || key !== expectedRoundKey) {
+      throw new ApiError('conflict', '지금은 공개할 수 없어요 (이미 공개됐거나 질문이 바뀌었어요)');
+    }
+    const targetId = room.target_order[room.target_index];
+    if (!all.some((a) => a.round_key === key && a.player_id === targetId)) throw new ApiError('invalid', '대상자가 아직 안 냈어요');
+    await this.setScores(code, totalScores(room.target_order, players.map((p) => p.id), all, key)); // 점수 먼저
+    return this.updateRoom(code, { status: 'reveal' });
   }
 
   async listPlayers(code: string): Promise<Player[]> {
@@ -152,34 +202,27 @@ export class SupabaseApi implements GameApi {
     const name = cleanName(rawName);
     if (!name) throw new ApiError('invalid', '이름은 1~10자로 적어주세요');
     const uid = await this.getUserId();
-    const room = await this.getRoom(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-
-    const { data: existing, error: e1 } = await this.sb
-      .from('players').select('room_code,id,name,score').eq('room_code', code).eq('id', uid).maybeSingle();
-    if (e1) throw mapError(e1);
-    // 같은 방의 다른 사람 닉네임과 겹치는지 먼저 확인 (볼 수 있을 때만; 최종 보장은 유니크 인덱스)
-    const { data: others, error: e2 } = await this.sb
-      .from('players').select('id,name').eq('room_code', code).neq('id', uid);
-    if (e2) throw mapError(e2);
-    if (isNameTaken(name, (others ?? []) as { id: string; name: string }[], uid)) {
-      throw new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
-    }
-    if (existing) {
-      // players_update_self: 이름 바꾸기
-      if ((existing as Player).name !== name) {
-        const { error } = await this.sb.from('players').update({ name }).eq('room_code', code).eq('id', uid);
-        if (error) throw mapPlayerWriteError(error);
-        this.sendGame(code, 'players', {});
-      }
-      return { ...(existing as Player), name };
-    }
+    // 먼저 넣어 본다 (왕복 1번). 방이 없으면 FK(23503), lobby 가 아니면 RLS(42501), 같은 닉네임이면 유니크 인덱스가 막는다.
+    // 닉네임 중복은 이 방 사람이 아니면 목록이 안 보여서 미리 확인할 수도 없으니, 인덱스가 최종 판정이다.
     // players_insert: id = auth.uid() 이고 방이 lobby일 때만
-    if (room.status !== 'lobby') throw new ApiError('forbidden', '이미 시작된 방이에요');
     const { error } = await this.sb.from('players').insert({ room_code: code, id: uid, name });
-    if (error) throw mapPlayerWriteError(error);
-    this.sendGame(code, 'players', {});
-    return { room_code: code, id: uid, name, score: 0 };
+    if (!error) {
+      this.sendGame(code, 'players', {});
+      return { room_code: code, id: uid, name, score: 0 };
+    }
+    if (error.code === '23503') throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (error.code === '23505' && isNameUniqueViolation(error)) throw new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
+    // 이미 입장한 사람(기본키 충돌)이거나, 방이 시작됐는데 내 행이 있는 경우(RLS): 이름 바꾸기로
+    if ((error.code === '23505' && isPrimaryKeyViolation(error)) || error.code === '42501') {
+      // players_update_self: 이름 바꾸기. 내 행이 없으면 0행 → 시작된 방
+      const { data, error: e2 } = await this.sb
+        .from('players').update({ name }).eq('room_code', code).eq('id', uid).select('room_code,id,name,score');
+      if (e2) throw mapPlayerWriteError(e2);
+      if (!data || data.length === 0) throw new ApiError('forbidden', '이미 시작된 방이에요');
+      this.sendGame(code, 'players', {});
+      return data[0] as Player;
+    }
+    throw mapPlayerWriteError(error);
   }
 
   async setScores(code: string, scores: Record<string, number>): Promise<void> {
@@ -278,14 +321,20 @@ export class SupabaseApi implements GameApi {
 
   async closeRoom(code: string): Promise<void> {
     const uid = await this.getUserId();
-    const room = await this.getRoom(code);
+    // 방장 확인은 이미 아는 방 행(캐시)으로 한다: 읽기 왕복을 건너뛴다 (최종 판단은 RLS)
+    const room = this.roomCache.get(code) ?? (await this.getRoom(code));
     if (!room) return; // 이미 없음
     if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
     // 1) 삭제 (rooms_delete: 방장). players/answers 는 cascade. 0행이면 RLS에 걸린 것.
     const { data, error } = await this.sb.from('rooms').delete().eq('code', code).select('code');
     if (error) throw mapError(error);
-    if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
-    this.roomCache.delete(code);
+    if (!data || data.length === 0) {
+      // 캐시가 낡아 이미 지워진 방일 수 있다: 정말 없으면 조용히 넘어간다
+      this.uncacheRoom(code);
+      if (!(await this.getRoom(code))) return;
+      throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요');
+    }
+    this.uncacheRoom(code);
     // 2) 참여자에게 알린다 (DELETE 의 postgres_changes 는 RLS 때문에 안 갈 수 있다).
     //    받는 쪽은 방이 정말 없는지 다시 읽어 확인하므로, 삭제를 마친 뒤에 보낸다.
     await this.broadcastClosed(code);
