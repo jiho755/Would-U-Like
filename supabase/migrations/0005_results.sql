@@ -17,7 +17,7 @@ create policy results_insert_host on public.results
   for insert to authenticated
   with check (
     host_id = auth.uid()
-    and exists (select 1 from public.rooms r where r.code = room_code and r.host_id = auth.uid())
+    and exists (select 1 from public.rooms r where r.code = results.room_code and r.host_id = auth.uid())
   );
 
 grant insert on public.results to authenticated;
