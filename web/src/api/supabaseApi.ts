@@ -1,5 +1,6 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { generateRoomCode, cleanName, planReset } from '../game/logic';
+import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
@@ -114,6 +115,12 @@ export class SupabaseApi implements GameApi {
       void _drop;
       ({ data, error } = await this.sb.from('rooms').update(rest).eq('code', code).select());
     }
+    // 마이그레이션 0005 전의 DB: result_id 컬럼이 없으면 그 값만 빼고 다시 (결과 링크만 못 만들고 게임은 진행된다)
+    if (error && 'result_id' in patch && /result_id/.test(error.message)) {
+      const { result_id: _drop, ...rest } = patch;
+      void _drop;
+      ({ data, error } = await this.sb.from('rooms').update(rest).eq('code', code).select());
+    }
     if (error) throw mapError(error);
     if (!data || data.length === 0) throw new ApiError('forbidden', '방장만 바꿀 수 있어요');
     const room = data[0] as Room;
@@ -201,6 +208,26 @@ export class SupabaseApi implements GameApi {
       .eq('room_code', code);
     if (error) throw mapError(error);
     return (data ?? []) as Answer[];
+  }
+
+  async createResult(roomCode: string, payload: ResultSnapshot): Promise<string> {
+    await this.getUserId();
+    // results_insert_host: host_id = auth.uid() (기본값) + 내 방. select 정책이 없어서 되읽지 않는다.
+    for (let i = 0; i < 6; i++) {
+      const id = generateResultId();
+      const { error } = await this.sb.from('results').insert({ id, room_code: roomCode, payload });
+      if (!error) return id;
+      if (error.code !== '23505') throw mapError(error); // id 충돌이면 다시 뽑는다
+    }
+    throw new ApiError('conflict', '결과 주소를 만들지 못했어요');
+  }
+
+  async getResult(id: string): Promise<ResultSnapshot | null> {
+    // 로그인 없이 호출한다: get_result 는 anon 에도 열려 있어서, 링크만 연 사람에게 익명 계정을 만들지 않는다.
+    const { data, error } = await this.sb.rpc('get_result', { p_id: id });
+    if (error) throw mapError(error);
+    if (!data) return null;
+    return parseSnapshot((data as { payload?: unknown }).payload);
   }
 
   async removePlayer(code: string, playerId: string): Promise<void> {

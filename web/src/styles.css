@@ -329,3 +329,24 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 .guide .ab-item { width: 64px; aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; animation: none; flex: none; }
 .guide .ab-item .tag { font-size: 34px; }
 @media (min-width: 700px) { .guide { font-size: 19px; } }
+
+/* ── 결과 페이지 (#/r/:id): 폰·데스크톱 브라우저 공통, 가운데 한 줄 ── */
+.share-toast { width: 100%; text-align: center; font-size: 14px; font-weight: 700; color: var(--ok); margin: 0; }
+.share-toast.error { color: var(--bad); }
+.result-page { align-items: center; }
+.result-head, .result-body, .result-note { width: 100%; max-width: 640px; }
+.result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.result-brand { font-size: 22px; font-weight: 800; color: var(--a); text-decoration: none; text-shadow: 0 2px 0 var(--a-edge); }
+.result-body { margin: 0 auto; gap: 16px; align-items: stretch; }
+.result-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; color: var(--ink-2); font-weight: 700; font-size: 15px; }
+.result-page .winner-card { max-width: none; margin-top: 26px; padding: 44px 16px 22px; }
+.result-page .winner-headline { font-size: 17px; }
+.result-page .winner-names { font-size: clamp(32px, 11vw, 60px); }
+.result-page .winner-sub { font-size: 18px; }
+.result-page .award-ranking { max-width: none; font-size: 18px; gap: 10px; }
+.result-page .highlights { max-width: none; grid-template-columns: 1fr; }
+.result-page .highlight { font-size: 15px; padding: 14px; }
+.result-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 8px 0 24px; }
+.result-actions .btn { width: 100%; align-self: auto; }
+.result-note { margin: 24px auto; align-items: center; }
+.result-note .btn { width: auto; }

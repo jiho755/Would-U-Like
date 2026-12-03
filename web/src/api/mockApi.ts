@@ -1,4 +1,5 @@
 import { generateRoomCode, cleanName, planReset } from '../game/logic';
+import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
@@ -241,6 +242,22 @@ export class MockApi implements GameApi {
     const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
     // answers_select 와 같은 규칙: 방장 / 내 답 / 참여자는 공개 이후
     return listRows<Answer>(rowKey('answer', code, '')).filter((a) => host || a.player_id === uid || revealed);
+  }
+
+  async createResult(roomCode: string, payload: ResultSnapshot): Promise<string> {
+    const uid = await this.getUserId();
+    // results_insert_host: 내 방에 대해서만
+    if (!this.isHost(roomCode, uid)) throw new ApiError('forbidden', '방장만 결과를 저장할 수 있어요');
+    let id = generateResultId();
+    for (let i = 0; i < 6 && localStorage.getItem(`${PREFIX}result:${id}`) !== null; i++) id = generateResultId();
+    setRow(`${PREFIX}result:${id}`, { id, created_at: new Date().toISOString(), room_code: roomCode, host_id: uid, payload });
+    return id;
+  }
+
+  async getResult(id: string): Promise<ResultSnapshot | null> {
+    // get_result RPC: 로그인 없이, id 를 아는 사람만
+    const row = getRow<{ payload: unknown }>(`${PREFIX}result:${id}`);
+    return row ? parseSnapshot(row.payload) : null;
   }
 
   async removePlayer(code: string, playerId: string): Promise<void> {

@@ -120,3 +120,35 @@ describe('MockApi round_questions', () => {
     expect(reset.round_questions).toEqual({});
   });
 });
+
+describe('MockApi results', () => {
+  const snap = {
+    v: 1 as const, appName: '니픽내픽', createdAt: '2026-12-03T00:00:00.000Z', packId: 'daily', packLabel: '일상', level: 2, levelLabel: '중간맛',
+    perTarget: 3, playerCount: 2, winner: { names: ['가나'], score: 2, coWinner: false, noWinner: false },
+    ranking: [{ rank: 1, name: '가나', score: 2 }, { rank: 2, name: '다라', score: 0 }], highlights: [],
+  };
+  it('방장이 저장하면 id 로 누구나(방에 없던 사람도) 읽는다, 없는 id 는 null', async () => {
+    const host = await newApi('host-1');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const id = await host.createResult(room.code, snap);
+    expect(id).toMatch(/^[a-z0-9]{10}$/);
+    const stranger = await newApi('stranger');
+    expect(await stranger.getResult(id)).toEqual(snap);
+    expect(await stranger.getResult('zzzzzzzzzz')).toBeNull();
+  });
+  it('방장이 아니면 저장할 수 없다', async () => {
+    const host = await newApi('host-1');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const other = await newApi('other');
+    await expect(other.createResult(room.code, snap)).rejects.toMatchObject({ code: 'forbidden' });
+  });
+  it('result_id 를 방에 적고, 한 판 더(resetRoom)에서 비워진다. 방을 닫아도 결과는 남는다', async () => {
+    const host = await newApi('host-1');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const id = await host.createResult(room.code, snap);
+    expect((await host.updateRoom(room.code, { status: 'ended', result_id: id })).result_id).toBe(id);
+    expect((await host.resetRoom(room.code, null)).result_id).toBeNull();
+    await host.closeRoom(room.code);
+    expect(await host.getResult(id)).toEqual(snap);
+  });
+});

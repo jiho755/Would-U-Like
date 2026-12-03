@@ -1,3 +1,4 @@
+import type { ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
 
 export type ApiErrorCode =
@@ -86,6 +87,11 @@ export interface GameApi {
    * 방이 이미 없으면 조용히 넘어간다. 방장이 아니면 forbidden.
    */
   closeRoom(code: string): Promise<void>;
+
+  /** 방장: 결과 스냅샷을 저장하고 id 를 돌려준다 (방장이 아니면 forbidden). 저장 뒤 rooms.result_id 에 적는 것은 호출 쪽 몫. */
+  createResult(roomCode: string, payload: ResultSnapshot): Promise<string>;
+  /** 결과 페이지용: id 로 스냅샷 조회. 로그인 없이도 되고, 없으면(90일 지남/잘못된 id) null */
+  getResult(id: string): Promise<ResultSnapshot | null>;
 
   /**
    * 방/참여자/답이 바뀔 때마다 onEvent. onStatus: 실시간 연결이 정상(true)인지 알린다

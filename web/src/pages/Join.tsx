@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
 import { cleanName, normalizeRoomCode, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
-import { AwardRanking, Highlights, MyAward, ResultShare, WinnerCard } from '../EndedBoard';
+import { AwardRanking, Highlights, MyAward, ResultLink, ResultShare, WinnerCard } from '../EndedBoard';
 import { getQuestion } from '../game/questions';
 import type { Choice } from '../game/types';
 import { roundKey } from '../game/logic';
@@ -241,7 +241,8 @@ export default function Join() {
         {awards && <WinnerCard awards={awards} />}
         {awards && <AwardRanking awards={awards} meId={me.id} />}
         {awards && <Highlights awards={awards} />}
-        {awards && <ResultShare awards={awards} />}
+        {awards && <ResultShare awards={awards} resultId={room.result_id} />}
+        <ResultLink resultId={room.result_id} />
         <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>
       </div>
     );

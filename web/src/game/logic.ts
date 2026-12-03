@@ -269,6 +269,7 @@ export const RESET_ROOM_PATCH: RoomPatch = {
   q_index: 0,
   question_id: null,
   round_questions: {},
+  result_id: null,
 };
 
 export interface ResetPlan {

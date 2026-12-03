@@ -288,7 +288,7 @@ describe('라운드 답 거르기', () => {
 describe('한 판 더 (resetRoom 계획)', () => {
   it('rooms 를 대기실 상태로: 순서·대상자·질문 위치 초기화', () => {
     const plan = planReset(['a', 'b'], new Set(['a', 'b']));
-    expect(plan.roomPatch).toEqual({ status: 'lobby', target_order: [], target_index: 0, q_index: 0, question_id: null, round_questions: {} });
+    expect(plan.roomPatch).toEqual({ status: 'lobby', target_order: [], target_index: 0, q_index: 0, question_id: null, round_questions: {}, result_id: null });
     expect(plan.removeIds).toEqual([]);
     expect(plan.keepIds).toEqual(['a', 'b']);
   });
@@ -333,5 +333,9 @@ describe('round_questions (명장면용 라운드별 질문 기록)', () => {
     expect(startGamePatch(['x', 'y']).round_questions).toEqual({});
     expect(RESET_ROOM_PATCH.round_questions).toEqual({});
     expect(planReset(['a'], null).roomPatch.round_questions).toEqual({});
+  });
+  it('다시 시작 패치는 결과 id 를 비운다 (새 판은 새 결과 페이지)', () => {
+    expect(RESET_ROOM_PATCH.result_id).toBeNull();
+    expect(planReset(['a'], null).roomPatch.result_id).toBeNull();
   });
 });

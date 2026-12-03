@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 // Share는 프록시 플러그인이라 spyOn이 안 돼서 모듈째 목킹
 const shareMock = vi.hoisted(() => vi.fn());
 vi.mock('@capacitor/share', () => ({ Share: { share: shareMock } }));
-import { joinUrl, shareInvite } from './share';
+import { joinUrl, resultUrl, shareInvite, shareResult } from './share';
 
 const setLoc = (search = '') =>
   vi.stubGlobal('window', { location: { origin: 'https://x.test', pathname: '/app/', search } });
@@ -104,5 +104,60 @@ describe('shareInvite (네이티브 앱)', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     expect(await shareInvite('ABCD')).toBe('shared');
     expect(writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe('resultUrl', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('웹: 현재 주소 기준 #/r/ID (mock 쿼리 유지)', () => {
+    expect(resultUrl('abc', { origin: 'https://x.test', pathname: '/app/', search: '' })).toBe('https://x.test/app/#/r/abc');
+    expect(resultUrl('abc', { origin: 'http://l', pathname: '/', search: '?mock=1' })).toBe('http://l/?mock=1#/r/abc');
+  });
+  it('네이티브: 공개 웹 주소', () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    expect(resultUrl('abc', { origin: 'https://localhost', pathname: '/', search: '' })).toBe('https://jiho755.github.io/Would-U-Like/#/r/abc');
+  });
+});
+
+describe('shareResult', () => {
+  const writeText = vi.fn();
+  const winner = { appName: '니픽내픽', winner: { names: ['가나'], coWinner: false, noWinner: false } };
+  beforeEach(() => {
+    setLoc();
+    shareMock.mockReset();
+    writeText.mockReset().mockResolvedValue(undefined);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('웹: navigator.share 에 링크(title/text/url)를 넘기고 파일은 안 넘긴다', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    expect(await shareResult('abc', winner)).toBe('shared');
+    expect(share).toHaveBeenCalledWith({
+      title: '니픽내픽', text: '니픽내픽 결과: 너 마음 제일 잘 아는 사람은 가나!', url: 'https://x.test/app/#/r/abc',
+    });
+    expect(writeText).not.toHaveBeenCalled();
+  });
+  it('사용자가 공유창을 닫으면(AbortError) 오류도 복사도 아니다', async () => {
+    const share = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { name: 'AbortError' }));
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    expect(await shareResult('abc', winner)).toBe('shared');
+    expect(writeText).not.toHaveBeenCalled();
+  });
+  it('Web Share 가 없으면 링크를 복사한다', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    expect(await shareResult('abc', winner)).toBe('copied');
+    expect(writeText).toHaveBeenCalledWith('https://x.test/app/#/r/abc');
+  });
+  it('네이티브: Capacitor Share 로 링크를 공유한다', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isPluginAvailable').mockReturnValue(true);
+    shareMock.mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', {});
+    expect(await shareResult('abc', winner)).toBe('shared');
+    expect(shareMock).toHaveBeenCalledWith({
+      title: '니픽내픽', text: '니픽내픽 결과: 너 마음 제일 잘 아는 사람은 가나!',
+      url: 'https://jiho755.github.io/Would-U-Like/#/r/abc', dialogTitle: '결과 공유',
+    });
   });
 });

@@ -15,7 +15,8 @@ import { copyInvite, joinUrl, shareInvite } from '../share';
 import { useKeepAwake } from '../keepAwake';
 import { computeAwards } from '../game/awards';
 import { WaitCards } from '../WaitCards';
-import { AwardRanking, Highlights, ResultShare, WinnerCard } from '../EndedBoard';
+import { AwardRanking, Highlights, ResultLink, ResultShare, WinnerCard } from '../EndedBoard';
+import { useResultCreation } from '../useResultCreation';
 
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
@@ -77,6 +78,8 @@ export default function Host() {
     () => (room && room.status === 'ended' ? computeAwards(room, players, allAnswers, getQuestion) : null),
     [room, players, allAnswers],
   );
+
+  useResultCreation(code, room, applyRoom);
 
   const flashCopied = () => {
     setCopied(true);
@@ -389,7 +392,8 @@ export default function Host() {
         {awards && <AwardRanking awards={awards} />}
         {awards && <Highlights awards={awards} />}
         <div className="ended-actions">
-          {awards && <ResultShare awards={awards} />}
+          {awards && <ResultShare awards={awards} resultId={room.result_id} />}
+          <ResultLink resultId={room.result_id} />
           <button className="btn primary huge-btn" disabled={busy} onClick={() => void playAgain()} data-testid="play-again">
             같은 멤버로 한 판 더
           </button>

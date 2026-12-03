@@ -56,8 +56,5 @@ test('screens', async ({ context }) => {
   await expect(players[NAMES[0]].getByTestId('my-award')).toBeVisible();
   await page_wait(host);
   await shot(host, '07-host-ended'); await shot(players[NAMES[0]], '16-player-ended');
-  const dl = host.waitForEvent('download');
-  await host.getByTestId('share-card').click();
-  await (await dl).saveAs(`${DIR}/20-share-card.png`);
 });
 const page_wait = (p: Page) => p.waitForTimeout(900);

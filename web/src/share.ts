@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import { APP_NAME } from './brand';
+import { shareText, type ShareTextInput } from './game/resultSnapshot';
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
@@ -72,3 +73,36 @@ export async function shareInvite(code: string): Promise<ShareResult> {
 }
 
 export const copyInvite = (code: string): Promise<boolean> => copyText(joinUrl(code));
+
+/** 결과 페이지 주소. 네이티브 앱이면 공개 웹 주소, 웹이면 현재 주소(mock 모드면 ?mock=1 유지) */
+export function resultUrl(id: string, loc: Pick<Location, 'origin' | 'pathname' | 'search'> = window.location): string {
+  if (Capacitor.isNativePlatform()) return `${publicWebUrl()}#/r/${id}`;
+  const mock = new URLSearchParams(loc.search).has('mock') ? '?mock=1' : '';
+  return `${loc.origin}${loc.pathname}${mock}#/r/${id}`;
+}
+
+/**
+ * 결과 "링크" 공유 (이미지 아님). 시스템 공유 시트 우선, 안 되면 링크 복사.
+ * 'shared' 공유창을 열었거나 닫음 / 'copied' 링크를 복사함 / 'failed' 복사도 못 함
+ */
+export async function shareResult(id: string, winner: ShareTextInput): Promise<ShareResult> {
+  const url = resultUrl(id);
+  const text = shareText(winner);
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
+    try {
+      await Share.share({ title: APP_NAME, text, url, dialogTitle: '결과 공유' });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof Error && /cancel/i.test(e.message)) return 'shared';
+    }
+  }
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: APP_NAME, text, url });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') return 'shared';
+    }
+  }
+  return (await copyText(url)) ? 'copied' : 'failed';
+}
