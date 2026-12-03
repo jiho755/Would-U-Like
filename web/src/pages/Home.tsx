@@ -1,7 +1,7 @@
 import { APP_NAME } from '../brand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getApi } from '../api';
+import { ensureApi } from '../api';
 import { ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
 import { PACK_IDS } from '../game/questions';
@@ -14,7 +14,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   // 방 만들기를 누르기 전에 토큰 갱신/DB 연결/실시간 소켓을 미리 데운다 (렌더를 막지 않는다)
-  useEffect(() => { void getApi().warmUp().catch(() => {}); }, []);
+  useEffect(() => { void ensureApi().then((a) => a.warmUp()).catch(() => {}); }, []);
 
   const [resume, setResume] = useState<string | null>(null);
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function Home() {
     let alive = true;
     void (async () => {
       try {
-        const api = getApi();
+        const api = await ensureApi();
         const [room, uid] = await Promise.all([api.getRoom(saved), api.getUserId()]);
         if (!alive) return;
         if (room && room.host_id === uid && room.status !== 'ended') setResume(saved);
@@ -40,7 +40,7 @@ export default function Home() {
     setBusy(true);
     setError(null);
     try {
-      await getApi().closeRoom(resume);
+      await (await ensureApi()).closeRoom(resume);
       forgetRoom(resume);
       setResume(null);
     } catch (e) {
@@ -55,7 +55,7 @@ export default function Home() {
     setCreating(true);
     setError(null);
     try {
-      const room = await getApi().createRoom({ pack_id: PACK_IDS[0] ?? 'daily', per_target: 3, level: 2 });
+      const room = await (await ensureApi()).createRoom({ pack_id: PACK_IDS[0] ?? 'daily', per_target: 3, level: 2 });
       nav(`/host/${room.code}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -77,7 +77,7 @@ export default function Home() {
     setChecking(true);
     setError(null);
     try {
-      const room = await getApi().getRoom(c);
+      const room = await (await ensureApi()).getRoom(c);
       if (!room) {
         setError(`${c} 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.`);
         return;

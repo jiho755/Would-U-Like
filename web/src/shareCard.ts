@@ -56,8 +56,8 @@ export interface CardModel {
   footer: string;
 }
 
-export const formatDate = (d: Date): string =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+import { formatDate } from './formatDate';
+export { formatDate };
 
 /** 결과 카드에 들어갈 내용 (순수) */
 export function buildCardModel(awards: Awards, date: Date): CardModel {

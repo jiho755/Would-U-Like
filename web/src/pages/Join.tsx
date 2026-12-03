@@ -5,6 +5,7 @@ import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, scor
 import { computeAwards } from '../game/awards';
 import { AwardRanking, Highlights, MyAward, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
 import { getQuestion } from '../game/questions';
+import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
 import type { Choice } from '../game/types';
 import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
@@ -41,9 +42,13 @@ export default function Join() {
   }, [isMember]);
 
   const status = room?.status;
+  // 방의 팩을 알면 미리 읽어 둔다 (질문이 나올 때 바로 보이게). 질문 하나만 쓰므로 팩 하나만 받는다
+  usePack(room?.pack_id);
+  const question = useQuestion(room?.question_id);
+  const packsReady = useRoomPacksReady(room, status === 'ended');
   const awards = useMemo(
-    () => (room && room.status === 'ended' ? computeAwards(room, players, allAnswers, getQuestion) : null),
-    [room, players, allAnswers],
+    () => (room && room.status === 'ended' && packsReady ? computeAwards(room, players, allAnswers, getQuestion) : null),
+    [room, players, allAnswers, packsReady],
   );
   useEffect(() => {
     if (isMember && status && status !== 'lobby') setPlayedBefore(true);
@@ -98,7 +103,6 @@ export default function Join() {
   const me = players.find((p) => p.id === myId);
   const target = players.find((p) => p.id === room.target_order[room.target_index]);
   const isTarget = !!me && target?.id === me.id;
-  const question = getQuestion(room.question_id);
   const key = roundKey(room.target_index, room.q_index);
   const myAnswer = answers.find((a) => a.player_id === myId && a.round_key === key);
 

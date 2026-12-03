@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { KeepAwake } from '@capacitor-community/keep-awake';
 
 type WakeLockSentinelLike = { release(): Promise<void>; addEventListener?(t: 'release', cb: () => void): void };
 type WakeLockNav = { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> } };
@@ -36,11 +35,14 @@ export function keepScreenAwake(): () => void {
     } catch { /* 지원 안 함 */ }
   };
 
+  let nativeP: Promise<{ keepAwake(): Promise<void>; allowSleep(): Promise<void> }> | null = null;
   let nativeOk = false;
   try { nativeOk = Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('KeepAwake'); } catch { /* 웹으로 */ }
   if (nativeOk) {
     native = true;
-    KeepAwake.keepAwake().catch(() => {
+    // 플러그인은 네이티브일 때만 받는다
+    nativeP = import('@capacitor-community/keep-awake').then((m) => m.KeepAwake);
+    nativeP.then((k) => k.keepAwake()).catch(() => {
       // 플러그인 호출이 실패하면 웹 방식으로 대신한다
       native = false;
       if (!stopped) startWeb();
@@ -53,7 +55,7 @@ export function keepScreenAwake(): () => void {
     stopped = true;
     if (onVisible && typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
     if (sentinel) { void sentinel.release().catch(() => {}); sentinel = null; }
-    if (native) void KeepAwake.allowSleep().catch(() => {});
+    if (native && nativeP) void nativeP.then((k) => k.allowSleep()).catch(() => {});
   };
 }
 

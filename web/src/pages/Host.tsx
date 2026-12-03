@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import QRCode from 'qrcode';
 import { getApi } from '../api';
 import {
   REVEAL_WAIT_SEC, RECOMMENDED_PLAYERS, allSubmittedOnline, canStart, requiredSubmitters,
   nextPosition, normalizeRoomCode, pickQuestion, roundAnswers, roundKey, scoreRound, skipTargetPatch, startGamePatch, totalScores, withRoundQuestion,
 } from '../game/logic';
-import { ALL_QUESTIONS, LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
+import { LEVEL_LABELS, PACK_IDS, getQuestion, loadPack, packLabel } from '../game/questions';
+import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
 import type { Room, RoomPatch } from '../game/types';
 import { useRoomData } from '../useRoomData';
 import { useOfflinePlayers } from '../usePresence';
@@ -26,7 +26,11 @@ function Qr({ url }: { url: string }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let alive = true;
-    void QRCode.toDataURL(url, { margin: 1, width: 360 }).then((d) => alive && setSrc(d));
+    // QR 라이브러리는 방장 로비에서만 필요하다 (홈/참여자 번들에 넣지 않는다)
+    void import('qrcode')
+      .then((m) => m.default.toDataURL(url, { margin: 1, width: 360 }))
+      .then((d) => alive && setSrc(d))
+      .catch(() => {});
     return () => { alive = false; };
   }, [url]);
   return src ? <img className="qr" src={src} alt="참여 QR" data-testid="qr" /> : <div className="qr" />;
@@ -74,9 +78,13 @@ export default function Host() {
     return (id: string) => m.get(id) ?? '(나간 사람)';
   }, [players]);
 
+  // 선택한 팩은 로비에서 바꿀 때마다 미리 읽어 둔다. 질문은 읽힌 팩에서 찾는다
+  usePack(room?.pack_id);
+  const question = useQuestion(room?.question_id);
+  const packsReady = useRoomPacksReady(room, room?.status === 'ended');
   const awards = useMemo(
-    () => (room && room.status === 'ended' ? computeAwards(room, players, allAnswers, getQuestion) : null),
-    [room, players, allAnswers],
+    () => (room && room.status === 'ended' && packsReady ? computeAwards(room, players, allAnswers, getQuestion) : null),
+    [room, players, allAnswers, packsReady],
   );
 
   useResultCreation(code, room, applyRoom);
@@ -155,7 +163,8 @@ export default function Host() {
   const beginChoosing = async (targetIndex: number, qIndex: number, r: Room) => {
     const used = loadUsed(code);
     const opts = { pack: r.pack_id, level: r.level };
-    const q = pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: used }) ?? pickQuestion(ALL_QUESTIONS, { ...opts, usedIds: [] });
+    const pool = await loadPack(r.pack_id);
+    const q = pickQuestion(pool, { ...opts, usedIds: used }) ?? pickQuestion(pool, { ...opts, usedIds: [] });
     if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
     localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
     // 질문 id 와 라운드별 기록(명장면용)을 한 번에 쓴다
@@ -168,7 +177,6 @@ export default function Host() {
   const playerIds = players.map((p) => p.id);
   const targetId = room.target_order[room.target_index];
   const target = players.find((p) => p.id === targetId);
-  const question = getQuestion(room.question_id);
 
   const reveal = () =>
     run(async () => {
@@ -457,7 +465,7 @@ export default function Host() {
   );
 }
 
-function Scoreboard({ players }: { players: { id: string; name: string; score: number }[] }) {
+const Scoreboard = memo(function Scoreboard({ players }: { players: { id: string; name: string; score: number }[] }) {
   return (
     <ul className="scoreboard" data-testid="scoreboard">
       {players.map((p) => (
@@ -465,4 +473,4 @@ function Scoreboard({ players }: { players: { id: string; name: string; score: n
       ))}
     </ul>
   );
-}
+});

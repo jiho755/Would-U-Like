@@ -1,6 +1,4 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { Share } from '@capacitor/share';
-import { Directory, Filesystem } from '@capacitor/filesystem';
 
 /** 기기 갤러리에 저장하는 로컬 네이티브 플러그인 (android/.../GallerySaverPlugin.java) */
 interface GallerySaverPlugin {
@@ -123,6 +121,7 @@ export async function saveCardImage(source: Blob, fileName: string): Promise<Sav
       // 예전 APK: 캐시에 쓰고 공유 창
       try {
         const data = dataUrlBase64(await blobToDataUrl(blob));
+        const [{ Share }, { Directory, Filesystem }] = await Promise.all([import('@capacitor/share'), import('@capacitor/filesystem')]);
         const { uri } = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache });
         await Share.share({ files: [uri], dialogTitle: '결과 카드 저장' });
         return { status: 'saved', message: "공유 창에서 '갤러리에 저장'이나 원하는 곳을 골라 주세요" };

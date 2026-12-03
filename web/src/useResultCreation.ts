@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from './api';
 import { computeAwards } from './game/awards';
-import { LEVEL_LABELS, getQuestion, packLabel } from './game/questions';
+import { LEVEL_LABELS, getQuestion, loadPacksFor, packLabel } from './game/questions';
 import { buildResultSnapshot } from './game/resultSnapshot';
 import type { Room } from './game/types';
 
@@ -31,6 +31,7 @@ export function useResultCreation(code: string, room: Room | null | undefined, a
         const [players, all, cur] = await Promise.all([api.listPlayers(code), api.listAllAnswers(code), api.getRoom(code)]);
         const r = cur ?? roomRef.current;
         if (!r || r.status !== 'ended' || r.result_id) { if (r?.result_id) applyRoom(r); return; }
+        await loadPacksFor([r.pack_id], Object.values(r.round_questions ?? {}));
         const awards = computeAwards(r, players, all, getQuestion);
         const snap = buildResultSnapshot(awards, r, new Date(), { packLabel, levelLabel: (l) => LEVEL_LABELS[l] ?? '' });
         const id = await api.createResult(code, snap);

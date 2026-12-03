@@ -4,7 +4,7 @@ import { getApi } from '../api';
 import { APP_NAME } from '../brand';
 import { AwardRanking, Highlights, SaveImageButton, WinnerCard } from '../EndedBoard';
 import { snapshotToAwards, type ResultSnapshot } from '../game/resultSnapshot';
-import { formatDate } from '../shareCard';
+import { formatDate } from '../formatDate';
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ok'; snap: ResultSnapshot };
 

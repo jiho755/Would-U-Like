@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { Awards, PlayerAward } from './game/awards';
 import { APP_NAME } from './brand';
-import { buildCardModel, renderCardPng } from './shareCard';
-import { buildFileName, saveCardImage, type SaveResult } from './saveImage';
+import type { SaveResult } from './saveImage';
 import { shareResult } from './share';
 
-export function WinnerCard({ awards }: { awards: Awards }) {
+export const WinnerCard = memo(function WinnerCard({ awards }: { awards: Awards }) {
   return (
     <section className="winner-card" data-testid="winner-card">
       <p className="winner-headline" data-testid="winner-headline">{awards.headline}</p>
@@ -15,9 +14,9 @@ export function WinnerCard({ awards }: { awards: Awards }) {
       {awards.subline && <p className="winner-sub" data-testid="winner-sub">{awards.subline}</p>}
     </section>
   );
-}
+});
 
-export function AwardRanking({ awards, meId }: { awards: Awards; meId?: string | null }) {
+export const AwardRanking = memo(function AwardRanking({ awards, meId }: { awards: Awards; meId?: string | null }) {
   return (
     <ol className="ranking award-ranking" data-testid="ranking">
       {awards.players.map((p) => (
@@ -29,7 +28,7 @@ export function AwardRanking({ awards, meId }: { awards: Awards; meId?: string |
       ))}
     </ol>
   );
-}
+});
 
 export function MyAward({ me }: { me: PlayerAward }) {
   return (
@@ -40,7 +39,7 @@ export function MyAward({ me }: { me: PlayerAward }) {
   );
 }
 
-export function Highlights({ awards }: { awards: Awards }) {
+export const Highlights = memo(function Highlights({ awards }: { awards: Awards }) {
   if (awards.highlights.length === 0) return null;
   return (
     <section className="highlights" data-testid="highlights">
@@ -56,7 +55,7 @@ export function Highlights({ awards }: { awards: Awards }) {
       ))}
     </section>
   );
-}
+});
 
 /**
  * "결과 공유하기": 결과 페이지 링크를 공유한다 (이미지 아님).
@@ -107,8 +106,10 @@ export function SaveImageButton({ awards, date }: { awards: Awards; date: Date }
     setBusy(true);
     setRes(null);
     try {
-      const blob = await renderCardPng(buildCardModel(awards, date));
-      const r = await saveCardImage(blob, buildFileName(new Date()));
+      // 캔버스/저장 코드는 버튼을 눌렀을 때만 받는다
+      const [card, save] = await Promise.all([import('./shareCard'), import('./saveImage')]);
+      const blob = await card.renderCardPng(card.buildCardModel(awards, date));
+      const r = await save.saveCardImage(blob, save.buildFileName(new Date()));
       if (alive.current) setRes(r.status === 'cancelled' ? null : r);
     } catch {
       if (alive.current) setRes({ status: 'failed', message: '결과 카드를 만들지 못했어요. 잠시 후 다시 해 주세요' });

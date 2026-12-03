@@ -1,5 +1,4 @@
 import { Capacitor } from '@capacitor/core';
-import { Share } from '@capacitor/share';
 import { APP_NAME } from './brand';
 import { shareText, type ShareTextInput } from './game/resultSnapshot';
 
@@ -54,6 +53,7 @@ export async function shareInvite(code: string): Promise<ShareResult> {
   const text = `${APP_NAME} 같이 해요! 방 코드 ${code}`;
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
     try {
+      const { Share } = await import('@capacitor/share');
       await Share.share({ title: APP_NAME, text, url, dialogTitle: '초대 링크 공유' });
       return 'shared';
     } catch (e) {
@@ -90,6 +90,7 @@ export async function shareResult(id: string, winner: ShareTextInput): Promise<S
   const text = shareText(winner);
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
     try {
+      const { Share } = await import('@capacitor/share');
       await Share.share({ title: APP_NAME, text, url, dialogTitle: '결과 공유' });
       return 'shared';
     } catch (e) {

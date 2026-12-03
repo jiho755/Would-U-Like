@@ -1,19 +1,32 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
-import Host from './pages/Host';
-import Join from './pages/Join';
-import Guide from './pages/Guide';
-import Result from './pages/Result';
+import { ensureApi } from './api';
+
+// Home 만 첫 번들에 넣고 나머지 화면은 들어갈 때 받는다
+// 서버가 필요한 화면은 API 구현 청크도 같이(병렬로) 받아 둔 뒤 그린다
+const withApi = <T,>(page: Promise<T>) => Promise.all([page, ensureApi()]).then(([m]) => m);
+const Host = lazy(() => withApi(import('./pages/Host')));
+const Join = lazy(() => withApi(import('./pages/Join')));
+const Guide = lazy(() => import('./pages/Guide'));
+const Result = lazy(() => withApi(import('./pages/Result')));
+
+/** 화면 덩어리를 받는 동안 보이는 자리표시 (배경은 body 와 같아 깜빡임/레이아웃 이동이 없다) */
+function RouteFallback() {
+  return <main className="page route-fallback" aria-busy="true" data-testid="route-loading"><p className="muted">&nbsp;</p></main>;
+}
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/host/:code" element={<Host />} />
-      <Route path="/j/:code" element={<Join />} />
-      <Route path="/r/:id" element={<Result />} />
-      <Route path="/guide" element={<Guide />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/host/:code" element={<Host />} />
+        <Route path="/j/:code" element={<Join />} />
+        <Route path="/r/:id" element={<Result />} />
+        <Route path="/guide" element={<Guide />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
