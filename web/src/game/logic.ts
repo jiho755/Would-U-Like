@@ -42,10 +42,24 @@ export const canStart = (playerCount: number) => playerCount >= MIN_PLAYERS;
 
 export const roundKey = (targetIndex: number, qIndex: number) => `${targetIndex}-${qIndex}`;
 
-/** 참여자 이름 검증: 공백 제거 후 1~10자 */
+/** 참여자 이름 검증: 앞뒤 공백 제거 + 안쪽 공백 하나로 합치기 후 1~10자 (대소문자는 그대로) */
 export function cleanName(name: string): string | null {
-  const n = name.trim();
+  const n = name.trim().replace(/\s+/g, ' ');
   return n.length >= 1 && [...n].length <= 10 ? n : null;
+}
+
+/** 닉네임 중복 비교용 키: 공백 정리 + 소문자 (DB 유니크 인덱스 lower(regexp_replace(btrim(name), '\s+', ' ', 'g')) 와 같은 규칙) */
+export function normalizeName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export const DUPLICATE_NAME_MESSAGE = '이미 같은 닉네임이 있어요. 다른 닉네임을 정해 주세요';
+
+/** 내(myId)가 아닌 다른 사람이 이미 같은 닉네임을 쓰는지 */
+export function isNameTaken(name: string, players: { id: string; name: string }[], myId?: string | null): boolean {
+  const key = normalizeName(name);
+  if (!key) return false;
+  return players.some((p) => p.id !== myId && normalizeName(p.name) === key);
 }
 
 /**

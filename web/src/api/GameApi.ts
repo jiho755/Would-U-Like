@@ -5,6 +5,7 @@ export type ApiErrorCode =
   | 'not_found'   // 방/행이 없음
   | 'forbidden'   // RLS가 막음 (방장이 아님, 상태가 안 맞음 등)
   | 'conflict'    // 이미 있음 (방 코드 중복, 이미 제출)
+  | 'duplicate'   // 같은 방에 같은 닉네임이 있음
   | 'invalid'     // 체크 제약 위반 (이름 길이 등)
   | 'network';
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
-import { cleanName, normalizeRoomCode, scoreRound } from '../game/logic';
+import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
 import { AwardRanking, Highlights, MyAward, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
 import { getQuestion } from '../game/questions';
@@ -18,6 +18,8 @@ export default function Join() {
   const [name, setName] = useState('');
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [kicked, setKicked] = useState(false);
   const wasMember = useRef(false);
@@ -103,7 +105,19 @@ export default function Join() {
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     if (!cleanName(name)) { setActionError('이름은 1~10자로 적어주세요'); return; }
-    void run(async () => { await getApi().joinRoom(code, name); });
+    setNameError(null);
+    void run(async () => {
+      try {
+        await getApi().joinRoom(code, name);
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'duplicate') {
+          setNameError(err.message);
+          setTimeout(() => nameRef.current?.focus(), 0);
+          return;
+        }
+        throw err;
+      }
+    });
   };
 
   const submit = (choice: Choice) => {
@@ -119,6 +133,10 @@ export default function Join() {
       }
     }, false).then(() => { if (needRead) void refresh(); });
   };
+
+  // 이미 받아 둔 참여자 목록으로 미리 알려준다 (최종 판단은 서버)
+  const localTaken = isNameTaken(name, players, myId) ? DUPLICATE_NAME_MESSAGE : null;
+  const hint = nameError ?? localTaken;
 
   let body: React.ReactNode;
 
@@ -137,11 +155,14 @@ export default function Join() {
           placeholder="이름 (10자 이내)"
           value={name}
           maxLength={10}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => { setName(e.target.value); setNameError(null); }}
           data-testid="name-input"
+          ref={nameRef}
+          aria-invalid={!!hint}
           autoFocus
         />
-        <button className="btn primary big" type="submit" disabled={busy} data-testid="join-btn">입장하기</button>
+        {hint && <p className="error" role="alert" data-testid="name-error">{hint}</p>}
+        <button className="btn primary big" type="submit" disabled={busy || !!localTaken} data-testid="join-btn">입장하기</button>
       </form>
     ) : (
       <div className="stack">

@@ -1,4 +1,4 @@
-import { generateRoomCode, cleanName, planReset } from '../game/logic';
+import { generateRoomCode, cleanName, planReset, isNameTaken, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
@@ -186,6 +186,8 @@ export class MockApi implements GameApi {
     if (!name) throw new ApiError('invalid', '이름은 1~10자로 적어주세요');
     const room = this.room(code);
     if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    // players_room_name_unique: 같은 방에서 (공백 정리·대소문자 무시) 같은 이름 금지. 내 행은 제외
+    if (isNameTaken(name, this.players(code), uid)) throw new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
     const key = rowKey('player', code, uid);
     const existing = getRow<Player>(key);
     let player: Player;

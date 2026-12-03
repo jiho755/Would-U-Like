@@ -4,6 +4,8 @@ import {
   allSubmitted,
   canStart,
   cleanName,
+  normalizeName,
+  isNameTaken,
   generateRoomCode,
   isValidRoomCode,
   nextPosition,
@@ -73,6 +75,8 @@ describe('셔플/시작', () => {
   });
   it('이름 검증', () => {
     expect(cleanName('  지호 ')).toBe('지호');
+    expect(cleanName('  지   호 ')).toBe('지 호');
+    expect(cleanName('JiHo')).toBe('JiHo');
     expect(cleanName('   ')).toBeNull();
     expect(cleanName('열한글자이름이에요요요')).toBeNull();
     expect(cleanName('열글자이름이에요요요')).toBe('열글자이름이에요요요');
@@ -337,5 +341,22 @@ describe('round_questions (명장면용 라운드별 질문 기록)', () => {
   it('다시 시작 패치는 결과 id 를 비운다 (새 판은 새 결과 페이지)', () => {
     expect(RESET_ROOM_PATCH.result_id).toBeNull();
     expect(planReset(['a'], null).roomPatch.result_id).toBeNull();
+  });
+});
+
+describe('normalizeName / isNameTaken', () => {
+  it('공백 정리 + 소문자', () => {
+    expect(normalizeName(' 지호 ')).toBe('지호');
+    expect(normalizeName('JiHo')).toBe('jiho');
+    expect(normalizeName('a \t  b')).toBe('a b');
+    expect(normalizeName('   ')).toBe('');
+  });
+  it('내 행은 제외하고 다른 사람과 겹치면 true', () => {
+    const ps = [{ id: 'a', name: '지호' }, { id: 'b', name: 'Jo  Ann' }];
+    expect(isNameTaken(' 지호 ', ps, 'b')).toBe(true);
+    expect(isNameTaken('jo ann', ps, 'a')).toBe(true);
+    expect(isNameTaken('지호', ps, 'a')).toBe(false);
+    expect(isNameTaken('다른', ps, 'a')).toBe(false);
+    expect(isNameTaken('  ', ps, 'a')).toBe(false);
   });
 });

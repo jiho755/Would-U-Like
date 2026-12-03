@@ -1,5 +1,5 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
-import { generateRoomCode, cleanName, planReset } from '../game/logic';
+import { generateRoomCode, cleanName, planReset, isNameTaken, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
@@ -25,6 +25,14 @@ function mapError(e: NonNullable<PgError>): ApiError {
     case 'PGRST116': return new ApiError('not_found', e.message);
     default: return new ApiError('network', e.message);
   }
+}
+
+/** players 쓰기 오류: 닉네임 유니크 인덱스 위반이면 duplicate (기본키 충돌 등 다른 23505는 기존 매핑) */
+function mapPlayerWriteError(e: NonNullable<PgError>): ApiError {
+  if (e.code === '23505' && e.message.includes('players_room_name_unique')) {
+    return new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
+  }
+  return mapError(e);
 }
 
 export class SupabaseApi implements GameApi {
@@ -150,11 +158,18 @@ export class SupabaseApi implements GameApi {
     const { data: existing, error: e1 } = await this.sb
       .from('players').select('room_code,id,name,score').eq('room_code', code).eq('id', uid).maybeSingle();
     if (e1) throw mapError(e1);
+    // 같은 방의 다른 사람 닉네임과 겹치는지 먼저 확인 (볼 수 있을 때만; 최종 보장은 유니크 인덱스)
+    const { data: others, error: e2 } = await this.sb
+      .from('players').select('id,name').eq('room_code', code).neq('id', uid);
+    if (e2) throw mapError(e2);
+    if (isNameTaken(name, (others ?? []) as { id: string; name: string }[], uid)) {
+      throw new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
+    }
     if (existing) {
       // players_update_self: 이름 바꾸기
       if ((existing as Player).name !== name) {
         const { error } = await this.sb.from('players').update({ name }).eq('room_code', code).eq('id', uid);
-        if (error) throw mapError(error);
+        if (error) throw mapPlayerWriteError(error);
         this.sendGame(code, 'players', {});
       }
       return { ...(existing as Player), name };
@@ -162,7 +177,7 @@ export class SupabaseApi implements GameApi {
     // players_insert: id = auth.uid() 이고 방이 lobby일 때만
     if (room.status !== 'lobby') throw new ApiError('forbidden', '이미 시작된 방이에요');
     const { error } = await this.sb.from('players').insert({ room_code: code, id: uid, name });
-    if (error) throw mapError(error);
+    if (error) throw mapPlayerWriteError(error);
     this.sendGame(code, 'players', {});
     return { room_code: code, id: uid, name, score: 0 };
   }

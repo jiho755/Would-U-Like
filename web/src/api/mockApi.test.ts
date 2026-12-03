@@ -152,3 +152,43 @@ describe('MockApi results', () => {
     expect(await host.getResult(id)).toEqual(snap);
   });
 });
+
+describe('MockApi.joinRoom 닉네임 중복', () => {
+  const setup = async () => {
+    const host = await newApi('host');
+    const room = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const a = await newApi('a');
+    await a.joinRoom(room.code, 'JiHo');
+    return { room, a };
+  };
+  const dup = (p: Promise<unknown>) => expect(p).rejects.toMatchObject({ code: 'duplicate' });
+
+  it('같은 이름/공백/대소문자 차이는 거절', async () => {
+    const { room } = await setup();
+    const b = await newApi('b');
+    await dup(b.joinRoom(room.code, 'JiHo'));
+    await dup(b.joinRoom(room.code, '  jiho '));
+    await dup(b.joinRoom(room.code, 'JIHO'));
+    const c = await newApi('c');
+    await c.joinRoom(room.code, 'Jo  Ann');
+    await dup(b.joinRoom(room.code, ' jo ann'));
+    expect((await b.joinRoom(room.code, '다른이름')).name).toBe('다른이름');
+  });
+
+  it('같은 uid 는 자기 이름을 다시 쓰거나 대소문자만 바꿔도 된다', async () => {
+    const { room, a } = await setup();
+    expect((await a.joinRoom(room.code, 'JiHo')).name).toBe('JiHo');
+    expect((await a.joinRoom(room.code, ' jiho ')).name).toBe('jiho');
+  });
+
+  it('남의 이름으로 바꾸기는 거절, 다른 방이면 허용', async () => {
+    const { room, a } = await setup();
+    const b = await newApi('b');
+    await b.joinRoom(room.code, '나');
+    await dup(b.joinRoom(room.code, 'jiho'));
+    expect((await a.listPlayers(room.code)).find((p) => p.id === 'b')?.name).toBe('나');
+    const host = await newApi('host2');
+    const other = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    expect((await b.joinRoom(other.code, 'JiHo')).name).toBe('JiHo');
+  });
+});
