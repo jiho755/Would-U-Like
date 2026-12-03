@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import { startUpdateCheck } from './updateCheck';
 import { ensureApi } from './api';
+import { installAudioUnlock } from './sfx';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -13,6 +14,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </HashRouter>
   </React.StrictMode>,
 );
+
+// iOS 등에서 첫 터치에 오디오를 깨운다 (소리는 이후에 필요할 때 합성)
+installAudioUnlock();
 
 // 첫 화면 렌더와 병렬로 API 청크를 받기 시작 (렌더를 막지 않는다)
 void ensureApi().catch(() => {});

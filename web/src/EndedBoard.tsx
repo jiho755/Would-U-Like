@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Awards, PlayerAward } from './game/awards';
+import { CountUp } from './fx';
 import { APP_NAME } from './brand';
 import type { SaveResult } from './saveImage';
 import { shareResult } from './share';
@@ -19,11 +21,11 @@ export const WinnerCard = memo(function WinnerCard({ awards }: { awards: Awards 
 export const AwardRanking = memo(function AwardRanking({ awards, meId }: { awards: Awards; meId?: string | null }) {
   return (
     <ol className="ranking award-ranking" data-testid="ranking">
-      {awards.players.map((p) => (
-        <li key={p.playerId} className={p.playerId === meId ? 'me' : undefined} data-rank={p.rank} data-testid={`rank-${p.name}`}>
+      {awards.players.map((p, i) => (
+        <li key={p.playerId} className={p.playerId === meId ? 'me' : undefined} style={{ '--i': i } as CSSProperties} data-rank={p.rank} data-testid={`rank-${p.name}`}>
           <span className={`rank${p.rank <= 3 ? ` r${p.rank}` : ''}`}>{p.rank}등</span>
           <span className="rank-name">{p.name}</span>
-          <strong className="rank-score">{p.score}점</strong>
+          <strong className="rank-score"><CountUp from={0} to={p.score} />점</strong>
         </li>
       ))}
     </ol>

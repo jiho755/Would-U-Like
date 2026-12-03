@@ -11,6 +11,9 @@ import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
 import { HomeButton } from '../ConfirmHome';
 import { shareInvite } from '../share';
+import { Cue, EndFx } from '../fx';
+import { playSfx } from '../sfx';
+import { SoundToggle } from '../SoundToggle';
 import { WaitCards } from '../WaitCards';
 
 export default function Join() {
@@ -125,6 +128,7 @@ export default function Join() {
   };
 
   const submit = (choice: Choice) => {
+    playSfx('tap', 'player');
     let needRead = false;
     return run(async () => {
       try {
@@ -207,8 +211,9 @@ export default function Join() {
     body = (
       <div className="stack center">
         <WaitCards />
+        {isTarget && <Cue trigger={`target-${room.target_index}`} vibrate="target" role="player" />}
         <p className="muted">이번 주인공은</p>
-        <h1 className="huge">{isTarget ? '바로 나!' : target?.name}</h1>
+        <h1 className="huge pop-bounce" key={room.target_index}>{isTarget ? '바로 나!' : target?.name}</h1>
         <p className="lead">{isTarget ? '곧 질문이 나와요. 이 순간만은 솔직해지기!' : '잠시 후 질문이 나와요'}</p>
       </div>
     );
@@ -249,8 +254,10 @@ export default function Join() {
     else if (!mine) verdict = <h1>이번엔 못 냈어요</h1>;
     else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">맞았어요!</h1>;
     else verdict = <h1 className="bad" data-testid="verdict">틀렸어요</h1>;
+    const cue = !isTarget && mine && (revealSettled || answers.length > 1) ? (result.correct.includes(myId!) ? 'correct' : 'wrong') : null;
     body = (
       <div className="stack center">
+        {cue && <Cue trigger={`${key}-${cue}`} sfx={cue} vibrate={cue} role="player" />}
         {verdict}
         <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점</p>
         <p className="muted">{room.status === 'talk' ? '이야기 타임! 공용 화면을 봐주세요' : '공용 화면을 봐주세요'}</p>
@@ -261,6 +268,7 @@ export default function Join() {
     body = (
       <div className="stack center ended">
         <h1>게임 끝!</h1>
+        {awards && <EndFx celebrate={awards.winnerIds.includes(me.id)} role="player" />}
         <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점{mine ? ` (${mine.rank}등)` : ''}</p>
         {mine && <MyAward me={mine} />}
         {awards && <WinnerCard awards={awards} />}
@@ -284,6 +292,7 @@ export default function Join() {
           beforeLeave={me && room.status === 'lobby' ? () => getApi().removePlayer(code, me.id) : undefined}
         />
         <span>방 {code}{me ? ` · ${me.name}` : ''}</span>
+        <SoundToggle role="player" />
       </header>
       {body}
       {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}

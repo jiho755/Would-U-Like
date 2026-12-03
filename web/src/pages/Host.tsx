@@ -1,4 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { fireConfetti, prefersReducedMotion } from '../confetti';
+import { Cue, CountUp, EndFx } from '../fx';
+import { playSfx, stopSfx } from '../sfx';
+import { SoundToggle } from '../SoundToggle';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getApi } from '../api';
 import {
@@ -17,6 +21,9 @@ import { computeAwards } from '../game/awards';
 import { WaitCards } from '../WaitCards';
 import { AwardRanking, Highlights, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
 import { useResultCreation } from '../useResultCreation';
+
+/** 공개 버튼을 누른 뒤 카드가 흔들리며 뜸을 들이는 시간 (두 번째 탭으로 건너뛸 수 있다) */
+const SUSPENSE_MS = 1200;
 
 const loadUsed = (code: string): string[] => {
   try { return JSON.parse(localStorage.getItem(usedKey(code)) ?? '[]') as string[]; } catch { return []; }
@@ -88,6 +95,33 @@ export default function Host() {
   );
 
   useResultCreation(code, room, applyRoom);
+
+  // ---- 공개 서스펜스 (화면 연출만. 공개 신호/점수는 바로 보낸다) ----
+  const [suspense, setSuspense] = useState<{ t0: number; skipped: boolean } | null>(null);
+  const flipRef = useRef({ allCorrect: false });
+  const scoreBefore = useRef<Record<string, number> | undefined>(undefined);
+  useEffect(() => {
+    if (!suspense) return;
+    const end = () => { stopSfx('drumroll'); setSuspense(null); };
+    let timer: ReturnType<typeof setTimeout>;
+    if (status === 'reveal') {
+      const wait = suspense.skipped ? 0 : Math.max(0, SUSPENSE_MS - (Date.now() - suspense.t0));
+      timer = setTimeout(() => {
+        end();
+        playSfx('reveal', 'host');
+        if (flipRef.current.allCorrect) void fireConfetti('reveal');
+      }, wait);
+    } else {
+      timer = setTimeout(end, 4000); // 공개 신호가 안 오면(실패 등) 연출을 접는다
+    }
+    return () => clearTimeout(timer);
+  }, [suspense, status]);
+  useEffect(() => () => stopSfx('drumroll'), []);
+  const skipSuspense = () => {
+    if (!suspense || suspense.skipped) return;
+    stopSfx('drumroll');
+    setSuspense({ ...suspense, skipped: true });
+  };
 
   const flashCopied = () => {
     setCopied(true);
@@ -178,7 +212,15 @@ export default function Host() {
   const targetId = room.target_order[room.target_index];
   const target = players.find((p) => p.id === targetId);
 
-  const reveal = () =>
+  const reveal = () => {
+    // 연출: 드럼롤 + 카드 흔들림 (모션 줄이기면 뜸 없이 바로). 아래 데이터 흐름은 그대로 즉시 진행한다
+    const reduced = prefersReducedMotion();
+    scoreBefore.current = Object.fromEntries(players.map((p) => [p.id, p.score]));
+    if (!reduced) playSfx('drumroll', 'host');
+    setSuspense({ t0: Date.now(), skipped: reduced });
+    return doReveal();
+  };
+  const doReveal = () =>
     run(async () => {
       const api = getApi();
       // 한 번 읽은 전체 답으로 대상자 답 확인과 총점 계산을 함께 한다 (방장은 전부 보인다)
@@ -205,6 +247,8 @@ export default function Host() {
     });
 
   const result = scoreRound(targetId ?? '', playerIds, answers);
+  flipRef.current.allCorrect = result.wrong.length === 0 && result.correct.length > 0;
+  const suspended = !!suspense && room.status === 'reveal';
   const submittedIds = new Set(answers.map((a) => a.player_id));
   // 오프라인 참여자는 기다리지 않는다 (대상자는 예외: 반드시 제출해야 함)
   const required = new Set(requiredSubmitters(targetId ?? '', playerIds, offline));
@@ -302,7 +346,8 @@ export default function Host() {
       <div className="center-col">
         <WaitCards />
         <p className="muted">이번 주인공은</p>
-        <h1 className="giant" data-testid="intro-target">{target?.name ?? '?'}!</h1>
+        <Cue trigger={`intro-${room.target_index}`} sfx="deal" role="host" />
+        <h1 className="giant pop-bounce" key={room.target_index} data-testid="intro-target">{target?.name ?? '?'}!</h1>
         {targetGoneBanner}
         <button className="btn primary huge-btn" disabled={busy} onClick={() => void run(() => beginChoosing(room.target_index, 0, room))} data-testid="show-question">
           질문 보기
@@ -314,10 +359,11 @@ export default function Host() {
     const canForce = !everyone && elapsed >= REVEAL_WAIT_SEC && targetDone;
     body = (
       <div className="center-col">
+        <Cue trigger={`deal-${key}`} sfx="deal" role="host" />
         <p className="muted">{target?.name}의 선택은?</p>
         {targetGoneBanner}
         {question && (
-          <div className="ab">
+          <div className={`ab${suspense ? ' suspense' : ''}`}>
             <div className="ab-item a"><span className="tag">A</span>{question.a}</div>
             <div className="ab-item b"><span className="tag">B</span>{question.b}</div>
           </div>
@@ -351,15 +397,15 @@ export default function Host() {
   } else if (room.status === 'reveal' || room.status === 'talk') {
     const talk = room.status === 'talk';
     body = (
-      <div className={`center-col reveal-col${talk ? ' is-talk' : ''}`}>
+      <div className={`center-col reveal-col${talk ? ' is-talk' : ''}${suspended ? ' is-suspense' : ''}`}>
         {targetGoneBanner}
         <p className="muted">{target?.name}의 선택</p>
         <div className="reveal-main">
         {question && (
           <>
-            <div className="ab">
-              <div className={`ab-item a ${result.targetChoice === 'A' ? 'picked' : 'dim'}`}><span className="tag">A</span>{question.a}</div>
-              <div className={`ab-item b ${result.targetChoice === 'B' ? 'picked' : 'dim'}`}><span className="tag">B</span>{question.b}</div>
+            <div className={`ab${suspended ? ' suspense' : ''}`}>
+              <div className={`ab-item a ${suspended ? '' : result.targetChoice === 'A' ? 'picked' : 'dim'}`}><span className="tag">A</span>{question.a}</div>
+              <div className={`ab-item b ${suspended ? '' : result.targetChoice === 'B' ? 'picked' : 'dim'}`}><span className="tag">B</span>{question.b}</div>
             </div>
           </>
         )}
@@ -384,7 +430,7 @@ export default function Host() {
             <p className="bigtext">{question.followTarget}</p>
           </div>
         )}
-        <Scoreboard players={players} />
+        <Scoreboard players={players} from={scoreBefore.current} animate={!suspended} />
         {talk ? (
           <button className="btn primary huge-btn" disabled={busy} onClick={() => void next()} data-testid="next">{nextLabel}</button>
         ) : (
@@ -396,6 +442,7 @@ export default function Host() {
     body = (
       <div className="center-col ended">
         <h1 className="ended-title">게임 끝!</h1>
+        {awards && <EndFx celebrate={awards.winnerNames.length > 0} role="host" />}
         {awards && <WinnerCard awards={awards} />}
         {awards && <AwardRanking awards={awards} />}
         {awards && <Highlights awards={awards} />}
@@ -412,7 +459,7 @@ export default function Host() {
   }
 
   return (
-    <main className="page host" data-testid="host-page">
+    <main className="page host" data-testid="host-page" onClickCapture={skipSuspense}>
       <header className="host-head">
         <div className="head-left">
           <HomeButton
@@ -429,6 +476,7 @@ export default function Host() {
           </button>
         </div>
         <span className="code-chip">방 코드 <strong>{code}</strong></span>
+        <SoundToggle role="host" />
         {room.status !== 'lobby' && room.status !== 'ended' && (
           <span className="head-progress">
             질문 {room.q_index + 1}/{room.per_target} · 주인공 {room.target_index + 1}/{room.target_order.length}
@@ -465,11 +513,11 @@ export default function Host() {
   );
 }
 
-const Scoreboard = memo(function Scoreboard({ players }: { players: { id: string; name: string; score: number }[] }) {
+const Scoreboard = memo(function Scoreboard({ players, from, animate }: { players: { id: string; name: string; score: number }[]; from?: Record<string, number>; animate: boolean }) {
   return (
     <ul className="scoreboard" data-testid="scoreboard">
       {players.map((p) => (
-        <li key={p.id} data-testid={`score-${p.name}`}>{p.name} <strong>{p.score}</strong></li>
+        <li key={p.id} data-testid={`score-${p.name}`}>{p.name} <strong><CountUp from={from?.[p.id]} to={p.score} animate={animate} /></strong></li>
       ))}
     </ul>
   );

@@ -38,6 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 진동 효과(navigator.vibrate): 정답/오답/주인공 알림. 추가 후 APK 재빌드 필요 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 갤러리 저장: Android 9 이하에서만 필요 (10+ 는 MediaStore 로 권한 없이 저장) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 </manifest>

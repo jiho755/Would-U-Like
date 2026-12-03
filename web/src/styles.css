@@ -252,6 +252,9 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 @keyframes flip-in { from { transform: perspective(900px) translateY(0) rotateY(90deg) scale(.9); opacity: .4; } to { transform: perspective(900px) translateY(var(--lift)) rotateY(0) scale(1); opacity: 1; } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes pop-in { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateY(var(--lift)) rotate(var(--tilt)) translateX(0); } 25% { transform: translateY(var(--lift)) rotate(calc(var(--tilt) - 1.4deg)) translateX(-4px); } 75% { transform: translateY(var(--lift)) rotate(calc(var(--tilt) + 1.4deg)) translateX(4px); } }
+@keyframes pop-bounce { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.16); opacity: 1; } 75% { transform: scale(.94); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes row-in { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -352,3 +355,15 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 
 /* 화면 덩어리를 받는 동안의 자리표시: 높이만 잡아 레이아웃 이동 없음 */
 .route-fallback { justify-content: center; align-items: center; }
+
+/* ── 게임 느낌: 서스펜스/등장/숫자 ── */
+.ab.suspense .ab-item { animation: shake .13s linear infinite; }
+.reveal-col.is-suspense .wrong-board, .reveal-col.is-suspense .scoreboard { visibility: hidden; }
+.pop-bounce { animation: pop-bounce .62s cubic-bezier(.22, 1, .36, 1) backwards; }
+.award-ranking li { animation: row-in .42s ease-out backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.scoreboard li strong, .award-ranking .rank-score, .my-score { font-variant-numeric: tabular-nums; }
+.sfx-pill { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: .3em .9em .3em .7em; font-size: 14px; font-weight: 800; border: 0; border-radius: 999px; background: var(--panel); color: var(--gold); cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 var(--panel-edge), inset 0 1px 0 rgba(255, 255, 255, .1); transition: transform .08s ease; }
+.sfx-pill:active { transform: translateY(2px); }
+.sfx-pill.is-off { color: var(--ink-3); }
+.host-head .sfx-pill { margin-left: 8px; }
+.room-tag .sfx-pill { margin-left: auto; }
