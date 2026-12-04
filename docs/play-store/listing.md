@@ -59,8 +59,8 @@
 
 ## 연락처
 - 이메일: `zihocoffice@gmail.com` (필수, 공개됨)
-- 웹사이트(선택): https://jiho755.github.io/Would-U-Like/
-- 개인정보처리방침 URL: https://jiho755.github.io/Would-U-Like/privacy.html
+- 웹사이트(선택): https://jiho755.github.io/nipickneapick_01/
+- 개인정보처리방침 URL: https://jiho755.github.io/nipickneapick_01/privacy.html
 
 ## 그래픽
 - 앱 아이콘 512×512: `design/icon/play-store-512.png`

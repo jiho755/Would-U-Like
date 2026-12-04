@@ -6,7 +6,7 @@
    - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`: `/home/claude/secure/nipick-upload.txt` 의 비밀번호
    - `ANDROID_KEY_ALIAS`: `upload`
    - 키스토어 파일은 안전한 곳(비밀번호 관리자 등)에 백업. 잃어버리면 업로드 키 재설정을 Play에 요청해야 함.
-2. `web/public/privacy.html` 과 `docs/play-store/*.md` 의 `zihocoffice@gmail.com` 을 실제 이메일로 바꾸고 push → GitHub Pages 배포 후 https://jiho755.github.io/Would-U-Like/privacy.html 이 열리는지 확인.
+2. `web/public/privacy.html` 과 `docs/play-store/*.md` 의 `zihocoffice@gmail.com` 을 실제 이메일로 바꾸고 push → GitHub Pages 배포 후 https://jiho755.github.io/nipickneapick_01/privacy.html 이 열리는지 확인.
 3. GitHub Actions > "Build Android release AAB" > Run workflow → 끝나면 Artifacts 의 `nipicknaepick-release-aab` 에서 `.aab` 다운로드. (태그 `v1.0.0` 을 push해도 실행되고 Release 에 첨부됨)
 
 Play Console
@@ -14,7 +14,7 @@ Play Console
    - 패키지명은 첫 AAB 업로드 때 `com.zihozium.nipicknaepick` 로 확정됨.
 5. 설정 > 앱 무결성(Play 앱 서명): "Google에서 앱 서명 관리"(기본값) 유지 → 우리 키는 "업로드 키"가 됨.
 6. 대시보드의 "앱 설정" 항목을 채움
-   - 개인정보처리방침: https://jiho755.github.io/Would-U-Like/privacy.html
+   - 개인정보처리방침: https://jiho755.github.io/nipickneapick_01/privacy.html
    - 앱 액세스: 로그인 필요 없음(모든 기능 이용 가능). 단 게임은 2명 이상 필요하다고 설명란에 "링크로 두 기기에서 참여" 정도 적어도 좋음.
    - 광고: 아니요
    - 콘텐츠 등급: `content-rating.md` 대로

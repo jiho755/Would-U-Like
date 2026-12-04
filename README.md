@@ -50,11 +50,11 @@ UI는 `GameApi` 인터페이스만 쓰고, 구현은 `SupabaseApi`(실서비스)
 
 ## 안드로이드 앱
 
-방을 만드는 사람은 이 앱을 쓸 수 있고, **참여자는 앱 설치 없이 웹 링크/QR**(https://jiho755.github.io/Would-U-Like/)로 들어옵니다.
+방을 만드는 사람은 이 앱을 쓸 수 있고, **참여자는 앱 설치 없이 웹 링크/QR**(https://jiho755.github.io/nipickneapick_01/)로 들어옵니다.
 앱은 `web/`을 Capacitor로 감싼 것이며 (`web/android`), 앱 안에서 만드는 공유 링크·QR은 항상 `VITE_PUBLIC_WEB_URL`(기본 위 주소) 기준입니다.
 
 ### APK 받는 법
-1. 폰에서 https://github.com/jiho755/Would-U-Like/releases/tag/android-debug 를 연다. (main에 web/ 변경이 푸시될 때마다 갱신되는 prerelease)
+1. 폰에서 https://github.com/jiho755/nipickneapick_01/releases/tag/android-debug 를 연다. (main에 web/ 변경이 푸시될 때마다 갱신되는 prerelease)
 2. `wouldulike-debug.apk`를 내려받아 연다. (Actions 탭의 실행 결과 Artifacts `wouldulike-debug-apk`에서도 받을 수 있음)
 3. '출처를 알 수 없는 앱' 설치 허용 안내가 뜨면, 사용 중인 브라우저/파일 앱에 대해 이번 설치를 허용한다. (설정 > 앱 > 특별한 앱 액세스 > 알 수 없는 앱 설치)
 4. 디버그 서명 앱이라 Play 보호 경고가 나올 수 있다. '그래도 설치'를 선택한다.

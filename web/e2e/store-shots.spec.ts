@@ -28,7 +28,7 @@ test('store shots', async ({ context }) => {
   await expect(host.getByTestId('player-list')).toContainText('서연');
   await host.getByTestId('per-target-select').selectOption('1');
   // 스크린샷에는 개발용 localhost 주소 대신 실제 공개 주소를 보여 준다 (표시 문구만 바꿈)
-  await host.getByTestId('join-url').evaluate((el, c) => { el.textContent = `https://jiho755.github.io/Would-U-Like/#/j/${c}`; }, code);
+  await host.getByTestId('join-url').evaluate((el, c) => { el.textContent = `https://jiho755.github.io/nipickneapick_01/#/j/${c}`; }, code);
   await shot(host, '1-lobby');
 
   await host.getByTestId('start-game').click();

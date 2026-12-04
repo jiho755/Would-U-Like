@@ -23,7 +23,7 @@ describe('joinUrl (네이티브 앱)', () => {
   it('localhost 대신 공개 웹 주소 기준, mock 쿼리 무시', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     expect(joinUrl('ABCD', { origin: 'https://localhost', pathname: '/', search: '?mock=1' })).toBe(
-      'https://jiho755.github.io/Would-U-Like/#/j/ABCD',
+      'https://jiho755.github.io/nipickneapick_01/#/j/ABCD',
     );
   });
 });
@@ -95,7 +95,7 @@ describe('shareInvite (네이티브 앱)', () => {
     const spy = shareMock.mockResolvedValue({});
     vi.stubGlobal('navigator', {});
     expect(await shareInvite('ABCD')).toBe('shared');
-    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/Would-U-Like/#/j/ABCD' }));
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/nipickneapick_01/#/j/ABCD' }));
   });
   it('공유 시트를 닫으면 조용히 무시', async () => {
     native();
@@ -115,7 +115,7 @@ describe('resultUrl', () => {
   });
   it('네이티브: 공개 웹 주소', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
-    expect(resultUrl('abc', { origin: 'https://localhost', pathname: '/', search: '' })).toBe('https://jiho755.github.io/Would-U-Like/#/r/abc');
+    expect(resultUrl('abc', { origin: 'https://localhost', pathname: '/', search: '' })).toBe('https://jiho755.github.io/nipickneapick_01/#/r/abc');
   });
 });
 
@@ -134,9 +134,9 @@ describe('tvUrl / shareTv', () => {
     setLoc();
     shareMock.mockReset();
     shareMock.mockResolvedValue(undefined);
-    expect(tvUrl('ABCD', 'k3y')).toBe('https://jiho755.github.io/Would-U-Like/#/tv/ABCD?k=k3y');
+    expect(tvUrl('ABCD', 'k3y')).toBe('https://jiho755.github.io/nipickneapick_01/#/tv/ABCD?k=k3y');
     expect(await shareTv('ABCD', 'k3y')).toBe('shared');
-    expect(shareMock).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/Would-U-Like/#/tv/ABCD?k=k3y' }));
+    expect(shareMock).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/nipickneapick_01/#/tv/ABCD?k=k3y' }));
     vi.unstubAllGlobals();
   });
 });
@@ -179,7 +179,7 @@ describe('shareResult', () => {
     expect(await shareResult('abc', winner)).toBe('shared');
     expect(shareMock).toHaveBeenCalledWith({
       title: '니픽내픽', text: '니픽내픽 결과: 너 마음 제일 잘 아는 사람은 가나!',
-      url: 'https://jiho755.github.io/Would-U-Like/#/r/abc', dialogTitle: '결과 공유',
+      url: 'https://jiho755.github.io/nipickneapick_01/#/r/abc', dialogTitle: '결과 공유',
     });
   });
 });

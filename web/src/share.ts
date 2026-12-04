@@ -4,7 +4,7 @@ import { shareText, type ShareTextInput } from './game/resultSnapshot';
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
-export const DEFAULT_PUBLIC_WEB_URL = 'https://jiho755.github.io/Would-U-Like/';
+export const DEFAULT_PUBLIC_WEB_URL = 'https://jiho755.github.io/nipickneapick_01/';
 
 /** 참여자가 여는 공개 웹 주소. 앱(WebView)은 https://localhost 라서 이 주소를 대신 쓴다 */
 function publicWebUrl(): string {

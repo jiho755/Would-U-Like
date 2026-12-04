@@ -6,7 +6,7 @@ const html = (src: string) =>
 
 describe('extractEntryPath', () => {
   it('엔트리 스크립트 경로를 추출', () => {
-    expect(extractEntryPath(html('/Would-U-Like/assets/index-Ab1_-x.js'))).toBe('assets/index-Ab1_-x.js');
+    expect(extractEntryPath(html('/nipickneapick_01/assets/index-Ab1_-x.js'))).toBe('assets/index-Ab1_-x.js');
     expect(extractEntryPath(html('./assets/index-abc.js'))).toBe('assets/index-abc.js');
   });
   it('없으면 null', () => {

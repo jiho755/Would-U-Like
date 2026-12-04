@@ -22,7 +22,7 @@ jobs:
       # 공개용 값 (deploy.yml 과 동일). service_role/secret 키는 절대 넣지 않는다.
       VITE_SUPABASE_URL: https://jkhlttxlchclfjfjkadx.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_oqwsJH4h8zrnI8Yu--RAPw_1Qt6HRsp
-      VITE_PUBLIC_WEB_URL: https://jiho755.github.io/Would-U-Like/
+      VITE_PUBLIC_WEB_URL: https://jiho755.github.io/nipickneapick_01/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,7 +44,7 @@ jobs:
       # 출시 앱도 GitHub Pages 웹을 직접 불러온다: 웹 배포 후 앱 재시작만으로 업데이트
       - run: npx cap sync android
         env:
-          CAP_SERVER_URL: https://jiho755.github.io/Would-U-Like/
+          CAP_SERVER_URL: https://jiho755.github.io/nipickneapick_01/
       - name: Decode upload keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

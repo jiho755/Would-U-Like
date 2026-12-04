@@ -24,7 +24,7 @@ jobs:
       # 공개용 값 (.env.example 과 동일). service_role/secret 키는 절대 넣지 않는다.
       VITE_SUPABASE_URL: https://jkhlttxlchclfjfjkadx.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_oqwsJH4h8zrnI8Yu--RAPw_1Qt6HRsp
-      VITE_PUBLIC_WEB_URL: https://jiho755.github.io/Would-U-Like/
+      VITE_PUBLIC_WEB_URL: https://jiho755.github.io/nipickneapick_01/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
