@@ -1,19 +1,42 @@
-"""질문 데이터 형식 검사: python3 validate.py <questions_dir>"""
+"""질문 데이터 형식 검사: python3 scripts/validate.py <공개_dir> [<비공개_dir> ...]
+예: python3 scripts/validate.py data/questions data/private/questions
+공개 dir 하나만 주면 옆의 ../private/questions 가 있을 때 자동으로 함께 검사한다.
+유료 팩 원문은 data/private (gitignore) 에만 있으므로, 비공개 dir 가 없으면 유료 팩은 건너뛴다(경고)."""
 import json, sys, re, pathlib, collections, difflib
 
 EXPECTED = {"daily": 120, "friends": 120, "work": 121, "family": 120, "church": 120, "couple": 120}
 KEYS = {"id", "pack", "level", "a", "b", "followWrong", "followTarget"}
 BANNED = ["술", "섹시", "키스", "야한", "정치", "대통령", "자살", "죽어", "살인", "외모", "못생"]
 
-root = pathlib.Path(sys.argv[1])
+dirs = [pathlib.Path(a) for a in sys.argv[1:]]
+if not dirs:
+    sys.exit(__doc__)
+if len(dirs) == 1:
+    auto = dirs[0].parent / "private" / "questions"
+    if auto.is_dir():
+        dirs.append(auto)
+
+
+def locate(pack):
+    """그 팩의 ko 파일이 있는 dir (없으면 None)"""
+    for d in dirs:
+        if (d / f"{pack}.json").exists():
+            return d
+    return None
+
+
 errors, warns = [], []
 all_items = []
 
 for pack, n in EXPECTED.items():
-    f = root / f"{pack}.json"
-    if not f.exists():
-        errors.append(f"{pack}: 파일 없음")
+    root = locate(pack)
+    if root is None:
+        if pack != "daily" and len(dirs) == 1:
+            warns.append(f"{pack}: 비공개 dir 가 없어 검사 건너뜀")
+        else:
+            errors.append(f"{pack}: 파일 없음")
         continue
+    f = root / f"{pack}.json"
     data = json.loads(f.read_text(encoding="utf-8"))
     if len(data) != n:
         errors.append(f"{pack}: {len(data)}개 (기대 {n})")
@@ -45,13 +68,15 @@ for pack, n in EXPECTED.items():
 # ── 영어 번역 (data/questions/en/<팩>.json): 없으면 경고, 있으면 id/순서/키/한글/글자 수 검사 ──
 EN_KEYS = {"id", "a", "b", "followWrong", "followTarget"}
 HANGUL = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
-en_dir = root / "en"
 for pack in EXPECTED:
-    f = en_dir / f"{pack}.json"
+    root = locate(pack)
+    if root is None:
+        continue
+    f = root / "en" / f"{pack}.json"
     if not f.exists():
         warns.append(f"en/{pack}: 영어 파일 없음 (한국어로 대체됨)")
         continue
-    ko_data = json.loads((root / f"{pack}.json").read_text(encoding="utf-8")) if (root / f"{pack}.json").exists() else []
+    ko_data = json.loads((root / f"{pack}.json").read_text(encoding="utf-8"))
     en_data = json.loads(f.read_text(encoding="utf-8"))
     if len(en_data) != len(ko_data):
         errors.append(f"en/{pack}: {len(en_data)}개 (한국어 {len(ko_data)}개)")

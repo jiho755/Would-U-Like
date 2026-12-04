@@ -75,3 +75,61 @@ describe('SupabaseApi: 서버(0008)에 함수가 없을 때', () => {
     expect(await makeApi(() => ({ error: { code: '42501', message: 'x' } })).api.transferHost('ABCD', 'p').catch((e) => e.code)).toBe('forbidden');
   });
 });
+
+describe('SupabaseApi: 유료 팩 (0009)', () => {
+  it('getPack: p_pack/p_code/p_key 를 넘기고 결과를 그대로 돌려준다', async () => {
+    let args: unknown;
+    const rows = [{ id: 'friends-001', level: 1, ko: { a: 'a', b: 'b', followWrong: 'w', followTarget: 't' }, en: null }];
+    const { api } = makeApi((name, a) => { args = a; return name === 'get_pack' ? { data: rows } : {}; });
+    expect(await api.getPack('friends', { code: 'ABCD', key: 'k' })).toEqual(rows);
+    expect(args).toEqual({ p_pack: 'friends', p_code: 'ABCD', p_key: 'k' });
+    await api.getPack('friends');
+    expect(args).toEqual({ p_pack: 'friends', p_code: null, p_key: null });
+  });
+  it("getPack: 서버의 'pack_locked' 는 typed 오류로, 함수가 없으면(0009 전) 그것도 pack_locked", async () => {
+    const locked = makeApi(() => ({ error: { code: 'P0001', message: 'pack_locked' } }));
+    await expect(locked.api.getPack('work')).rejects.toMatchObject({ name: 'ApiError', code: 'pack_locked' });
+    const missing = makeApi(() => ({ error: { code: 'PGRST202', message: 'nf' } }));
+    await expect(missing.api.getPack('work')).rejects.toMatchObject({ code: 'pack_locked' });
+  });
+  it("방 팩 변경/생성이 'pack_locked' 로 거절되면 pack_locked (UPDATE/INSERT 모두 같은 매핑)", async () => {
+    const { api } = makeApi(() => ({}));
+    const sb = (api as unknown as { sb: { from: (t: string) => unknown } }).sb;
+    sb.from = () => {
+      const q: Record<string, unknown> = {};
+      q.update = () => q; q.insert = () => q; q.eq = () => q; q.select = () => q; q.single = async () => ({ data: null, error: { code: 'P0001', message: 'pack_locked' } });
+      q.then = (res: (v: unknown) => unknown) => res({ data: null, error: { code: 'P0001', message: 'pack_locked' } });
+      return q;
+    };
+    await expect(api.updateRoom('ABCD', { pack_id: 'work' })).rejects.toMatchObject({ code: 'pack_locked' });
+    await expect(api.createRoom({ pack_id: 'work', per_target: 3, level: 2 })).rejects.toMatchObject({ code: 'pack_locked' });
+  });
+  it('myPacks: 배열만 받고, 함수가 없으면 빈 배열', async () => {
+    expect(await makeApi(() => ({ data: ['friends', 'work'] })).api.myPacks()).toEqual(['friends', 'work']);
+    expect(await makeApi(() => ({ data: null })).api.myPacks()).toEqual([]);
+    expect(await makeApi(() => ({ error: { code: '42883', message: 'x' } })).api.myPacks()).toEqual([]);
+  });
+
+  function withFunctions(invoke: (name: string, opts: unknown) => Promise<{ data: unknown; error: unknown }>) {
+    const { api } = makeApi(() => ({}));
+    (api as unknown as { sb: { functions: unknown } }).sb.functions = { invoke };
+    return api;
+  }
+  const httpError = (status: number, body: unknown) => ({ message: 'non-2xx', context: new Response(JSON.stringify(body), { status }) });
+  it('verifyPurchase: ok / pending', async () => {
+    let seen: unknown;
+    const ok = withFunctions(async (name, opts) => { seen = [name, opts]; return { data: { status: 'ok', packs: ['work'] }, error: null }; });
+    expect(await ok.verifyPurchase('pack_work', 'tok')).toEqual({ status: 'ok', packs: ['work'] });
+    expect(seen).toEqual(['verify-purchase', { body: { productId: 'pack_work', purchaseToken: 'tok' } }]);
+    const pending = withFunctions(async () => ({ data: { status: 'pending' }, error: null }));
+    expect(await pending.verifyPurchase('pack_work', 'tok')).toEqual({ status: 'pending' });
+  });
+  it('verifyPurchase: 오류 JSON 을 typed 오류로 (not_configured / not_purchased / 그 밖)', async () => {
+    const run = (status: number, body: unknown) => withFunctions(async () => ({ data: null, error: httpError(status, body) })).verifyPurchase('pack_work', 't');
+    await expect(run(503, { error: 'not_configured' })).rejects.toMatchObject({ code: 'not_configured' });
+    await expect(run(402, { error: 'not_purchased' })).rejects.toMatchObject({ code: 'not_purchased' });
+    await expect(run(502, { error: 'google_error' })).rejects.toMatchObject({ code: 'verify_failed' });
+    const net = withFunctions(async () => ({ data: null, error: { message: 'Failed to fetch' } }));
+    await expect(net.verifyPurchase('pack_work', 't')).rejects.toMatchObject({ code: 'network' });
+  });
+});

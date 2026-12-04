@@ -31,7 +31,31 @@ export interface Room {
   display_key?: string;
   /** 방장 화면이 마지막으로 열려 있던 시각 (host_heartbeat, 마이그레이션 0008) */
   host_seen_at?: string | null;
+  /** 이 방에서 열린 유료 팩 (마이그레이션 0009, 서버가 관리한다. 방장이 바뀌어도 남는다). 그 전의 DB에서는 없다 */
+  unlocked_packs?: string[];
 }
+
+/** 질문 문구 한 벌 (get_pack 의 ko/en) */
+export interface RemoteQText {
+  a: string;
+  b: string;
+  followWrong: string;
+  followTarget: string;
+}
+/** get_pack 이 돌려주는 질문 한 개 (한국어 + 영어 번역) */
+export interface RemoteQ {
+  id: string;
+  level: number;
+  ko: RemoteQText;
+  en: RemoteQText | null;
+}
+/** get_pack 접근 근거: 방 코드(+ TV 는 display key) */
+export interface PackContext {
+  code?: string;
+  key?: string;
+}
+/** verify-purchase 결과 */
+export type VerifyResult = { status: 'ok'; packs: string[] } | { status: 'pending' };
 
 export interface Player {
   room_code: string;

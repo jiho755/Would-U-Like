@@ -4,9 +4,9 @@ import { ApiError, getApi } from '../api';
 import { cleanName, isNameTaken, normalizeRoomCode, roundKey, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
 import { AwardRanking, Highlights, MyAward, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
-import { PACK_IDS, getQuestion, levelLabel, packLabel } from '../game/questions';
+import { getQuestion, levelLabel } from '../game/questions';
 import { tNodes, tp, useLang, useT } from '../i18n';
-import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
+import { usePack, usePackContext, useQuestion, useRoomPacksReady } from '../usePacks';
 import type { Choice } from '../game/types';
 import { useRoomData } from '../useRoomData';
 import { useHostAway, useOfflinePlayers } from '../usePresence';
@@ -18,6 +18,7 @@ import { SoundToggle } from '../SoundToggle';
 import { WaitCards } from '../WaitCards';
 import { PlayerChips, Qr, QuestionCards, Scoreboard, TalkBox, WrongBoard } from '../RoundViews';
 import { HostBar } from '../HostBar';
+import { PackPicker } from '../PackPicker';
 import { useHostControls, useHostHeartbeat } from '../useHostControls';
 import { useRevealFx } from '../useRevealFx';
 import { useResultCreation } from '../useResultCreation';
@@ -31,6 +32,7 @@ export default function Join() {
   const lang = useLang();
   const code = normalizeRoomCode(useParams().code ?? '');
   const data = useRoomData(code);
+  usePackContext(code); // 유료 팩 질문은 이 방의 멤버로서 받는다 (get_pack)
   const { room, players, answers, submitted, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch, refreshSoon, addLocalAnswer, removeLocalAnswer, addLocalPlayer, holdReads, applyRoom } = data;
   // 홈에서 코드로 들어올 때 이미 이 방의 참여자임을 알았다면, 읽기가 끝나기 전에 이름 입력을 보여주지 않는다
   const knownMember = (useLocation().state as { member?: boolean } | null)?.member === true;
@@ -286,12 +288,7 @@ export default function Join() {
         />
         {isHost ? (
           <div className="settings">
-            <label>
-              {t('join.settingPack')}
-              <select value={room.pack_id} onChange={(e) => void controls.update({ pack_id: e.target.value })} data-testid="pack-select">
-                {PACK_IDS.map((id) => <option key={id} value={id}>{packLabel(id)}</option>)}
-              </select>
-            </label>
+            <PackPicker room={room} onPick={(id) => void controls.update({ pack_id: id })} />
             <label>
               {t('join.settingLevel')}
               <select value={room.level} onChange={(e) => void controls.update({ level: Number(e.target.value) })} data-testid="level-select">

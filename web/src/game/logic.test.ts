@@ -27,7 +27,8 @@ import {
   submissionState,
 } from './logic';
 import type { Player, Question } from './types';
-import { PACK_IDS, loadAllQuestions } from './questions';
+import { loadAllQuestions } from './questions';
+import { FREE_PACKS } from '../billing/catalog';
 
 const seq = (...vals: number[]) => {
   let i = 0;
@@ -114,10 +115,10 @@ describe('질문 뽑기', () => {
     expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0))!.id).toBe('d3');
     expect(pickQuestion(pool, { pack: 'daily', level: 3, usedIds: [] }, seq(0.99))!.id).toBe('d5');
   });
-  it('실제 질문 데이터: 모든 팩·모든 수위에서 그 수위 질문이 나온다', async () => {
+  it('번들 질문 데이터: 무료 팩의 모든 수위에서 그 수위 질문이 나온다', async () => {
     const ALL_QUESTIONS = await loadAllQuestions();
-    expect(PACK_IDS.length).toBeGreaterThanOrEqual(6);
-    for (const pack of PACK_IDS) {
+    expect(FREE_PACKS.length).toBeGreaterThanOrEqual(1);
+    for (const pack of FREE_PACKS) {
       for (const level of [1, 2, 3]) {
         const q = pickQuestion(ALL_QUESTIONS, { pack, level, usedIds: [] });
         expect(q, `${pack} ${level}`).not.toBeNull();

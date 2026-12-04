@@ -10,7 +10,7 @@ import { PlayerChips, Qr, QuestionCards, Scoreboard, TalkBox, WrongBoard } from 
 import { SoundToggle } from '../SoundToggle';
 import { joinUrl } from '../share';
 import { useKeepAwake } from '../keepAwake';
-import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
+import { usePack, usePackContext, useQuestion, useRoomPacksReady } from '../usePacks';
 import { useBoard } from '../useBoard';
 import { useRevealFx } from '../useRevealFx';
 import { WaitCards } from '../WaitCards';
@@ -26,6 +26,7 @@ export default function Tv() {
   const lang = useLang();
   const code = normalizeRoomCode(useParams().code ?? '');
   const key = useSearchParams()[0].get('k') ?? '';
+  usePackContext(code, key); // TV 는 display key 로 유료 팩 질문을 받는다 (get_pack)
   const { board, everLoaded, error, unsupported } = useBoard(code, key);
   const room = board?.room;
   const players = useMemo(() => board?.players ?? [], [board]);

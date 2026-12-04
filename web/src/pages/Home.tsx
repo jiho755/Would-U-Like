@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { ensureApi } from '../api';
 import { ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
-import { PACK_IDS, loadPack } from '../game/questions';
+import { PACK_IDS, loadPack, setPackContext } from '../game/questions';
 
 /** 방(폰) 화면과 API 구현 청크를 미리 받아 둔다 (이미 받았으면 아무 일도 안 한다). 실패해도 조용히 */
 function prefetchRoutes() {
@@ -105,6 +105,7 @@ export default function Home() {
         setError(t('home.roomNotFound', { code: c }));
         return;
       }
+      setPackContext({ code: c }); // 유료 팩이면 이 방 근거로 받는다 (입장 화면이 이어서 설정/해제)
       void loadPack(room.pack_id).catch(() => {}); // 질문이 나올 때 바로 보이게 미리
       member = players.some((p) => p.id === uid);
     } catch {

@@ -1,7 +1,8 @@
 import { generateRoomCode, cleanName, planReset, isNameTaken, totalScores, duplicateNameMessage } from '../game/logic';
 import { t } from '../i18n';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Board, Choice, Player, Room, RoomPatch, Status } from '../game/types';
+import type { Answer, Board, Choice, PackContext, Player, RemoteQ, Room, RoomPatch, Status, VerifyResult } from '../game/types';
+import { BUNDLE_PRODUCT, PAID_PACKS, isPaidPack, packsOf } from '../billing/catalog';
 import { hostAwayMs } from '../hostAway';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
@@ -27,7 +28,7 @@ type PresenceMsg = { t: 'hb' | 'leave' | 'ping'; code: string; id?: string };
  * 동기화되기 때문에 동시에 쓴 탭의 변경을 덮어쓰는 일이 생긴다. 행 단위 키는 쓰는 주체가
  * 겹치지 않아(답=본인, 방=방장) 이 문제를 피한다.
  */
-const rowKey = (kind: 'room' | 'player' | 'answer', ...parts: string[]) => `${PREFIX}${kind}:${parts.join(':')}`;
+const rowKey = (kind: 'room' | 'player' | 'answer' | 'purchase', ...parts: string[]) => `${PREFIX}${kind}:${parts.join(':')}`;
 
 function getRow<T>(key: string): T | null {
   const raw = localStorage.getItem(key);
@@ -46,6 +47,25 @@ function listRows<T>(prefix: string): T[] {
     }
   }
   return out;
+}
+
+/** verify-purchase 가 purchases 에 쓰는 행 (토큰이 기본키, 복원하면 user_id 가 바뀐다) */
+interface MockPurchase { purchase_token: string; product_id: string; user_id: string }
+
+/**
+ * 유료 팩 질문 흉내 (서버의 pack_questions 대신). 팩마다 30개, 수위 1~3 이 번갈아 나온다.
+ * 실제 질문 원문은 저장소에 없다 (Supabase 에만 있다).
+ */
+export function mockPackQuestions(pack: string): RemoteQ[] {
+  return Array.from({ length: 30 }, (_, i) => {
+    const n = String(i + 1).padStart(3, '0');
+    return {
+      id: `${pack}-${n}`,
+      level: (i % 3) + 1,
+      ko: { a: `${pack} ${n} 에이`, b: `${pack} ${n} 비`, followWrong: `${pack} ${n} 왜?`, followTarget: `${pack} ${n} 정말?` },
+      en: { a: `${pack} ${n} A`, b: `${pack} ${n} B`, followWrong: `${pack} ${n} why?`, followTarget: `${pack} ${n} really?` },
+    };
+  });
 }
 
 const STATUSES: Status[] = ['lobby', 'intro', 'choosing', 'reveal', 'talk', 'ended'];
@@ -171,6 +191,7 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     this.checkRoomValues(input);
+    const unlocked = this.guardPack(uid, input.pack_id, [], true); // rooms_pack_guard (INSERT)
     let code = generateRoomCode();
     for (let i = 0; i < 20 && this.room(code); i++) code = generateRoomCode();
     if (this.room(code)) throw new ApiError('conflict', t('err.codeFailed'));
@@ -188,6 +209,7 @@ export class MockApi implements GameApi {
       round_questions: {},
       display_key: randomKey(), // 0008: 기본값 replace(gen_random_uuid()::text, '-', '')
       host_seen_at: new Date().toISOString(),
+      unlocked_packs: unlocked, // 0009: 서버가 관리한다
     };
     this.writeRoom(room);
     this.notify(code, { kind: 'any' });
@@ -210,9 +232,69 @@ export class MockApi implements GameApi {
     const room = this.room(code);
     if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
     if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyUpdate')); // rooms_update
-    const updated = this.writeRoom({ ...room, ...patch });
+    // rooms_pack_guard (UPDATE): unlocked_packs 는 클라이언트가 못 바꾼다, 유료 팩으로 바꾸려면 보유/이미 열림이어야 한다
+    const { unlocked_packs: _ignored, ...clean } = patch as RoomPatch & { unlocked_packs?: string[] };
+    void _ignored;
+    const unlocked = clean.pack_id !== undefined && clean.pack_id !== room.pack_id
+      ? this.guardPack(uid, clean.pack_id, room.unlocked_packs ?? [], false)
+      : room.unlocked_packs ?? [];
+    const updated = this.writeRoom({ ...room, ...clean, unlocked_packs: unlocked });
     this.notify(code, { kind: 'room', room: updated });
     return updated;
+  }
+
+  // ── 유료 팩 (0009) ──
+  /** private.owned_packs(uid): purchases 에서 pack_all 이면 전부, 아니면 pack_<id> */
+  private ownedPacks(uid: string): string[] {
+    const owned = new Set<string>();
+    for (const p of listRows<MockPurchase>(rowKey('purchase', ''))) {
+      if (p.user_id === uid) for (const id of packsOf(p.product_id)) owned.add(id);
+    }
+    return PAID_PACKS.filter((id) => owned.has(id));
+  }
+
+  /** rooms_pack_guard: 유료 팩이고 아직 안 열렸으면, 보유 중일 때만 열고 아니면 pack_locked */
+  private guardPack(uid: string, pack: string, unlocked: string[], _insert: boolean): string[] {
+    void _insert;
+    if (!isPaidPack(pack) || unlocked.includes(pack)) return unlocked;
+    if (this.ownedPacks(uid).includes(pack)) return [...unlocked, pack];
+    throw new ApiError('pack_locked', t('err.packLocked'));
+  }
+
+  async myPacks(): Promise<string[]> {
+    await this.wait();
+    return this.ownedPacks(await this.getUserId());
+  }
+
+  /** get_pack RPC: 무료면 허용(원문은 서버에 없으니 빈 목록), 내가 산 팩, 또는 방에서 열린 팩 + (방 멤버 | display key) */
+  async getPack(pack: string, ctx?: PackContext): Promise<RemoteQ[]> {
+    await this.wait();
+    if (!isPaidPack(pack)) return [];
+    const uid = await this.getUserId();
+    let allowed = this.ownedPacks(uid).includes(pack);
+    if (!allowed && ctx?.code) {
+      const room = this.room(ctx.code);
+      if (room && (room.unlocked_packs ?? []).includes(pack)) {
+        allowed = this.isPlayer(ctx.code, uid) || room.host_id === uid || (!!ctx.key && ctx.key === room.display_key);
+      }
+    }
+    if (!allowed) throw new ApiError('pack_locked', t('err.packLocked'));
+    return mockPackQuestions(pack);
+  }
+
+  /**
+   * verify-purchase 흉내: 토큰이 'mock-' 로 시작해야 구매로 본다. 'mock-pending-' 은 승인 대기, 'mock-unconfigured-' 는 서버 설정 전.
+   * 구매 행은 토큰이 기본키라 복원하면 현재 사용자에게 다시 연결된다.
+   */
+  async verifyPurchase(productId: string, purchaseToken: string): Promise<VerifyResult> {
+    await this.wait();
+    const uid = await this.getUserId();
+    if (productId !== BUNDLE_PRODUCT && packsOf(productId).length === 0) throw new ApiError('verify_failed', t('pack.payError'));
+    if (purchaseToken.startsWith('mock-unconfigured-')) throw new ApiError('not_configured', t('pack.notConfigured'));
+    if (purchaseToken.startsWith('mock-pending-')) return { status: 'pending' };
+    if (!purchaseToken.startsWith('mock-')) throw new ApiError('not_purchased', t('pack.notPurchased'));
+    setRow(rowKey('purchase', purchaseToken), { purchase_token: purchaseToken, product_id: productId, user_id: uid } satisfies MockPurchase);
+    return { status: 'ok', packs: this.ownedPacks(uid) };
   }
 
   /**

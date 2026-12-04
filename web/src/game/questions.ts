@@ -1,28 +1,26 @@
-import type { Question } from './types';
+import type { PackContext, Question, RemoteQ } from './types';
 import { getLang, t, tIn, type Key, type Lang } from '../i18n';
+import { ensureApi } from '../api';
+import { ALL_PACKS, isFreePack, isPaidPack } from '../billing/catalog';
 
-// 저장소 루트의 data/questions/*.json 을 팩 단위 lazy 청크로 빌드한다 (복사본 없음).
+// 무료 팩(일상)은 저장소 루트의 data/questions/daily.json 을 앱 번들에 넣는다 (lazy 청크, 복사본 없음).
 // 팩 id = 파일 이름 = 질문 id 의 접두사 (예: daily-001 → daily)
-const loaders = import.meta.glob<Question[]>('../../../data/questions/*.json', { import: 'default' });
+// 유료 팩은 번들에 없다: 서버(get_pack)에서 받는다.
+const loaders = import.meta.glob<Question[]>('../../../data/questions/daily.json', { import: 'default' });
 
 // 영어 덮어쓰기: data/questions/en/<팩>.json = [{ id, a, b, followWrong, followTarget }] (pack/level 은 한국어 원본에서).
 // 파일이 없거나 읽기에 실패한 팩/질문은 한국어 원본 그대로 쓴다.
 export type QuestionOverlay = Pick<Question, 'id' | 'a' | 'b' | 'followWrong' | 'followTarget'>;
-const overlayLoaders = import.meta.glob<QuestionOverlay[]>('../../../data/questions/en/*.json', { import: 'default' });
+const overlayLoaders = import.meta.glob<QuestionOverlay[]>('../../../data/questions/en/daily.json', { import: 'default' });
 
 const fileId = (path: string) => path.slice(path.lastIndexOf('/') + 1).replace(/\.json$/, '');
 
-/** 팩 표시 순서 */
-const PACK_ORDER: readonly string[] = ['daily', 'friends', 'work', 'family', 'church', 'couple'];
-
-/** 데이터를 읽지 않고도 팩 목록을 안다 (표시 순서는 PACK_ORDER 순) */
-export const PACK_IDS: string[] = Object.keys(loaders)
-  .map(fileId)
-  .sort((a, b) => PACK_ORDER.indexOf(a) - PACK_ORDER.indexOf(b));
+/** 팩 목록 (표시 순서). 데이터를 읽지 않고도 안다 — catalog 상수 */
+export const PACK_IDS: string[] = [...ALL_PACKS];
 
 /** 팩 라벨 (현재 언어 또는 지정 언어, 모르는 팩은 id 그대로) */
 export const packLabel = (id: string, lang?: Lang): string => {
-  if (!PACK_ORDER.includes(id)) return id;
+  if (!PACK_IDS.includes(id)) return id;
   const key = `pack.${id}` as Key;
   return lang ? tIn(lang, key) : t(key);
 };
@@ -69,9 +67,51 @@ const store = (lang: Lang, packId: string, list: Question[]) => {
   listeners.forEach((l) => l());
 };
 
+// ---- 유료 팩 (서버) ----------------------------------------------------------
+
+let packContext: PackContext | null = null;
+/** 유료 팩을 받을 때 서버에 보여줄 근거: 방 코드 (+ TV 는 display key). Join/Tv 가 마운트 때 설정하고 떠날 때 null */
+export function setPackContext(ctx: PackContext | null): void {
+  packContext = ctx && (ctx.code || ctx.key) ? { code: ctx.code, key: ctx.key } : null;
+}
+export const getPackContext = (): PackContext | null => packContext;
+
+/** get_pack 결과 (한국어 + 영어 한 벌). 한 번 받으면 언어를 바꿔도 다시 받지 않는다 */
+const remoteCache = new Map<string, RemoteQ[]>();
+const remoteInflight = new Map<string, Promise<RemoteQ[]>>();
+
+function fetchRemote(packId: string): Promise<RemoteQ[]> {
+  const hit = remoteCache.get(packId);
+  if (hit) return Promise.resolve(hit);
+  const pending = remoteInflight.get(packId);
+  if (pending) return pending;
+  const p = (async () => {
+    const api = await ensureApi();
+    const rows = await api.getPack(packId, packContext ?? undefined); // 거절되면 ApiError('pack_locked') 로 reject (캐시하지 않는다)
+    remoteCache.set(packId, rows);
+    return rows;
+  })().finally(() => { remoteInflight.delete(packId); });
+  remoteInflight.set(packId, p);
+  return p;
+}
+
+const clampLevel = (n: number): 1 | 2 | 3 => (n === 1 || n === 3 ? n : 2);
+
+/** get_pack 행 → 한국어 질문 목록 + (영어면) 영어 덮어쓰기. 영어가 비었거나 없는 필드는 한국어 (순수) */
+export function remoteToQuestions(packId: string, rows: readonly RemoteQ[], lang: Lang): Question[] {
+  const base: Question[] = rows.map((r) => ({
+    id: r.id, pack: packId, level: clampLevel(r.level),
+    a: r.ko.a, b: r.ko.b, followWrong: r.ko.followWrong, followTarget: r.ko.followTarget,
+  }));
+  if (lang !== 'en') return base;
+  const overlay = rows.filter((r) => r.en).map((r) => ({ id: r.id, ...r.en! }));
+  return mergeOverlay(base, overlay);
+}
+
 /**
- * 팩을 읽는다 (기본: 현재 언어). 같은 팩을 동시에 여러 번 불러도 한 번만 받고, 이후에는 캐시. 없는 팩이면 빈 배열.
- * 영어는 한국어 원본 + en 덮어쓰기 파일 (없거나 실패하면 한국어).
+ * 팩을 읽는다 (기본: 현재 언어). 같은 팩을 동시에 여러 번 불러도 한 번만 받고, 이후에는 캐시. 모르는 팩이면 빈 배열.
+ * 무료 팩은 번들 + en 덮어쓰기 파일 (없거나 실패하면 한국어). 유료 팩은 서버(get_pack)에서 ko/en 을 한 번에 받아 언어별로 합성한다:
+ * 접근이 거절되면 ApiError('pack_locked') 로 reject.
  */
 export function loadPack(packId: string, lang: Lang = getLang()): Promise<Question[]> {
   const hit = cache.get(ck(lang, packId));
@@ -79,24 +119,34 @@ export function loadPack(packId: string, lang: Lang = getLang()): Promise<Questi
   const key = ck(lang, packId);
   const pending = inflight.get(key);
   if (pending) return pending;
-  const path = pathOf(packId);
-  if (!path) return Promise.resolve([]);
-  const p = (async () => {
-    let base = baseCache.get(packId);
-    if (!base) {
-      base = await loaders[path]();
-      baseCache.set(packId, base);
-    }
-    let list = base;
-    if (lang === 'en') {
-      const op = overlayPathOf(packId);
-      if (op) {
-        try { list = mergeOverlay(base, await overlayLoaders[op]()); } catch { list = base; }
+  let p: Promise<Question[]>;
+  if (isPaidPack(packId)) {
+    p = fetchRemote(packId).then((rows) => {
+      const list = remoteToQuestions(packId, rows, lang);
+      store(lang, packId, list);
+      return list;
+    });
+  } else {
+    const path = isFreePack(packId) ? pathOf(packId) : undefined;
+    if (!path) return Promise.resolve([]);
+    p = (async () => {
+      let base = baseCache.get(packId);
+      if (!base) {
+        base = await loaders[path]();
+        baseCache.set(packId, base);
       }
-    }
-    store(lang, packId, list);
-    return list;
-  })().finally(() => { inflight.delete(key); });
+      let list = base;
+      if (lang === 'en') {
+        const op = overlayPathOf(packId);
+        if (op) {
+          try { list = mergeOverlay(base, await overlayLoaders[op]()); } catch { list = base; }
+        }
+      }
+      store(lang, packId, list);
+      return list;
+    })();
+  }
+  p = p.finally(() => { inflight.delete(key); });
   inflight.set(key, p);
   return p;
 }
@@ -131,9 +181,9 @@ export function subscribePacks(fn: () => void): () => void {
   return () => { listeners.delete(fn); };
 }
 
-/** 테스트/도구용: 전체 질문. 실행 중 화면에서는 쓰지 않는다 */
+/** 테스트/도구용: 번들에 든 (무료) 팩의 전체 질문. 유료 팩은 서버에만 있다. 실행 중 화면에서는 쓰지 않는다 */
 export async function loadAllQuestions(lang: Lang = getLang()): Promise<Question[]> {
-  return (await Promise.all(PACK_IDS.map((id) => loadPack(id, lang)))).flat();
+  return (await Promise.all(PACK_IDS.filter(isFreePack).map((id) => loadPack(id, lang)))).flat();
 }
 
 /** 테스트용: 캐시 비우기 */
@@ -141,4 +191,7 @@ export function _resetPackCache(): void {
   cache.clear();
   baseCache.clear();
   inflight.clear();
+  remoteCache.clear();
+  remoteInflight.clear();
+  packContext = null;
 }

@@ -34,3 +34,8 @@ id는 "{pack}-{3자리 번호}" 001부터 연속.
 - 둘 다 고르기 싫은데 하나는 골라야 하는 딜레마(둘 다 손해, 둘 다 민망)가 좋다. 사회적으로 '정답'이 뻔한 질문은 매운맛이 아니다(누구나 착한 쪽을 고르니까).
 - 꼬리 질문도 맵게: 구체적인 경험·사람·순간을 콕 집어 묻는다. 단, 그 자리에 없는 특정인을 험담하게 만들거나 비밀을 폭로하게 강요하지는 않는다.
 - 여전히 금지: 선정성·성적 암시, 외모 비하, 혐오·차별, 정치, 범죄·폭력, 자해·죽음, 음주 강요. (스토어 연령 등급 유지)
+
+## 유료 팩 보관 (중요)
+- 저장소(`data/questions`)에는 무료 일상팩(daily ko/en)만 있다. 유료 5팩(friends, work, family, church, couple)의 원문은 Supabase `pack_questions` 테이블과 로컬 `data/private/questions/`(+`en/`)에만 있고, `data/private/`는 gitignore라 커밋되지 않는다. 백업을 따로 해 둘 것.
+- 유료 팩을 고친 뒤: `python3 scripts/validate.py data/questions data/private/questions`로 검사 → `python3 scripts/make-paid-seed.py data/private/questions > /tmp/seed.sql`로 upsert SQL 생성 → Supabase에서 실행 (execute_sql 등). 시드 SQL은 커밋하지 않는다.
+- 일상팩을 고치면 기존대로 `data/questions`를 수정하고 앱을 다시 빌드한다.

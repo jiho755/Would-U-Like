@@ -6,6 +6,7 @@ import './styles.css';
 import { startUpdateCheck } from './updateCheck';
 import { ensureApi } from './api';
 import { installAudioUnlock } from './sfx';
+import { startupRestore } from './billing/billing';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -23,6 +24,9 @@ installAudioUnlock();
 
 // 첫 화면 렌더와 병렬로 API 청크를 받기 시작 (렌더를 막지 않는다)
 void ensureApi().catch(() => {});
+
+// 네이티브 앱이면 시작할 때 한 번 조용히 구매를 복원한다 (재설치/새 익명 계정). 웹/mock 은 아무것도 안 한다
+void startupRestore().catch(() => {});
 
 // 렌더 이후 비동기로 새 배포 여부 확인 (렌더를 막지 않음)
 startUpdateCheck();

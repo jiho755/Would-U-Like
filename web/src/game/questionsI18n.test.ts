@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { computeAwards } from './awards';
 import {
-  PACK_IDS, _resetPackCache, getPackSync, getQuestion, getQuestionAsync, levelLabel, loadPack, mergeOverlay, packLabel,
+  _resetPackCache, getPackSync, getQuestion, getQuestionAsync, levelLabel, loadPack, mergeOverlay, packLabel,
 } from './questions';
 import { buildResultSnapshot, localizeSnapshot } from './resultSnapshot';
 import type { Answer, Player, Question } from './types';
 import { _resetLang, setLang } from '../i18n';
+import { FREE_PACKS } from '../billing/catalog';
+
+// 유료 팩은 서버에서만 받는다 (questions.test.ts 에서 확인). 여기서는 번들에 든 무료 팩만 쓴다.
+vi.mock('../api', () => ({ ensureApi: async () => { throw new Error('no api in this test'); } }));
 
 beforeEach(() => {
   _resetPackCache();
@@ -37,7 +41,7 @@ describe('mergeOverlay (영어 덮어쓰기)', () => {
 
 describe('언어별 팩 로더', () => {
   it('영어 팩은 한국어와 id/순서/pack/level 이 같고 문구는 비어 있지 않다 (번역 파일이 없으면 한국어)', async () => {
-    for (const id of PACK_IDS) {
+    for (const id of FREE_PACKS) {
       const ko = await loadPack(id, 'ko');
       const en = await loadPack(id, 'en');
       expect(en.map((q) => q.id)).toEqual(ko.map((q) => q.id));
@@ -58,11 +62,11 @@ describe('언어별 팩 로더', () => {
   });
   it('현재 언어를 따른다 (기본값)', async () => {
     setLang('en');
-    const en = await loadPack('friends');
-    expect(getPackSync('friends')).toBe(en);
-    expect(getPackSync('friends', 'ko')).toBeNull();
+    const en = await loadPack('daily');
+    expect(getPackSync('daily')).toBe(en);
+    expect(getPackSync('daily', 'ko')).toBeNull();
     setLang('ko');
-    expect(getPackSync('friends')).toBeNull();
+    expect(getPackSync('daily')).toBeNull();
   });
   it('없는 팩은 빈 배열', async () => {
     expect(await loadPack('nope', 'en')).toEqual([]);

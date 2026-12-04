@@ -1,2 +1,5 @@
 *.jks
 *.keystore
+
+# 유료 질문 팩 원문 (Supabase에만 둔다)
+data/private/

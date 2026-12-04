@@ -1,5 +1,5 @@
 import type { ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Board, Choice, Player, Room, RoomPatch } from '../game/types';
+import type { Answer, Board, Choice, PackContext, Player, RemoteQ, Room, RoomPatch, VerifyResult } from '../game/types';
 
 export type ApiErrorCode =
   | 'not_found'   // 방/행이 없음
@@ -8,6 +8,10 @@ export type ApiErrorCode =
   | 'duplicate'   // 같은 방에 같은 닉네임이 있음
   | 'invalid'     // 체크 제약 위반 (이름 길이 등)
   | 'unsupported' // 서버에 필요한 함수가 아직 없음 (마이그레이션 0008 전)
+  | 'pack_locked' // 잠긴 유료 팩 (get_pack 거절, 방 팩 변경 거절)
+  | 'not_configured' // 결제 서버 설정 전 (verify-purchase 503)
+  | 'not_purchased' // Play 에서 구매 완료로 확인되지 않음
+  | 'verify_failed' // 구매 확인 중 그 밖의 오류
   | 'network';
 
 export class ApiError extends Error {
@@ -139,4 +143,17 @@ export interface GameApi {
    * 첫 동기화 전에는 호출하지 않는다(그동안은 모두 접속 중으로 본다). 반환값으로 해제.
    */
   watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void;
+
+  /** 내가 가진 유료 팩 id (RPC my_packs). 서버에 함수가 없으면 빈 배열 */
+  myPacks(): Promise<string[]>;
+  /**
+   * 유료 팩 질문 전체 (RPC get_pack): 한국어 + 영어. 내가 산 팩이거나, ctx 의 방에서 열린 팩이고
+   * (방 멤버이거나 key 가 그 방의 display_key) 일 때만. 아니면 ApiError('pack_locked').
+   */
+  getPack(pack: string, ctx?: PackContext): Promise<RemoteQ[]>;
+  /**
+   * Play 구매를 서버에 확인시켜 현재 계정에 연결한다 (Edge Function verify-purchase).
+   * ok: 보유 팩 목록 / pending: 결제 승인 대기. 실패하면 ApiError('not_configured' | 'not_purchased' | 'verify_failed' | 'network').
+   */
+  verifyPurchase(productId: string, purchaseToken: string): Promise<VerifyResult>;
 }

@@ -79,7 +79,7 @@ test('English 로 방 만들기 → 대기실/진행 바/질문이 영어', asyn
   await expect(page.getByText("Mina, you're in!")).toBeVisible();
   await expect(page.getByTestId('host-bar')).toContainText('Show on TV');
   await expect(page.getByTestId('start-game')).toHaveText('Start');
-  await expect(page.getByTestId('pack-select').locator('option').first()).toHaveText('Everyday');
+  await expect(page.getByTestId('pack-btn')).toContainText('Everyday');
   await expect(page.getByTestId('level-select').locator('option').nth(2)).toHaveText('Spicy');
 
   // 혼자서도 시작할 수 있게 한 명 더 (mock API 로 참여)

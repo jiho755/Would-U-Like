@@ -13,6 +13,7 @@ const SECTIONS: { n: number; items: number; ab?: boolean }[] = [
   { n: 6, items: 2 },
   { n: 7, items: 2 },
   { n: 8, items: 3 },
+  { n: 10, items: 4 },
   { n: 9, items: 6 },
 ];
 

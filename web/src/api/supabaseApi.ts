@@ -2,7 +2,7 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from '@supaba
 import { generateRoomCode, cleanName, planReset, totalScores, duplicateNameMessage } from '../game/logic';
 import { t } from '../i18n';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Board, Choice, Player, Room, RoomPatch } from '../game/types';
+import type { Answer, Board, Choice, PackContext, Player, RemoteQ, Room, RoomPatch, VerifyResult } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
 /**
@@ -19,6 +19,8 @@ import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './
 type PgError = { code?: string; message: string; details?: string } | null;
 
 function mapError(e: NonNullable<PgError>): ApiError {
+  // 0009: 잠긴 유료 팩 (get_pack / rooms_pack_guard 가 'pack_locked' 로 거절)
+  if (e.message.includes('pack_locked')) return new ApiError('pack_locked', t('err.packLocked'));
   switch (e.code) {
     case '23505': return new ApiError('conflict', e.message);
     case '23514': return new ApiError('invalid', e.message);
@@ -224,6 +226,46 @@ export class SupabaseApi implements GameApi {
       submitted: b.submitted ?? [],
       answers: b.answers ?? [],
     };
+  }
+
+  async myPacks(): Promise<string[]> {
+    await this.getUserId();
+    const { data, error } = await this.sb.rpc('my_packs');
+    if (error) {
+      if (isMissingFunction(error)) return []; // 0009 전
+      throw mapError(error);
+    }
+    return Array.isArray(data) ? (data as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+  }
+
+  async getPack(pack: string, ctx?: PackContext): Promise<RemoteQ[]> {
+    // TV 는 로그인 없이 부른다 (anon 에 열려 있다): 여기서는 로그인을 강제하지 않는다
+    const { data, error } = await this.sb.rpc('get_pack', { p_pack: pack, p_code: ctx?.code ?? null, p_key: ctx?.key ?? null });
+    if (error) {
+      if (isMissingFunction(error)) throw new ApiError('pack_locked', t('err.packLocked')); // 0009 전: 유료 팩은 없다
+      throw mapError(error);
+    }
+    return Array.isArray(data) ? (data as RemoteQ[]) : [];
+  }
+
+  async verifyPurchase(productId: string, purchaseToken: string): Promise<VerifyResult> {
+    await this.getUserId(); // 익명 로그인 세션의 JWT 로 호출된다
+    const { data, error } = await this.sb.functions.invoke('verify-purchase', { body: { productId, purchaseToken } });
+    if (error) {
+      let code = '';
+      const ctx = (error as { context?: unknown }).context;
+      if (ctx && typeof (ctx as Response).json === 'function') {
+        try { code = String(((await (ctx as Response).json()) as { error?: unknown }).error ?? ''); } catch { /* 본문 없음 */ }
+      }
+      if (code === 'not_configured') throw new ApiError('not_configured', t('pack.notConfigured'));
+      if (code === 'not_purchased') throw new ApiError('not_purchased', t('pack.notPurchased'));
+      if (!ctx) throw new ApiError('network', error.message); // 서버에 닿지 못함
+      throw new ApiError('verify_failed', t('pack.payError'));
+    }
+    const r = data as { status?: string; packs?: unknown } | null;
+    if (r?.status === 'ok') return { status: 'ok', packs: Array.isArray(r.packs) ? (r.packs as unknown[]).filter((x): x is string => typeof x === 'string') : [] };
+    if (r?.status === 'pending') return { status: 'pending' };
+    throw new ApiError('verify_failed', t('pack.payError'));
   }
 
   subscribeSignals(code: string, onSignal: () => void, onStatus?: (connected: boolean) => void): () => void {

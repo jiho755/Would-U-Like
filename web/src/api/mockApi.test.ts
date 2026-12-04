@@ -419,3 +419,87 @@ describe('방장 넘기기: heartbeat / take_over_host / transfer_host', () => {
     void g2;
   });
 });
+
+describe('MockApi 유료 팩 (0009: unlocked_packs / get_pack / pack_locked)', () => {
+  const own = (api: Awaited<ReturnType<typeof newApi>>, product: string, token = `mock-${product}`) => api.verifyPurchase(product, token);
+
+  it('보유하지 않은 유료 팩으로는 방을 만들 수 없다 (pack_locked), 무료 팩은 된다', async () => {
+    const host = await newApi('host');
+    await expect(host.createRoom({ pack_id: 'friends', per_target: 3, level: 2 })).rejects.toMatchObject({ code: 'pack_locked' });
+    const r = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    expect(r.unlocked_packs).toEqual([]);
+  });
+  it('구매 확인(verifyPurchase)은 사용자별: 산 사람만 보유, pack_all 은 5팩', async () => {
+    const a = await newApi('a');
+    const b = await newApi('b');
+    expect(await own(a, 'pack_work')).toEqual({ status: 'ok', packs: ['work'] });
+    expect(await a.myPacks()).toEqual(['work']);
+    expect(await b.myPacks()).toEqual([]);
+    expect((await own(b, 'pack_all', 'mock-all')).status).toBe('ok');
+    expect(await b.myPacks()).toEqual(['friends', 'work', 'family', 'church', 'couple']);
+  });
+  it('같은 토큰을 다른 사용자가 확인하면 그 사용자에게 다시 연결된다 (복원)', async () => {
+    const a = await newApi('a');
+    const b = await newApi('b');
+    await own(a, 'pack_church', 'mock-same');
+    await own(b, 'pack_church', 'mock-same');
+    expect(await a.myPacks()).toEqual([]);
+    expect(await b.myPacks()).toEqual(['church']);
+  });
+  it('verifyPurchase: 모르는 상품/구매 아님/대기/서버 설정 전', async () => {
+    const a = await newApi('a');
+    await expect(a.verifyPurchase('pack_nope', 'mock-x')).rejects.toMatchObject({ code: 'verify_failed' });
+    await expect(a.verifyPurchase('pack_work', 'fake-token')).rejects.toMatchObject({ code: 'not_purchased' });
+    expect(await a.verifyPurchase('pack_work', 'mock-pending-1')).toEqual({ status: 'pending' });
+    await expect(a.verifyPurchase('pack_work', 'mock-unconfigured-1')).rejects.toMatchObject({ code: 'not_configured' });
+    expect(await a.myPacks()).toEqual([]);
+  });
+  it('방장이 산 팩으로 바꾸면 방의 unlocked_packs 에 남고, 클라이언트는 직접 바꿀 수 없다', async () => {
+    const host = await newApi('host');
+    await own(host, 'pack_friends');
+    const r = await host.createRoom({ pack_id: 'daily', per_target: 3, level: 2 });
+    const u = await host.updateRoom(r.code, { pack_id: 'friends' });
+    expect(u.unlocked_packs).toEqual(['friends']);
+    const back = await host.updateRoom(r.code, { pack_id: 'daily', unlocked_packs: ['work'] } as never);
+    expect(back.unlocked_packs).toEqual(['friends']); // 위조 무시
+    // 산 적 없는 팩은 pack_locked, 방은 그대로
+    await expect(host.updateRoom(r.code, { pack_id: 'work' })).rejects.toMatchObject({ code: 'pack_locked' });
+    expect((await host.getRoom(r.code))!.pack_id).toBe('daily');
+  });
+  it('방장이 바뀌어도 열린 팩은 새 방장(구매 없음)이 계속 고를 수 있다', async () => {
+    const host = await newApi('host');
+    const p = await newApi('p');
+    await own(host, 'pack_family');
+    const r = await host.createRoom({ pack_id: 'family', per_target: 1, level: 2 });
+    await p.joinRoom(r.code, '나');
+    await host.joinRoom(r.code, '방장');
+    await host.transferHost(r.code, 'p');
+    expect((await p.getRoom(r.code))!.unlocked_packs).toEqual(['family']);
+    await p.updateRoom(r.code, { pack_id: 'daily' });
+    expect((await p.updateRoom(r.code, { pack_id: 'family' })).pack_id).toBe('family'); // 이미 열림
+    await expect(p.updateRoom(r.code, { pack_id: 'couple' })).rejects.toMatchObject({ code: 'pack_locked' });
+  });
+  it('get_pack: 무료는 빈 목록, 산 팩은 허용, 방에서 열린 팩은 멤버/표시 열쇠만', async () => {
+    const host = await newApi('host');
+    const member = await newApi('member');
+    const outsider = await newApi('outsider');
+    await own(host, 'pack_couple');
+    expect(await host.getPack('daily')).toEqual([]);
+    const own1 = await host.getPack('couple');
+    expect(own1).toHaveLength(30);
+    expect(own1[0]).toMatchObject({ id: 'couple-001', level: 1 });
+    expect(own1[0].en).not.toBeNull();
+
+    const r = await host.createRoom({ pack_id: 'couple', per_target: 1, level: 2 });
+    await member.joinRoom(r.code, '멤버');
+    // 구매 없이도 그 방의 멤버는 열린 팩을 받는다. 컨텍스트가 없으면 거절
+    expect(await member.getPack('couple', { code: r.code })).toHaveLength(30);
+    await expect(member.getPack('couple')).rejects.toMatchObject({ code: 'pack_locked' });
+    // 방에서 열리지 않은 팩은 멤버여도 거절
+    await expect(member.getPack('work', { code: r.code })).rejects.toMatchObject({ code: 'pack_locked' });
+    // 방 밖 사람: 코드만으로는 거절, display key 가 맞으면 허용(TV), 틀리면 거절
+    await expect(outsider.getPack('couple', { code: r.code })).rejects.toMatchObject({ code: 'pack_locked' });
+    await expect(outsider.getPack('couple', { code: r.code, key: 'wrong' })).rejects.toMatchObject({ code: 'pack_locked' });
+    expect(await outsider.getPack('couple', { code: r.code, key: r.display_key })).toHaveLength(30);
+  });
+});
