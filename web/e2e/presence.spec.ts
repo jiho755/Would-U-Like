@@ -1,51 +1,22 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { api, createRoomAsHost, joinAs, SLOW, uidOf } from './helpers';
 
-type Api = Record<string, (...x: unknown[]) => Promise<unknown>>;
-const callApi = (page: Page, method: string, ...args: unknown[]) =>
-  page.evaluate(
-    async ([m, a]) => {
-      const api = (window as unknown as { __wul: { api: Api } }).__wul.api;
-      return api[m as string](...(a as unknown[]));
-    },
-    [method, args] as const,
-  );
-
-async function createRoom(context: BrowserContext) {
-  const host = await context.newPage();
-  await host.goto('/?mock=1#/');
-  await host.getByTestId('create-room').click();
-  const code = (await host.getByTestId('room-code').innerText()).trim();
-  const url = (await host.getByTestId('join-url').innerText()).trim();
-  return { host, code, url };
-}
-
-async function joinAs(context: BrowserContext, url: string, name: string, uid?: string) {
-  const p = await context.newPage();
-  // 같은 사람이 탭을 다시 여는 상황: sessionStorage 의 uid 를 되살린다
-  if (uid) await p.addInitScript((id) => sessionStorage.setItem('wul:mock:uid', id), uid);
-  await p.goto(url);
-  if (!uid) {
-    await p.getByTestId('name-input').fill(name);
-    await p.getByTestId('join-btn').click();
-  }
-  if (!uid) await expect(p.getByText(`${name}님, 입장했어요`)).toBeVisible();
-  return p;
-}
-
-const uidOf = async (p: Page) => (await callApi(p, 'getUserId')) as string;
-const SLOW = { timeout: 15_000 };
+const NAMES = ['가나', '다라', '마바']; // 가나 = 방을 만든 사람
 
 test('(a) 대기실: 탭을 닫으면 "나감", 다시 들어오면 사라지고, ✕로 내보내면 목록에서 빠진다', async ({ context }) => {
   test.setTimeout(90_000);
-  const { host, url } = await createRoom(context);
+  const { host, url } = await createRoomAsHost(context, '방장');
   const a = await joinAs(context, url, '가나');
   const b = await joinAs(context, url, '다라');
   await expect(host.getByTestId('player-list')).toContainText('다라');
   await expect(host.getByTestId('gone-다라')).toHaveCount(0);
+  // 참여자 폰에서도 서로의 접속 상태가 보인다
+  await expect(a.getByTestId('player-list')).toContainText('다라');
 
   const bUid = await uidOf(b);
   await b.close();
   await expect(host.getByTestId('gone-다라')).toHaveText('나감', SLOW);
+  await expect(a.getByTestId('gone-다라')).toHaveText('나감', SLOW);
   await expect(host.getByTestId('gone-가나')).toHaveCount(0);
 
   // 다시 들어오면 자동으로 사라진다
@@ -55,7 +26,8 @@ test('(a) 대기실: 탭을 닫으면 "나감", 다시 들어오면 사라지고
   await b2.close();
   await expect(host.getByTestId('gone-다라')).toBeVisible(SLOW);
 
-  // ✕ → 앱 안 모달 → 취소하면 그대로
+  // 방장 본인 칩에는 ✕ 가 없고, ✕ → 앱 안 모달 → 취소하면 그대로
+  await expect(host.getByTestId('kick-방장')).toHaveCount(0);
   await host.getByTestId('kick-다라').click();
   await expect(host.getByTestId('kick-modal')).toContainText('다라');
   await host.getByTestId('kick-cancel').click();
@@ -66,11 +38,12 @@ test('(a) 대기실: 탭을 닫으면 "나감", 다시 들어오면 사라지고
   await host.getByTestId('kick-confirm').click();
   await expect(host.getByTestId('player-다라')).toHaveCount(0);
   await expect(host.getByTestId('player-가나')).toBeVisible();
-  void a;
+  // 참여자 폰에는 내보내기 버튼이 없다
+  await expect(a.getByTestId('kick-방장')).toHaveCount(0);
 });
 
 test('(a2) 내보내진 참여자는 안내를 보고 다시 입장할 수 있고, 대기실 나가기는 내 기록을 지운다', async ({ context }) => {
-  const { host, url } = await createRoom(context);
+  const { host, url } = await createRoomAsHost(context, '방장');
   const a = await joinAs(context, url, '가나');
   const c = await joinAs(context, url, '마바');
   await expect(host.getByTestId('player-마바')).toBeVisible();
@@ -90,51 +63,55 @@ test('(a2) 내보내진 참여자는 안내를 보고 다시 입장할 수 있�
   await expect(host.getByTestId('player-가나')).toHaveCount(0);
 });
 
-/** 방장 + 3명 → 선택 중까지. 대상자 이름과 예측자 페이지를 돌려준다 */
-async function startRound(context: BrowserContext) {
-  const { host, url } = await createRoom(context);
-  const names = ['가나', '다라', '마바'];
-  const pages: Record<string, Page> = {};
-  for (const n of names) pages[n] = await joinAs(context, url, n);
+/** 방 만든 사람(가나) + 참여자 2명 → 선택 중 직전(주인공 소개)까지. 첫 주인공을 first 로 정해 둔다 */
+async function startRound(context: BrowserContext, first: string) {
+  const { host, code, url } = await createRoomAsHost(context, NAMES[0]);
+  const pages: Record<string, Page> = { [NAMES[0]]: host };
+  for (const n of NAMES.slice(1)) pages[n] = await joinAs(context, url, n);
   await expect(host.getByTestId('player-마바')).toBeVisible();
   await host.getByTestId('start-game').click();
-  await expect(host.getByTestId('intro-target')).toBeVisible();
-  const target = (await host.getByTestId('intro-target').innerText()).replace('!', '').trim();
-  return { host, url, names, pages, target };
+  const ids = Object.fromEntries(await Promise.all(NAMES.map(async (n) => [n, await uidOf(pages[n])] as const)));
+  const order = [first, ...NAMES.filter((n) => n !== first)].map((n) => ids[n]);
+  await api(host, 'updateRoom', code, { target_order: order });
+  await expect(host.getByTestId('show-question')).toBeVisible();
+  await expect(pages[first].getByTestId('intro-heading')).toHaveText('바로 나!');
+  return { host, code, url, pages, ids };
 }
 
 test('(b) 선택 중 예측자가 나가면, 나머지가 제출하는 즉시 공개할 수 있다', async ({ context }) => {
   test.setTimeout(90_000);
-  const { host, names, pages, target } = await startRound(context);
-  const [p1, p2] = names.filter((n) => n !== target);
+  const { host, pages } = await startRound(context, '가나'); // 방 만든 사람이 주인공
   await host.getByTestId('show-question').click();
-  await expect(pages[p1].getByTestId('choice-A')).toBeVisible();
+  await expect(pages['다라'].getByTestId('choice-A')).toBeVisible();
 
-  await pages[target].getByTestId('choice-A').click();
-  await pages[p1].getByTestId('choice-A').click();
+  await host.getByTestId('choice-A').click();
+  await pages['다라'].getByTestId('choice-A').click();
   await expect(host.getByTestId('progress')).toHaveText('제출 2/3');
   await expect(host.getByTestId('all-submitted')).toHaveCount(0);
 
-  await pages[p2].close();
-  await expect(host.getByTestId(`gone-${p2}`)).toBeVisible(SLOW);
+  await pages['마바'].close();
+  await expect(host.getByTestId('gone-마바')).toHaveCount(0); // 대기실 칩이 아니라 진행 바 문구
+  await expect(host.getByTestId('gone-list')).toContainText('마바', SLOW);
   // 60초를 기다리지 않고 바로 공개 가능
   await expect(host.getByTestId('all-submitted')).toBeVisible();
   await expect(host.getByTestId('progress')).toHaveText('제출 2/2');
-  await expect(host.getByTestId('gone-list')).toContainText(p2);
   await host.getByTestId('reveal').click();
-  await expect(host.getByTestId('correct-list')).toHaveText(p1);
-  await expect(host.getByTestId(`score-${p1}`)).toContainText('1');
-  await expect(host.getByTestId(`score-${p2}`)).toContainText('0'); // 안 낸 사람 0점
+  await expect(host.getByTestId('correct-list')).toHaveText('다라');
+  await expect(host.getByTestId('score-다라')).toContainText('1');
+  await expect(host.getByTestId('score-마바')).toContainText('0'); // 안 낸 사람 0점
 });
 
 test('(c) 대상자가 나가면 건너뛰기 버튼이 뜨고, 다시 들어오면 사라지며, 건너뛰면 다음 대상자 소개', async ({ context }) => {
   test.setTimeout(90_000);
-  const { host, url, pages, target } = await startRound(context);
+  const { host, url, pages } = await startRound(context, '다라'); // 참여자가 주인공
+  const target = '다라';
   await expect(host.getByTestId('target-gone')).toHaveCount(0);
 
   const uid = await uidOf(pages[target]);
   await pages[target].close();
   await expect(host.getByTestId('target-gone')).toContainText(`${target}님이 나갔어요`, SLOW);
+  // 참여자 폰에는 건너뛰기가 없다
+  await expect(pages['마바'].getByTestId('target-gone')).toHaveCount(0);
 
   // 다시 들어오면 버튼 대신 정상 진행
   await joinAs(context, url, target, uid);
@@ -148,13 +125,13 @@ test('(c) 대상자가 나가면 건너뛰기 버튼이 뜨고, 다시 들어오
   }
   await expect(host.getByTestId('skip-target')).toBeVisible(SLOW);
   await host.getByTestId('skip-target').click();
-  await expect(host.locator('.host-head')).toContainText('주인공 2/3');
-  await expect(host.getByTestId('intro-target')).toBeVisible();
-  expect((await host.getByTestId('intro-target').innerText()).replace('!', '').trim()).not.toBe(target);
+  await expect(host.getByTestId('head-progress')).toContainText('주인공 2/3'); // 진행 중이 아니라 intro 라도 표시된다
+  await expect(host.getByTestId('intro-heading')).toBeVisible();
+  await expect(host.getByTestId('intro-heading')).not.toHaveText(target);
 });
 
 test('(d) 새로고침 버튼: 읽는 동안 비활성, 바로 다시 읽고 구독도 다시 붙인다', async ({ context }) => {
-  const { host, code } = await createRoom(context);
+  const { host, code } = await createRoomAsHost(context, '가나');
   await expect(host.getByTestId('refresh-btn')).toBeEnabled();
 
   // 계측: getRoom 호출 수, subscribe 호출 수, 읽기를 느리게

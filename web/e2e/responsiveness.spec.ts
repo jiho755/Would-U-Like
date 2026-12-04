@@ -47,21 +47,26 @@ test('반응성: 누르면 서버 왕복(150ms)을 기다리지 않고 화면이
   const warm = await context.newPage();
   await warm.goto(URL);
   await warm.getByTestId('create-room').click();
+  await warm.getByTestId('name-input').fill('워밍');
+  await warm.getByTestId('join-btn').click();
   await expect(warm.getByTestId('room-code')).toBeVisible();
   const warmCode = (await warm.getByTestId('room-code').innerText()).trim();
   await warm.goto(JOIN(warmCode));
-  await expect(warm.getByTestId('name-input')).toBeVisible();
+  await expect(warm.getByTestId('player-lobby')).toBeVisible();
   await warm.close();
 
   const host = await context.newPage();
+  await host.setViewportSize({ width: 390, height: 844 });
   await host.goto(URL);
   await host.waitForTimeout(1500); // 홈에서 잠깐 머무는 동안 (프리패치가 있다면 이때 끝난다)
-  // (d) 홈 "방 만들기" → 대기실
-  record('(d) 방 만들기 → 대기실', await measure(host, t('create-room'), t('room-code')), LAG + 120);
+  // (d) 홈 "방 만들기" → 이름 화면 (방 만든 사람도 폰에서 닉네임을 정한다)
+  record('(d) 방 만들기 → 이름 화면', await measure(host, t('create-room'), t('name-input')), LAG + 120);
+  await host.getByTestId('name-input').fill('가나');
+  record('(c) 방 만든 사람 이름 입력 → 대기실', await measure(host, t('join-btn'), t('room-code')), LAG + 120);
   const code = (await host.getByTestId('room-code').innerText()).trim();
 
-  const names = ['가나', '다라', '마바'];
-  const pages: Page[] = [];
+  const names = ['다라', '마바'];
+  const pages: Page[] = [host];
   for (let i = 0; i < names.length; i++) {
     const p = await context.newPage();
     await p.setViewportSize({ width: 390, height: 800 });
@@ -75,18 +80,18 @@ test('반응성: 누르면 서버 왕복(150ms)을 기다리지 않고 화면이
     if (i === 0) record('(c) 이름 입력 → 대기실', c, LAG + 120);
     pages.push(p);
   }
-  for (const n of names) await expect(host.getByTestId('player-list')).toContainText(n);
+  for (const n of ['가나', ...names]) await expect(host.getByTestId('player-list')).toContainText(n);
   await host.getByTestId('per-target-select').selectOption('2');
   await host.waitForTimeout(600);
 
-  // (a) 방장 버튼
-  record('(a) 시작하기', await measure(host, t('start-game'), t('intro-target')), 100);
+  // (a) 방장 폰의 진행 버튼
+  record('(a) 시작하기', await measure(host, t('start-game'), t('intro-heading')), 100);
   record('(a) 질문 보기', await measure(host, t('show-question'), t('progress')), 100);
 
-  // (b) 참여자 A/B → "제출 완료"
+  // (b) 모든 폰(방장 폰 포함) A/B → "제출 완료"
   for (const p of pages) {
     await p.locator(t('choice-A')).waitFor({ state: 'visible' });
-    record('(b) 참여자 A/B → 제출 완료', await measure(p, t('choice-A'), t('submitted')), 100);
+    record('(b) A/B → 제출 완료', await measure(p, t('choice-A'), t('submitted')), 100);
   }
   await expect(host.getByTestId('all-submitted')).toBeVisible();
 

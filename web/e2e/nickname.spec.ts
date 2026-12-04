@@ -1,16 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { createRoomAsHost } from './helpers';
 
-test('같은 방 닉네임 중복은 막고, 다른 이름은 입장', async ({ context }) => {
-  const host = await context.newPage();
-  await host.goto('/?mock=1#/');
-  await host.getByTestId('create-room').click();
-  const url = (await host.getByTestId('join-url').innerText()).trim();
-
-  const first = await context.newPage();
-  await first.goto(url);
-  await first.getByTestId('name-input').fill('JiHo');
-  await first.getByTestId('join-btn').click();
-  await expect(first.getByText('JiHo님, 입장했어요')).toBeVisible();
+test('같은 방 닉네임 중복은 막고, 다른 이름은 입장 (방 만든 사람 포함)', async ({ context }) => {
+  const { url } = await createRoomAsHost(context, 'JiHo'); // 방 만든 사람도 같은 규칙
 
   const second = await context.newPage();
   await second.setViewportSize({ width: 390, height: 800 });
@@ -28,4 +20,18 @@ test('같은 방 닉네임 중복은 막고, 다른 이름은 입장', async ({ 
   await expect(second.getByTestId('name-error')).toHaveCount(0);
   await second.getByTestId('join-btn').click();
   await expect(second.getByText('다른이름님, 입장했어요')).toBeVisible();
+});
+
+test('방을 만든 사람도 닉네임을 정해야 대기실(QR)이 보인다', async ({ context }) => {
+  const host = await context.newPage();
+  await host.setViewportSize({ width: 390, height: 844 });
+  await host.goto('/?mock=1#/');
+  await host.getByTestId('create-room').click();
+  await expect(host.getByText('이름을 알려주세요')).toBeVisible();
+  await expect(host.getByTestId('qr')).toHaveCount(0);
+  await host.getByTestId('name-input').fill('방장님');
+  await host.getByTestId('join-btn').click();
+  await expect(host.getByText('방장님님, 입장했어요')).toBeVisible();
+  await expect(host.getByTestId('qr')).toBeVisible();
+  await expect(host.getByTestId('host-mark-방장님')).toBeVisible();
 });

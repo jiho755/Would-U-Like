@@ -1,27 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { setupRoom, targetOf } from './helpers';
 
-const NAMES = ['가나', '다라', '마바'];
-
-async function setup(context: BrowserContext) {
-  const host = await context.newPage();
-  await host.goto('/?mock=1#/');
-  await host.getByTestId('create-room').click();
-  const url = (await host.getByTestId('join-url').innerText()).trim();
-  const players: Record<string, Page> = {};
-  for (const name of NAMES) {
-    const p = await context.newPage();
-    await p.setViewportSize({ width: 390, height: 800 });
-    await p.goto(url);
-    await p.getByTestId('name-input').fill(name);
-    await p.getByTestId('join-btn').click();
-    await expect(p.getByText(`${name}님, 입장했어요`)).toBeVisible();
-    players[name] = p;
-  }
-  for (const name of NAMES) await expect(host.getByTestId('player-list')).toContainText(name);
-  await host.getByTestId('per-target-select').selectOption('1');
-  return { host, players };
-}
+const NAMES = ['가나', '다라', '마바']; // 가나 = 방을 만든 사람 (진행 바가 붙는 폰)
 
 test('종료 화면: 1등, 순위, 명장면, 결과 링크 공유/결과 페이지 (방장/참여자)', async ({ context }) => {
   test.setTimeout(90_000);
@@ -33,15 +14,15 @@ test('종료 화면: 1등, 순위, 명장면, 결과 링크 공유/결과 페이
       (window as unknown as { __shared: unknown[] }).__shared.push(d);
     };
   });
-  const { host, players } = await setup(context);
+  const { host, code, players } = await setupRoom(context, NAMES, { perTarget: 1 });
   await host.getByTestId('start-game').click();
 
   // 라운드 1: 모두 A (전원 정답) / 라운드 2: 대상자 A, 나머지 B (전원 오답) / 라운드 3: 한 명만 정답
   for (let t = 0; t < 3; t++) {
-    await expect(host.getByTestId('intro-target')).toBeVisible();
-    const target = ((await host.getByTestId('intro-target').innerText()).replace('!', '')).trim();
+    await expect(host.getByTestId('show-question')).toBeVisible();
+    const target = await targetOf(host, code);
     await host.getByTestId('show-question').click();
-    await expect(host.locator('.ab')).toBeVisible();
+    await expect(players[target].getByTestId('choice-A')).toBeVisible();
     const others = NAMES.filter((n) => n !== target);
     await players[target].getByTestId('choice-A').click();
     for (const [i, name] of others.entries()) {
@@ -164,7 +145,6 @@ test('종료 화면: 1등, 순위, 명장면, 결과 링크 공유/결과 페이
   await viewer.close();
 
   // 폰 크기 방장 창에서도 가로로 넘치지 않는다
-  await host.setViewportSize({ width: 390, height: 800 });
   expect(await host.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   if (process.env.SHOT) {
     await host.screenshot({ path: '/tmp/host-phone.png', fullPage: true });
@@ -176,7 +156,7 @@ test('종료 화면: 1등, 순위, 명장면, 결과 링크 공유/결과 페이
   // 한 판 더 이후에는 다시 대기실
   await host.getByTestId('play-again').click();
   await expect(host.getByTestId('start-game')).toBeVisible();
-  await expect(players['가나'].getByTestId('next-round-wait')).toBeVisible();
+  await expect(players['다라'].getByTestId('next-round-wait')).toBeVisible();
   const roomCode = (await host.getByTestId('room-code').innerText()).trim();
   expect(await host.evaluate((c) => (window as unknown as { __wul: { api: { getRoom(c: string): Promise<{ result_id?: string | null } | null> } } }).__wul.api.getRoom(c).then((r) => r?.result_id ?? null), roomCode)).toBeNull();
 });
