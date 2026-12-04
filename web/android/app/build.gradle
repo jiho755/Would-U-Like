@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI 에서 -PversionCode=${{ github.run_number }} 로 올린다 (기본 1)
-        versionCode (project.findProperty('versionCode') ?: '1').toInteger()
+        versionCode = Integer.parseInt((project.findProperty('versionCode') ?: '1').toString())
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
