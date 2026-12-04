@@ -435,3 +435,5 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 
 /* TV(읽기 전용 큰 화면)는 방장 화면과 같은 스타일 (.host) */
 .tv .head-progress { margin-left: 8px; }
+.guide-foot { text-align: center; padding: 8px 0 24px; font-size: 14px; }
+.guide-foot a { color: var(--ink-3); text-decoration: underline; }

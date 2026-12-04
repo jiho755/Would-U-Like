@@ -87,6 +87,10 @@ export default function Guide() {
           <ul>{s.items.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
       ))}
+
+      <footer className="guide-foot">
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-testid="privacy-link">개인정보처리방침</a>
+      </footer>
     </main>
   );
 }

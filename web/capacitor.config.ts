@@ -8,7 +8,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const serverUrl = process.env.CAP_SERVER_URL;
 
 const config: CapacitorConfig = {
-  appId: 'com.zihozium.wouldulike',
+  appId: 'com.zihozium.nipicknaepick',
   appName: '니픽내픽',
   webDir: 'dist',
   plugins: {
