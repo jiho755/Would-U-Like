@@ -73,10 +73,21 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'bad_request', message: 'POST only' }, 400);
 
   const url = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  // 새 API 키 체계(sb_secret_…)만 쓰는 프로젝트는 SUPABASE_SERVICE_ROLE_KEY 가 없을 수 있다 → SUPABASE_SECRET_KEYS 로 대체
+  let serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!serviceKey) {
+    try {
+      const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
+      serviceKey = keys.default ?? Object.values(keys)[0];
+    } catch { /* 없음 */ }
+  }
   const saJson = Deno.env.get('GOOGLE_SERVICE_ACCOUNT_JSON');
   const pkg = Deno.env.get('PLAY_PACKAGE_NAME') || 'com.zihozium.nipicknaepick';
-  if (!url || !serviceKey || !saJson) return json({ error: 'not_configured' }, 503);
+  if (!url || !serviceKey || !saJson) {
+    const missing = [!url && 'SUPABASE_URL', !serviceKey && 'SUPABASE_SERVICE_ROLE_KEY', !saJson && 'GOOGLE_SERVICE_ACCOUNT_JSON'].filter(Boolean);
+    console.error('not_configured: missing env', missing);
+    return json({ error: 'not_configured', reason: 'missing_env', missing }, 503);
+  }
 
   // 1) 호출자 확인 (사용자 JWT)
   const auth = req.headers.get('Authorization') ?? '';
@@ -84,7 +95,7 @@ Deno.serve(async (req) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: userData, error: userErr } = await admin.auth.getUser(auth.slice(7).trim());
   const uid = userData?.user?.id;
-  if (userErr || !uid) return json({ error: 'unauthorized' }, 401);
+  if (userErr || !uid) { console.error('unauthorized', userErr?.message); return json({ error: 'unauthorized' }, 401); }
 
   // 2) 입력 검사
   let body: { productId?: unknown; purchaseToken?: unknown };
@@ -95,9 +106,22 @@ Deno.serve(async (req) => {
     return json({ error: 'bad_request', message: 'invalid purchaseToken' }, 400);
   }
 
+  // 값은 절대 로그에 남기지 않는다: 길이·첫 글자·키 이름만 남겨 원인을 구분한다
   let sa: ServiceAccount;
-  try { sa = JSON.parse(saJson); if (!sa.client_email || !sa.private_key) throw new Error('x'); } catch {
-    return json({ error: 'not_configured', message: 'GOOGLE_SERVICE_ACCOUNT_JSON is invalid' }, 503);
+  let parsed: unknown;
+  const trimmed = saJson.trim();
+  try { parsed = JSON.parse(trimmed); } catch {
+    console.error('not_configured: invalid_json', { length: trimmed.length, firstChar: trimmed.slice(0, 1) });
+    return json({ error: 'not_configured', reason: 'invalid_json' }, 503);
+  }
+  if (typeof parsed === 'string') { // 따옴표로 한 번 더 감싸 붙여넣은 경우
+    try { parsed = JSON.parse(parsed); } catch { /* 아래에서 처리 */ }
+  }
+  sa = parsed as ServiceAccount;
+  if (!sa || typeof sa !== 'object' || !sa.client_email || !sa.private_key) {
+    const keys = sa && typeof sa === 'object' ? Object.keys(sa) : [];
+    console.error('not_configured: missing_fields', { keys });
+    return json({ error: 'not_configured', reason: 'missing_fields', keys }, 503);
   }
 
   try {
@@ -108,6 +132,7 @@ Deno.serve(async (req) => {
     if (gres.status === 401) cachedToken = null; // 토큰이 거부되면 다음 호출에서 새로 받는다
     if (gres.status === 400 || gres.status === 404 || gres.status === 410) {
       // 존재하지 않거나 이 상품/앱의 토큰이 아님
+      console.error('not_purchased', { google_status: gres.status, productId });
       return json({ error: 'not_purchased', google_status: gres.status }, 402);
     }
     if (!gres.ok) throw new GoogleError(gres.status, 'products.get failed');
@@ -135,13 +160,14 @@ Deno.serve(async (req) => {
       test: verdict.test,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'purchase_token' });
-    if (upErr) return json({ error: 'db_error', message: upErr.message }, 500);
+    if (upErr) { console.error('db_error', upErr.message); return json({ error: 'db_error', message: upErr.message }, 500); }
 
     // 6) 보유 팩 응답
     const { data: rows, error: selErr } = await admin.from('purchases').select('product_id').eq('user_id', uid);
     if (selErr) return json({ error: 'db_error', message: selErr.message }, 500);
     return json({ status: 'ok', packs: packsFromProducts((rows ?? []).map((r: { product_id: string }) => r.product_id)) });
   } catch (e) {
+    console.error('google_error', e instanceof GoogleError ? { status: e.googleStatus, message: e.message } : String(e));
     if (e instanceof GoogleError) return json({ error: 'google_error', google_status: e.googleStatus, message: e.message }, 502);
     return json({ error: 'google_error', message: String(e) }, 502);
   }
