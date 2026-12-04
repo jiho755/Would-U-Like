@@ -58,7 +58,7 @@
 파티 게임, 밸런스게임, 모임, 아이스브레이킹, 멀티플레이 (Play Console 제공 태그 목록에서 가장 가까운 것을 고르세요)
 
 ## 연락처
-- 이메일: `{{CONTACT_EMAIL}}` (필수, 공개됨)
+- 이메일: `zihocoffice@gmail.com` (필수, 공개됨)
 - 웹사이트(선택): https://jiho755.github.io/Would-U-Like/
 - 개인정보처리방침 URL: https://jiho755.github.io/Would-U-Like/privacy.html
 

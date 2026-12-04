@@ -6,7 +6,7 @@
    - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`: `/home/claude/secure/nipick-upload.txt` 의 비밀번호
    - `ANDROID_KEY_ALIAS`: `upload`
    - 키스토어 파일은 안전한 곳(비밀번호 관리자 등)에 백업. 잃어버리면 업로드 키 재설정을 Play에 요청해야 함.
-2. `web/public/privacy.html` 과 `docs/play-store/*.md` 의 `{{CONTACT_EMAIL}}` 을 실제 이메일로 바꾸고 push → GitHub Pages 배포 후 https://jiho755.github.io/Would-U-Like/privacy.html 이 열리는지 확인.
+2. `web/public/privacy.html` 과 `docs/play-store/*.md` 의 `zihocoffice@gmail.com` 을 실제 이메일로 바꾸고 push → GitHub Pages 배포 후 https://jiho755.github.io/Would-U-Like/privacy.html 이 열리는지 확인.
 3. GitHub Actions > "Build Android release AAB" > Run workflow → 끝나면 Artifacts 의 `nipicknaepick-release-aab` 에서 `.aab` 다운로드. (태그 `v1.0.0` 을 push해도 실행되고 Release 에 첨부됨)
 
 Play Console
