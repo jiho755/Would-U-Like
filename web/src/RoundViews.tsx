@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { CountUp } from './fx';
+import { tNodes, useT } from './i18n';
 import type { RoundResult } from './game/logic';
 import type { Choice, Question } from './game/types';
 
@@ -7,7 +8,8 @@ import type { Choice, Question } from './game/types';
 export interface ChipPlayer { id: string; name: string }
 
 /** 참여 QR. QR 라이브러리는 필요할 때만 받는다 (홈/참여 화면 번들에 넣지 않는다) */
-export function Qr({ url, testId = 'qr', alt = '참여 QR' }: { url: string; testId?: string; alt?: string }) {
+export function Qr({ url, testId = 'qr', alt }: { url: string; testId?: string; alt?: string }) {
+  const t = useT();
   const [src, setSrc] = useState('');
   useEffect(() => {
     let alive = true;
@@ -17,7 +19,7 @@ export function Qr({ url, testId = 'qr', alt = '참여 QR' }: { url: string; tes
       .catch(() => {});
     return () => { alive = false; };
   }, [url]);
-  return src ? <img className="qr" src={src} alt={alt} data-testid={testId} /> : <div className="qr" />;
+  return src ? <img className="qr" src={src} alt={alt ?? t('round.qrAlt')} data-testid={testId} /> : <div className="qr" />;
 }
 
 /**
@@ -38,19 +40,20 @@ export const QuestionCards = memo(function QuestionCards({
 
 /** 공개 화면: 틀린 사람을 크게, 맞힌 사람/안 낸 사람은 작게 (폰·TV 공통) */
 export const WrongBoard = memo(function WrongBoard({ result, nameOf }: { result: RoundResult; nameOf: (id: string) => string }) {
+  const t = useT();
   return (
     <div className="wrong-board" data-testid="verdicts">
       {result.wrong.length > 0 ? (
         <>
-          <h3 className="bad">틀린 사람</h3>
+          <h3 className="bad">{t('round.wrongTitle')}</h3>
           <p className="wrong-names" data-testid="wrong-list">{result.wrong.map(nameOf).join(', ')}</p>
         </>
       ) : (
-        <p className="all-correct" data-testid="wrong-list">모두 맞혔어요!</p>
+        <p className="all-correct" data-testid="wrong-list">{t('round.allCorrect')}</p>
       )}
       <p className="side-list">
-        <span className="ok">맞힌 사람</span> <span data-testid="correct-list">{result.correct.map(nameOf).join(', ') || '없어요'}</span>
-        {result.missing.length > 0 && <> · <span className="muted">안 낸 사람 {result.missing.map(nameOf).join(', ')}</span></>}
+        <span className="ok">{t('round.correctLabel')}</span> <span data-testid="correct-list">{result.correct.map(nameOf).join(', ') || t('round.none')}</span>
+        {result.missing.length > 0 && <> · <span className="muted">{t('round.missingLabel', { names: result.missing.map(nameOf).join(', ') })}</span></>}
       </p>
     </div>
   );
@@ -58,9 +61,10 @@ export const WrongBoard = memo(function WrongBoard({ result, nameOf }: { result:
 
 /** 이야기 타임: 대상자에게 꼬리 질문 */
 export const TalkBox = memo(function TalkBox({ targetName, question }: { targetName?: string; question: Pick<Question, 'followTarget'> }) {
+  useT(); // 언어가 바뀌면 다시 그린다
   return (
     <div className="talk" data-testid="talk">
-      <h2>이야기 타임 · <strong>{targetName}</strong>에게 질문!</h2>
+      <h2>{tNodes('round.talkTitle', { name: <strong>{targetName}</strong> })}</h2>
       <p className="bigtext">{question.followTarget}</p>
     </div>
   );
@@ -89,17 +93,18 @@ export function PlayerChips({
   onKick?: (p: ChipPlayer) => void;
   emptyText?: string;
 }) {
+  const t = useT();
   return (
     <ul className="names" data-testid="player-list">
       {players.map((p) => (
         <li key={p.id} className={offline.has(p.id) ? 'is-gone' : undefined} data-testid={`player-${p.name}`}>
           {p.name}
-          {p.id === hostId && <span className="host-mark" data-testid={`host-mark-${p.name}`}>방장</span>}
-          {p.id === myId && p.id !== hostId && <span className="me-mark">나</span>}
-          {offline.has(p.id) && <span className="gone" data-testid={`gone-${p.name}`}>나감</span>}
+          {p.id === hostId && <span className="host-mark" data-testid={`host-mark-${p.name}`}>{t('common.host')}</span>}
+          {p.id === myId && p.id !== hostId && <span className="me-mark">{t('common.you')}</span>}
+          {offline.has(p.id) && <span className="gone" data-testid={`gone-${p.name}`}>{t('common.gone')}</span>}
           {onKick && p.id !== hostId && p.id !== myId && (
             <button
-              type="button" className="kick-btn" aria-label={`${p.name} 내보내기`} title="내보내기"
+              type="button" className="kick-btn" aria-label={t('round.kickAria', { name: p.name })} title={t('round.kickTitle')}
               onClick={() => onKick(p)} data-testid={`kick-${p.name}`}
             >✕</button>
           )}

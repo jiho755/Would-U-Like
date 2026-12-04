@@ -1,0 +1,842 @@
+[
+  {
+    "id": "friends-001",
+    "a": "Replying right away",
+    "b": "Replying in batches",
+    "followWrong": "Did you guess that from how they usually reply?",
+    "followTarget": "What's the biggest reason your replies pile up?"
+  },
+  {
+    "id": "friends-002",
+    "a": "Last-minute hangout",
+    "b": "Plans made a month ahead",
+    "followWrong": "How did you think they'd feel about a sudden plan?",
+    "followTarget": "When did you last go to a last-minute hangout?"
+  },
+  {
+    "id": "friends-003",
+    "a": "Arriving 10 minutes early",
+    "b": "Arriving 10 minutes late",
+    "followWrong": "Did you think of their timing habits?",
+    "followTarget": "If you arrive early, what do you do with the extra time?"
+  },
+  {
+    "id": "friends-004",
+    "a": "Long phone chats",
+    "b": "Long text chats",
+    "followWrong": "Which seemed easier for them, calls or texts?",
+    "followTarget": "Is there a time a phone call feels like too much?"
+  },
+  {
+    "id": "friends-005",
+    "a": "Hanging out at a friend's place",
+    "b": "Hanging out out and about",
+    "followWrong": "Did you think they're a homebody?",
+    "followTarget": "What do you always end up doing at a friend's place?"
+  },
+  {
+    "id": "friends-006",
+    "a": "Booking the venue",
+    "b": "Handling the group money",
+    "followWrong": "How did you see their role in a group?",
+    "followTarget": "What's the hardest role you've taken on in a group?"
+  },
+  {
+    "id": "friends-007",
+    "a": "Surprise birthday party",
+    "b": "Quiet birthday message",
+    "followWrong": "Did you think they're someone who loves surprises?",
+    "followTarget": "What's the most memorable birthday wish you've gotten?"
+  },
+  {
+    "id": "friends-008",
+    "a": "Just sitting quietly with them",
+    "b": "Talking it out to lift spirits",
+    "followWrong": "How would they respond when a friend is struggling?",
+    "followTarget": "What's the best comfort you've gotten when you were struggling?"
+  },
+  {
+    "id": "friends-009",
+    "a": "Texting every single day",
+    "b": "Rarely talking, still close",
+    "followWrong": "Did you think keeping in touch matters most in friendship?",
+    "followTarget": "Is there a friend you can pick up with after long gaps?"
+  },
+  {
+    "id": "friends-010",
+    "a": "Bets with punishments",
+    "b": "Friendly games, no bets",
+    "followWrong": "Did you think they're competitive?",
+    "followTarget": "What's the most unfair bet loss you remember?"
+  },
+  {
+    "id": "friends-011",
+    "a": "Emoji overload",
+    "b": "Clean, simple texts",
+    "followWrong": "Did you guess that from how they usually text?",
+    "followTarget": "Do you have a favorite emoji or catchphrase you always use?"
+  },
+  {
+    "id": "friends-012",
+    "a": "Movie date",
+    "b": "Neighborhood walk and chat",
+    "followWrong": "What kind of time together did you think they'd prefer?",
+    "followTarget": "What's the best walk you've taken with a friend?"
+  },
+  {
+    "id": "friends-013",
+    "a": "Setting a friend up on a date",
+    "b": "Staying out of setups",
+    "followWrong": "Did you think they'd play matchmaker?",
+    "followTarget": "Have you ever set someone up or been set up yourself?"
+  },
+  {
+    "id": "friends-014",
+    "a": "Group chat hype person",
+    "b": "Quiet lurker",
+    "followWrong": "How did they come across in the group chat?",
+    "followTarget": "What topic got the group chat most fired up?"
+  },
+  {
+    "id": "friends-015",
+    "a": "Loud crowd",
+    "b": "Deep one-on-one talks",
+    "followWrong": "What group size did you think they'd like?",
+    "followTarget": "Was there a gathering where the size made things hard?"
+  },
+  {
+    "id": "friends-016",
+    "a": "Handling the trip plans",
+    "b": "Going along with the plan",
+    "followWrong": "What role did you think they'd take on a trip?",
+    "followTarget": "What was the hardest part of planning a trip?"
+  },
+  {
+    "id": "friends-017",
+    "a": "Solutions first, please",
+    "b": "Listen to the end",
+    "followWrong": "Did you picture them when they open up?",
+    "followTarget": "When you open up, what do you most want to hear?"
+  },
+  {
+    "id": "friends-018",
+    "a": "Friend who gives tough love",
+    "b": "Friend who always backs you",
+    "followWrong": "What did you think they want from a friend?",
+    "followTarget": "Was there a time a friend's honest feedback meant a lot?"
+  },
+  {
+    "id": "friends-019",
+    "a": "Getting canceled on last minute",
+    "b": "Canceling last minute",
+    "followWrong": "Who did you think would be more uneasy about a cancellation?",
+    "followTarget": "Do you remember being hurt by a last-minute cancel?"
+  },
+  {
+    "id": "friends-020",
+    "a": "Splitting bills to the penny",
+    "b": "Taking turns paying",
+    "followWrong": "How did you guess they handle money with friends?",
+    "followTarget": "Has money ever made things awkward between you and a friend?"
+  },
+  {
+    "id": "friends-021",
+    "a": "Always show up for big events",
+    "b": "Just send your well-wishes",
+    "followWrong": "Did you think they'd show up for every event?",
+    "followTarget": "Was there a big event you couldn't attend and felt bad about?"
+  },
+  {
+    "id": "friends-022",
+    "a": "Leave annoying group chats",
+    "b": "Mute it and stay in",
+    "followWrong": "How would they handle an uncomfortable group chat?",
+    "followTarget": "Have you ever actually left a group chat?"
+  },
+  {
+    "id": "friends-023",
+    "a": "Keep making new friends",
+    "b": "Going deep with old friends",
+    "followWrong": "How wide did you think their social circle is?",
+    "followTarget": "Who's someone you've gotten close to recently?"
+  },
+  {
+    "id": "friends-024",
+    "a": "Say it right away when hurt",
+    "b": "Let it go and move on",
+    "followWrong": "Did you think they're someone who speaks up when hurt?",
+    "followTarget": "When did you last tell someone they hurt you?"
+  },
+  {
+    "id": "friends-025",
+    "a": "Open to dating advice",
+    "b": "Keep dating talk light",
+    "followWrong": "How deep did you think their dating talk goes?",
+    "followTarget": "What's the funniest dating story a friend has told you?"
+  },
+  {
+    "id": "friends-026",
+    "a": "Say yes to their favors",
+    "b": "Politely decline if too hard",
+    "followWrong": "How would they respond to a friend's request?",
+    "followTarget": "Have you ever struggled because you couldn't say no?"
+  },
+  {
+    "id": "friends-027",
+    "a": "Checking updates on social media",
+    "b": "Ask them directly",
+    "followWrong": "Where did you think they'd check on a friend's news?",
+    "followTarget": "Has news you saw online ever surprised you?"
+  },
+  {
+    "id": "friends-028",
+    "a": "Give in on the place",
+    "b": "Speak up for my taste",
+    "followWrong": "How did you picture them choosing a meeting place?",
+    "followTarget": "Have you ever given in on a place and regretted it?"
+  },
+  {
+    "id": "friends-029",
+    "a": "Friends of friends welcome",
+    "b": "Only the original group",
+    "followWrong": "Did you think they'd be comfortable with a stranger joining?",
+    "followTarget": "Did someone who joined your group end up becoming close?"
+  },
+  {
+    "id": "friends-030",
+    "a": "Packed travel itinerary",
+    "b": "Relaxed travel itinerary",
+    "followWrong": "How did you guess they'd pace a trip with a friend?",
+    "followTarget": "Have you disagreed with a friend about plans on a trip?"
+  },
+  {
+    "id": "friends-031",
+    "a": "Reaching out first",
+    "b": "Waiting for them to reach out",
+    "followWrong": "Did you think they'd be the one to message first?",
+    "followTarget": "Who's a friend you were happy to hear from after you reached out first?"
+  },
+  {
+    "id": "friends-032",
+    "a": "Forgiving when people are late",
+    "b": "Strict about being on time",
+    "followWrong": "Did you think they'd be lenient about timing?",
+    "followTarget": "Has someone being late ever caused you trouble?"
+  },
+  {
+    "id": "friends-033",
+    "a": "Keep secrets to the end",
+    "b": "Speak up when worried",
+    "followWrong": "Did you think they'd be the one to keep it?",
+    "followTarget": "Have you struggled between keeping a secret and speaking up?"
+  },
+  {
+    "id": "friends-034",
+    "a": "Friends over partner",
+    "b": "Partner over friends",
+    "followWrong": "Who did you think they'd put first?",
+    "followTarget": "Has there been a time you struggled to choose between them?"
+  },
+  {
+    "id": "friends-035",
+    "a": "Call out a friend's wrongdoing",
+    "b": "Watch quietly, say nothing",
+    "followWrong": "Did you think they'd be the type to speak up?",
+    "followTarget": "Have you ever told a friend something tough that changed the relationship?"
+  },
+  {
+    "id": "friends-036",
+    "a": "Stay close despite hurt",
+    "b": "Cut off after being hurt",
+    "followWrong": "Did you think they could cut ties?",
+    "followTarget": "Have you ever considered cutting someone off?"
+  },
+  {
+    "id": "friends-037",
+    "a": "Show a friend my diary",
+    "b": "Scroll through friend's phone",
+    "followWrong": "Which do you think they'd find less embarrassing?",
+    "followTarget": "Is there a friend you'd trust to see your diary?"
+  },
+  {
+    "id": "friends-038",
+    "a": "Refuse big money requests",
+    "b": "Help first, since it's a friend",
+    "followWrong": "Did you think they draw the line on money?",
+    "followTarget": "Have you ever done a money deal with a friend?"
+  },
+  {
+    "id": "friends-039",
+    "a": "Hold on to a fading friend",
+    "b": "Let the friend drift naturally",
+    "followWrong": "How would they treat a friend who's drifting away?",
+    "followTarget": "Is there a friend who drifted off and came back?"
+  },
+  {
+    "id": "friends-040",
+    "a": "Take one friend's side",
+    "b": "Stay neutral and calm both",
+    "followWrong": "How do you think they'd react to fights among friends?",
+    "followTarget": "Have you ever stepped into a fight between friends?"
+  },
+  {
+    "id": "friends-041",
+    "a": "Jealous of a friend's success",
+    "b": "Happy for a friend's success",
+    "followWrong": "How would they feel if a friend does well?",
+    "followTarget": "What went through your mind when a friend succeeded?"
+  },
+  {
+    "id": "friends-042",
+    "a": "The one taking the photos",
+    "b": "The one getting photographed",
+    "followWrong": "Did you picture them holding the camera at the gathering?",
+    "followTarget": "Which photo a friend took of you is the best?"
+  },
+  {
+    "id": "friends-043",
+    "a": "Heading home right after",
+    "b": "Going on to round two and three",
+    "followWrong": "How did you picture them near the end of the night?",
+    "followTarget": "Did something happen when you stayed out to the very end?"
+  },
+  {
+    "id": "friends-044",
+    "a": "I pick the menu",
+    "b": "Happy with any menu",
+    "followWrong": "Did you think they'd give input when choosing food?",
+    "followTarget": "What's the best food combo you've shared with friends?"
+  },
+  {
+    "id": "friends-045",
+    "a": "Hitting up local food spots",
+    "b": "Chatting over coffee",
+    "followWrong": "Where did you picture them sitting when meeting friends?",
+    "followTarget": "Is there a place you went with a friend that you'd go back to?"
+  },
+  {
+    "id": "friends-046",
+    "a": "Hogging the karaoke mic",
+    "b": "Tambourine duty at karaoke",
+    "followWrong": "What did you picture them doing at karaoke?",
+    "followTarget": "What's your signature karaoke song?"
+  },
+  {
+    "id": "friends-047",
+    "a": "Calling friends by nicknames",
+    "b": "Calling friends by their names",
+    "followWrong": "How did you guess they address their friends?",
+    "followTarget": "What's the funniest nickname origin story you know?"
+  },
+  {
+    "id": "friends-048",
+    "a": "Changing profile photo often",
+    "b": "Keeping profile photo fixed",
+    "followWrong": "Did you get a hint from their profile pic habits?",
+    "followTarget": "Why did you change your profile picture recently?"
+  },
+  {
+    "id": "friends-049",
+    "a": "Riding the rides at the park",
+    "b": "Strolling and snacking outdoors",
+    "followWrong": "What did you think they'd do at an amusement park?",
+    "followTarget": "Which ride you took with a friend was the best?"
+  },
+  {
+    "id": "friends-050",
+    "a": "Sharing group photos right away",
+    "b": "Sorting photos later",
+    "followWrong": "Did you think they'd share the photos quickly?",
+    "followTarget": "What's your favorite group photo with friends?"
+  },
+  {
+    "id": "friends-051",
+    "a": "Fierce competitor at board games",
+    "b": "Relaxed, chatting while playing",
+    "followWrong": "What do you think their face looks like while gaming?",
+    "followTarget": "Have you ever come back to win a board game?"
+  },
+  {
+    "id": "friends-052",
+    "a": "Sharing good spots with friends",
+    "b": "Keeping favorite spots to myself",
+    "followWrong": "Did you think they'd share restaurant tips?",
+    "followTarget": "Did a spot you told a friend about get a great reaction?"
+  },
+  {
+    "id": "friends-053",
+    "a": "Visiting empty-handed",
+    "b": "Bringing snacks along",
+    "followWrong": "How did you picture them visiting a friend's home?",
+    "followTarget": "What's the best snack you've brought to a friend's place?"
+  },
+  {
+    "id": "friends-054",
+    "a": "Reliving old yearbooks",
+    "b": "Scrolling old group chats",
+    "followWrong": "Which one did you think they'd use to look back?",
+    "followTarget": "What was the funniest moment you saw while looking back?"
+  },
+  {
+    "id": "friends-055",
+    "a": "Being the one who organizes",
+    "b": "Just showing up",
+    "followWrong": "Did you think they're someone who leads the group?",
+    "followTarget": "When did being the organizer feel most rewarding?"
+  },
+  {
+    "id": "friends-056",
+    "a": "Waking early on trips",
+    "b": "Sleeping in on trips",
+    "followWrong": "How did you picture their mornings on a trip with friends?",
+    "followTarget": "What's your favorite time of day when traveling?"
+  },
+  {
+    "id": "friends-057",
+    "a": "Working out with friends",
+    "b": "Visiting exhibits with friends",
+    "followWrong": "Did you think they'd enjoy active things with friends?",
+    "followTarget": "What's a new activity you'd like to try with friends?"
+  },
+  {
+    "id": "friends-058",
+    "a": "Friends as roommates",
+    "b": "Friends as next-door neighbors",
+    "followWrong": "How close did you think they'd want to be with friends?",
+    "followTarget": "What worries you most about living with a friend?"
+  },
+  {
+    "id": "friends-059",
+    "a": "Handwritten letter to a friend",
+    "b": "Video letter to a friend",
+    "followWrong": "How did you guess they express their feelings?",
+    "followTarget": "Is there a letter from a friend you've kept?"
+  },
+  {
+    "id": "friends-060",
+    "a": "Keep plans even in rain",
+    "b": "Reschedule if it rains",
+    "followWrong": "Did you think they'd let weather change plans?",
+    "followTarget": "What's the best thing you've done with a friend on a rainy day?"
+  },
+  {
+    "id": "friends-061",
+    "a": "Long, heartfelt congrats",
+    "b": "Short and sweet congrats",
+    "followWrong": "How long did you guess their congrats messages would be?",
+    "followTarget": "What congrats message have you received that really stood out?"
+  },
+  {
+    "id": "friends-062",
+    "a": "Eating first when meeting",
+    "b": "Talking first when meeting",
+    "followWrong": "How did you picture the start of the gathering?",
+    "followTarget": "Is there a first line you always say when you meet up?"
+  },
+  {
+    "id": "friends-063",
+    "a": "Always the same go-to restaurant",
+    "b": "A new restaurant every time",
+    "followWrong": "What did you guess about their taste in picking places?",
+    "followTarget": "Which new restaurant you tried turned out amazing?"
+  },
+  {
+    "id": "friends-064",
+    "a": "Compliment bomb as a joke",
+    "b": "One sincere compliment",
+    "followWrong": "Did you picture them complimenting a friend?",
+    "followTarget": "What's a compliment from a friend you still remember?"
+  },
+  {
+    "id": "friends-065",
+    "a": "Matching nicknames with friends",
+    "b": "Using real names with friends",
+    "followWrong": "How did you read the level of playfulness with friends?",
+    "followTarget": "Is there a secret-code phrase your friends use?"
+  },
+  {
+    "id": "friends-066",
+    "a": "Fine with being left on read",
+    "b": "Hurt when left on read",
+    "followWrong": "How did you think they'd feel when there's no reply?",
+    "followTarget": "Has being left on read ever bothered you?"
+  },
+  {
+    "id": "friends-067",
+    "a": "Ask before posting their photo",
+    "b": "Post first, ask later",
+    "followWrong": "How did you picture them posting a friend's photo?",
+    "followTarget": "Have you ever posted a photo that caused trouble?"
+  },
+  {
+    "id": "friends-068",
+    "a": "Cancel plans ahead of time",
+    "b": "Cancel on the day of",
+    "followWrong": "How did you think they'd time telling people they can't come?",
+    "followTarget": "Have you ever bailed on plans and felt bad?"
+  },
+  {
+    "id": "friends-069",
+    "a": "Introduce a partner right away",
+    "b": "Introduce them slowly",
+    "followWrong": "How did you read their pace in introducing a partner?",
+    "followTarget": "What was your first impression of a friend's partner?"
+  },
+  {
+    "id": "friends-070",
+    "a": "Always remember birthdays",
+    "b": "No need to remember birthdays",
+    "followWrong": "How did you guess their feelings about birthdays?",
+    "followTarget": "What's the birthday gesture you were proudest of?"
+  },
+  {
+    "id": "friends-071",
+    "a": "Match gift prices",
+    "b": "Give gifts from the heart",
+    "followWrong": "Would they care about the gift amount?",
+    "followTarget": "Have you ever struggled over a gift's price?"
+  },
+  {
+    "id": "friends-072",
+    "a": "Help a friend move",
+    "b": "Just congratulate on the move",
+    "followWrong": "What did you think they'd do on moving day?",
+    "followTarget": "What help during your move was the most appreciated?"
+  },
+  {
+    "id": "friends-073",
+    "a": "Tease friends' flaws as jokes",
+    "b": "No teasing at all",
+    "followWrong": "How comfortable do you think they are with teasing?",
+    "followTarget": "Has a joke ever crossed a line for you?"
+  },
+  {
+    "id": "friends-074",
+    "a": "Hype up a friend's bragging",
+    "b": "Honest reaction to bragging",
+    "followWrong": "How do you think a friend would feel about that reaction?",
+    "followTarget": "What did a friend brag about that you truly envied?"
+  },
+  {
+    "id": "friends-075",
+    "a": "Covering the group's cost first",
+    "b": "Pay separately after settling up",
+    "followWrong": "How did you think they'd handle group costs?",
+    "followTarget": "What was the most awkward moment during a settle-up?"
+  },
+  {
+    "id": "friends-076",
+    "a": "Start without the late one",
+    "b": "Wait until everyone arrives",
+    "followWrong": "How did you guess they'd treat a late friend?",
+    "followTarget": "Has waiting ever led to a funny incident?"
+  },
+  {
+    "id": "friends-077",
+    "a": "Splurge on the trip stay",
+    "b": "Budget-friendly trip stay",
+    "followWrong": "Where did you guess they'd spend money on a trip?",
+    "followTarget": "What was the best place you've stayed on a trip?"
+  },
+  {
+    "id": "friends-078",
+    "a": "Still answer late-night texts",
+    "b": "Go to sleep at night",
+    "followWrong": "How do you think they'd react to late-night texts?",
+    "followTarget": "Has a late-night text ever led to a story?"
+  },
+  {
+    "id": "friends-079",
+    "a": "Check phone during gatherings",
+    "b": "Phone stays in the bag",
+    "followWrong": "How much do you think they'd look at their phone at gatherings?",
+    "followTarget": "Has your phone ever ruined the mood at a gathering?"
+  },
+  {
+    "id": "friends-080",
+    "a": "Keep up with friends' likes",
+    "b": "No need to like everything",
+    "followWrong": "How did you picture them looking after friends online?",
+    "followTarget": "Have you ever commented on a friend's news online?"
+  },
+  {
+    "id": "friends-081",
+    "a": "Bring family to friend meetups",
+    "b": "Friends-only meetups",
+    "followWrong": "Would they bring family to friend gatherings?",
+    "followTarget": "How did it go when your family met your friends?"
+  },
+  {
+    "id": "friends-082",
+    "a": "Long catch-up talks",
+    "b": "Short catch-up, then play",
+    "followWrong": "How long did you guess they'd spend catching up?",
+    "followTarget": "What's the news you most want to share lately?"
+  },
+  {
+    "id": "friends-083",
+    "a": "Share worries right away",
+    "b": "Solve it first, then tell",
+    "followWrong": "How did you see their timing for sharing worries?",
+    "followTarget": "What did you hear when you told a friend later?"
+  },
+  {
+    "id": "friends-084",
+    "a": "Friends with similar hobbies",
+    "b": "Friends with opposite tastes",
+    "followWrong": "Did you think they'd want friends with similar taste?",
+    "followTarget": "Is there someone opposite to you who still gets along great?"
+  },
+  {
+    "id": "friends-085",
+    "a": "Express feelings often",
+    "b": "Rarely say it, but sincere",
+    "followWrong": "How often did you guess they express their feelings?",
+    "followTarget": "When did you last tell a friend thanks?"
+  },
+  {
+    "id": "friends-086",
+    "a": "Time apart during trips",
+    "b": "Stay together the whole trip",
+    "followWrong": "Did you think they'd need alone time on a trip?",
+    "followTarget": "Have you spent time alone during a trip with friends?"
+  },
+  {
+    "id": "friends-087",
+    "a": "Showing weakness to friends",
+    "b": "Stay tough in front of friends",
+    "followWrong": "Did you think they're open with friends?",
+    "followTarget": "Have you shown weakness and felt comforted?"
+  },
+  {
+    "id": "friends-088",
+    "a": "Pick the place close to me",
+    "b": "Pick a midpoint meeting spot",
+    "followWrong": "How did you see their criteria for choosing a place?",
+    "followTarget": "What's the farthest place you've gone to meet friends?"
+  },
+  {
+    "id": "friends-089",
+    "a": "Reply to group chat quickly",
+    "b": "Reply to group chat when free",
+    "followWrong": "How did you see their group chat reply speed?",
+    "followTarget": "When the group chat piles up, what's the first thing you check?"
+  },
+  {
+    "id": "friends-090",
+    "a": "Pointing out a partner's flaws",
+    "b": "Trust friend's choice and watch",
+    "followWrong": "How far would they go in a friend's love life?",
+    "followTarget": "Have you ever given advice on a friend's relationship?"
+  },
+  {
+    "id": "friends-091",
+    "a": "Start a business with a friend",
+    "b": "Never work with friends",
+    "followWrong": "Did you think they'd mix friendship with work?",
+    "followTarget": "Have you tried something challenging together with a friend?"
+  },
+  {
+    "id": "friends-092",
+    "a": "Stick with old friends forever",
+    "b": "Find new people who fit",
+    "followWrong": "How much weight did you think they'd put on long relationships?",
+    "followTarget": "What are you most grateful to an old friend for?"
+  },
+  {
+    "id": "friends-093",
+    "a": "Cover for a friend's mistake",
+    "b": "Make them take responsibility",
+    "followWrong": "How would they handle a friend's wrongdoing?",
+    "followTarget": "Have you covered for a friend and regretted it?"
+  },
+  {
+    "id": "friends-094",
+    "a": "Handle hard times alone",
+    "b": "Confide in a friend when stuck",
+    "followWrong": "Would they lean on a friend when things get hard?",
+    "followTarget": "Was there a time you pushed through alone and burned out?"
+  },
+  {
+    "id": "friends-095",
+    "a": "I apologize first in a fight",
+    "b": "Wait for them to apologize",
+    "followWrong": "Did you think they'd be the first to reach out after a fight?",
+    "followTarget": "What's the most memorable moment of making up?"
+  },
+  {
+    "id": "friends-096",
+    "a": "Support a friend's risky choice",
+    "b": "Talk them out of it, upset them",
+    "followWrong": "Would they cheer on or talk a friend out of a choice?",
+    "followTarget": "Was there a time you were glad a friend talked you out of something?"
+  },
+  {
+    "id": "friends-097",
+    "a": "Speak up about feeling left out",
+    "b": "Let it slide without showing it",
+    "followWrong": "How would they handle feeling left out?",
+    "followTarget": "Have you felt left out in a group before?"
+  },
+  {
+    "id": "friends-098",
+    "a": "Accept the changed friendship",
+    "b": "Try to bring the old one back",
+    "followWrong": "How would they respond when a friendship changes?",
+    "followTarget": "Who's a friend who has changed but is still great?"
+  },
+  {
+    "id": "friends-099",
+    "a": "Confront them if I hear insults",
+    "b": "Keep distance if I hear insults",
+    "followWrong": "How would they react if they found out a friend badmouthed them?",
+    "followTarget": "Have you ever been upset by something said behind your back?"
+  },
+  {
+    "id": "friends-100",
+    "a": "Give my chance to a friend",
+    "b": "Take my own chance first",
+    "followWrong": "If chances overlapped, who would they choose?",
+    "followTarget": "What did you gain from giving up your chance?"
+  },
+  {
+    "id": "friends-101",
+    "a": "Admit I felt relieved",
+    "b": "Deny it to the very end",
+    "followWrong": "Did you think they'd reveal their true feelings?",
+    "followTarget": "Was there a real moment you felt relieved by a friend's misfortune?"
+  },
+  {
+    "id": "friends-102",
+    "a": "Confront over a group without me",
+    "b": "Stay quiet, sort out feelings",
+    "followWrong": "Did you think they'd say so right away when hurt?",
+    "followTarget": "Have you ever found out about a group you weren't included in?"
+  },
+  {
+    "id": "friends-103",
+    "a": "Drop the debt, keep the friend",
+    "b": "Get repaid, lose the friend",
+    "followWrong": "Did you think they're strict about money?",
+    "followTarget": "Has it been hard to bring up money with a friend?"
+  },
+  {
+    "id": "friends-104",
+    "a": "Secretly mute the group chat",
+    "b": "Leave the chat, face awkwardness",
+    "followWrong": "Did you think the group chat feels like a burden to them?",
+    "followTarget": "How many group chats do you have muted right now?"
+  },
+  {
+    "id": "friends-105",
+    "a": "Invest out of loyalty, risk it",
+    "b": "Say no, things get awkward",
+    "followWrong": "Would they lend money out of loyalty?",
+    "followTarget": "Have you dodged a friend's request because it felt like too much?"
+  },
+  {
+    "id": "friends-106",
+    "a": "Keep score of what I give",
+    "b": "Keep quiet and feel hurt inside",
+    "followWrong": "Did you think they're a bit calculating?",
+    "followTarget": "Is there a friend you feel you gave more to?"
+  },
+  {
+    "id": "friends-107",
+    "a": "Cut off if only I reach out",
+    "b": "Keep it up even if I reach out",
+    "followWrong": "Did you think they have a lot of pride in relationships?",
+    "followTarget": "Is there a friend you dropped after reaching out too much?"
+  },
+  {
+    "id": "friends-108",
+    "a": "Keep away from a rising friend",
+    "b": "Congratulate, though it stings",
+    "followWrong": "Did you think envy would show in their actions?",
+    "followTarget": "What's the latest time you forced yourself to congratulate someone?"
+  },
+  {
+    "id": "friends-109",
+    "a": "Lose out for not saying no",
+    "b": "Look bad for saying no",
+    "followWrong": "Did you think they're too nice to say no?",
+    "followTarget": "What's the biggest loss you took because you couldn't say no?"
+  },
+  {
+    "id": "friends-110",
+    "a": "Let it show I'm worn out",
+    "b": "Keep listening, worn out inside",
+    "followWrong": "Did you think they have a lot of patience?",
+    "followTarget": "Have you ever sighed quietly at the same complaint?"
+  },
+  {
+    "id": "friends-111",
+    "a": "The easy target in the group",
+    "b": "The one people tiptoe around",
+    "followWrong": "How did you see their place among friends?",
+    "followTarget": "How do you think your friends see you?"
+  },
+  {
+    "id": "friends-112",
+    "a": "10-year friend, but awkward",
+    "b": "1-year friend, totally easy",
+    "followWrong": "Did you think they'd put long-term ties first?",
+    "followTarget": "Is there a friend you keep seeing out of obligation?"
+  },
+  {
+    "id": "friends-113",
+    "a": "Skip a wedding I dread",
+    "b": "Go to a wedding I dread",
+    "followWrong": "Did you think they'd put their own feelings before appearances?",
+    "followTarget": "Have you gone to an event out of obligation and regretted it?"
+  },
+  {
+    "id": "friends-114",
+    "a": "Seething inside at harsh words",
+    "b": "Showing anger at harsh feedback",
+    "followWrong": "Did you think their feelings show up on their face?",
+    "followTarget": "What's the harsh comment from a friend that got to you the most?"
+  },
+  {
+    "id": "friends-115",
+    "a": "Admit I prefer being alone",
+    "b": "Admit I need friends around",
+    "followWrong": "Did you think they enjoy spending time alone?",
+    "followTarget": "Have you ever canceled plans with friends because you didn't feel like going?"
+  },
+  {
+    "id": "friends-116",
+    "a": "Admit I'm second to my friends",
+    "b": "Admit friends rank second to me",
+    "followWrong": "Did you think they'd put friends first because they're loyal?",
+    "followTarget": "Have you ever felt a friend put you second?"
+  },
+  {
+    "id": "friends-117",
+    "a": "Show off in front of friends",
+    "b": "Let friends see I'm struggling",
+    "followWrong": "Did you think they have a strong sense of pride?",
+    "followTarget": "Have you ever pretended to be fine in front of a friend?"
+  },
+  {
+    "id": "friends-118",
+    "a": "Hide my good news from friends",
+    "b": "Share good news, brag or not",
+    "followWrong": "Did you think they share good news right away?",
+    "followTarget": "Have you ever purposely kept good news from a friend?"
+  },
+  {
+    "id": "friends-119",
+    "a": "Hide a friend's SNS bragging",
+    "b": "Keep following though it hurts",
+    "followWrong": "Did you think they compare themselves on social media?",
+    "followTarget": "Has seeing a friend's social media ever left you feeling bad?"
+  },
+  {
+    "id": "friends-120",
+    "a": "Ride on a friend's connections",
+    "b": "Hold connections, never use them",
+    "followWrong": "Did you think they're someone who looks out for their own gain?",
+    "followTarget": "Has benefiting from a friend's connections ever bugged you?"
+  }
+]

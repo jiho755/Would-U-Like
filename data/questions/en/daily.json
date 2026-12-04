@@ -1,0 +1,842 @@
+[
+  {
+    "id": "daily-001",
+    "a": "Beach trip",
+    "b": "Mountain trip",
+    "followWrong": "Did you guess they'd feel more at ease by the sea or in the mountains?",
+    "followTarget": "What's one thing you always do there?"
+  },
+  {
+    "id": "daily-002",
+    "a": "Spicy food every day",
+    "b": "Mild food every day",
+    "followWrong": "Did you think they're someone who handles spicy food well?",
+    "followTarget": "Any spicy food stories you want to share?"
+  },
+  {
+    "id": "daily-003",
+    "a": "Ramen with egg",
+    "b": "Ramen with cheese",
+    "followWrong": "Did you picture them standing over the pot making it?",
+    "followTarget": "Do you have a secret ramen recipe of your own?"
+  },
+  {
+    "id": "daily-004",
+    "a": "Salty snacks",
+    "b": "Sweet snacks",
+    "followWrong": "Did their usual snack habits give you a hint?",
+    "followTarget": "What snack are you craving right now?"
+  },
+  {
+    "id": "daily-005",
+    "a": "Movies at home",
+    "b": "Movies in theaters",
+    "followWrong": "Did you picture them on the couch or in a theater seat?",
+    "followTarget": "Is there anything you always bring when you watch a movie?"
+  },
+  {
+    "id": "daily-006",
+    "a": "Meat party",
+    "b": "Seafood party",
+    "followWrong": "Which one did you think they'd enjoy more?",
+    "followTarget": "Do you remember the first time you really loved that kind of food?"
+  },
+  {
+    "id": "daily-007",
+    "a": "Hot coffee",
+    "b": "Iced coffee",
+    "followWrong": "Did you think they'd pick it no matter the season?",
+    "followTarget": "Do you still stick with that pick in the dead of winter?"
+  },
+  {
+    "id": "daily-008",
+    "a": "Carefully planned trip",
+    "b": "Spontaneous trip",
+    "followWrong": "What gave you the sense of how they travel?",
+    "followTarget": "Was there a moment your plans fell apart on a trip?"
+  },
+  {
+    "id": "daily-009",
+    "a": "Getting a puppy",
+    "b": "Getting a kitten",
+    "followWrong": "How did you read their taste in pets?",
+    "followTarget": "If you had one, what would you most want to do together?"
+  },
+  {
+    "id": "daily-010",
+    "a": "Lazy weekend in bed",
+    "b": "Packed weekend plans",
+    "followWrong": "What do you think their weekend rest looks like?",
+    "followTarget": "If you could design the perfect day off, what would it be?"
+  },
+  {
+    "id": "daily-011",
+    "a": "Bread for life",
+    "b": "Rice for life",
+    "followWrong": "What made you guess their carb preference?",
+    "followTarget": "What's the main reason you'd pick that one?"
+  },
+  {
+    "id": "daily-012",
+    "a": "Snowy days",
+    "b": "Rainy days",
+    "followWrong": "Which kind of weather do you think they'd love more?",
+    "followTarget": "Do you have something you always do on those days?"
+  },
+  {
+    "id": "daily-013",
+    "a": "Reading to relax",
+    "b": "Watching videos to relax",
+    "followWrong": "How did you read the way they unwind?",
+    "followTarget": "What do you do most to relax these days?"
+  },
+  {
+    "id": "daily-014",
+    "a": "Becoming invisible",
+    "b": "Being able to fly",
+    "followWrong": "What do you think they'd want to do with this power?",
+    "followTarget": "What's the first thing you'd do with that power?"
+  },
+  {
+    "id": "daily-015",
+    "a": "Teleportation",
+    "b": "Stopping time",
+    "followWrong": "Which power do you think they'd need more?",
+    "followTarget": "When would you use that power first?"
+  },
+  {
+    "id": "daily-016",
+    "a": "Black bean noodles",
+    "b": "Spicy seafood noodles",
+    "followWrong": "What made you think they'd lean toward Chinese food?",
+    "followTarget": "Is there a combo you always order at a Chinese place?"
+  },
+  {
+    "id": "daily-017",
+    "a": "Sauce poured over it",
+    "b": "Sauce on the side for dipping",
+    "followWrong": "How did you picture them eating sweet and sour pork?",
+    "followTarget": "Have you ever had a sauce debate with friends?"
+  },
+  {
+    "id": "daily-018",
+    "a": "Traveling light",
+    "b": "Traveling with lots of stuff",
+    "followWrong": "How big a suitcase did you guess they'd bring?",
+    "followTarget": "What's one thing you always make sure to pack?"
+  },
+  {
+    "id": "daily-019",
+    "a": "Street food tour",
+    "b": "Multi-course dinner",
+    "followWrong": "Did you think they'd go for value or for the vibe?",
+    "followTarget": "What's the most memorable meal you've ever had?"
+  },
+  {
+    "id": "daily-020",
+    "a": "City trip",
+    "b": "Countryside trip",
+    "followWrong": "Where did you think they'd fit in better, city or countryside?",
+    "followTarget": "What would your dream itinerary for a day there look like?"
+  },
+  {
+    "id": "daily-021",
+    "a": "Singing a song",
+    "b": "Listening to songs",
+    "followWrong": "Could you picture them belting it out?",
+    "followTarget": "What kind of songs are you listening to or singing lately?"
+  },
+  {
+    "id": "daily-022",
+    "a": "Tidying a little every day",
+    "b": "Big cleanup all at once",
+    "followWrong": "What made you think they keep things tidy?",
+    "followTarget": "When was your room the messiest it's ever been?"
+  },
+  {
+    "id": "daily-023",
+    "a": "Reading spoilers first",
+    "b": "No spoilers, ever",
+    "followWrong": "Did you think they can't stand not knowing the ending?",
+    "followTarget": "Have you ever been spoiled and felt really annoyed?"
+  },
+  {
+    "id": "daily-024",
+    "a": "Trying new menu items",
+    "b": "Sticking to the usual",
+    "followWrong": "How did you read their adventurous side with food?",
+    "followTarget": "Have you tried a new dish lately that turned out great?"
+  },
+  {
+    "id": "daily-025",
+    "a": "Noodles for life",
+    "b": "Rice dishes for life",
+    "followWrong": "Noodles or rice, what vibe did they give off?",
+    "followTarget": "Have you ever eaten one food until you were totally sick of it?"
+  },
+  {
+    "id": "daily-026",
+    "a": "Winter hot springs",
+    "b": "Summer creek swimming",
+    "followWrong": "Which water activity did you think suits them more?",
+    "followTarget": "What food do you most want to eat there?"
+  },
+  {
+    "id": "daily-027",
+    "a": "Cafe crawl",
+    "b": "Bookstore crawl",
+    "followWrong": "Where did you think they'd spend the longest time?",
+    "followTarget": "How would you spend your time there?"
+  },
+  {
+    "id": "daily-028",
+    "a": "Walking everywhere",
+    "b": "Taking public transit",
+    "followWrong": "How did you guess they like to get around?",
+    "followTarget": "Is there a walk you've loved? Where was it?"
+  },
+  {
+    "id": "daily-029",
+    "a": "Dessert after meals",
+    "b": "A walk after meals",
+    "followWrong": "What do you think they do right after eating?",
+    "followTarget": "Do you have a routine you always do after eating?"
+  },
+  {
+    "id": "daily-030",
+    "a": "Waking up on the first try",
+    "b": "Waking up to multiple alarms",
+    "followWrong": "How did you picture their morning?",
+    "followTarget": "Do you have any philosophy about your alarm sound?"
+  },
+  {
+    "id": "daily-031",
+    "a": "Camping",
+    "b": "Hotel staycation",
+    "followWrong": "Nature or comfort, which one did they seem to pick?",
+    "followTarget": "What part of that trip are you most excited about?"
+  },
+  {
+    "id": "daily-032",
+    "a": "Same routine every day",
+    "b": "A different day every time",
+    "followWrong": "Do you think they'd prefer stability or change?",
+    "followTarget": "What's your favorite time of day these days?"
+  },
+  {
+    "id": "daily-033",
+    "a": "Extra $220 every month",
+    "b": "Two extra hours every day",
+    "followWrong": "Which do you think they value more, money or time?",
+    "followTarget": "If you chose that, what would you do first?"
+  },
+  {
+    "id": "daily-034",
+    "a": "One pricey item",
+    "b": "Many cheap items",
+    "followWrong": "How did you guess their spending style?",
+    "followTarget": "Can you tell me about something you've had for ages and still love?"
+  },
+  {
+    "id": "daily-035",
+    "a": "$750 right now",
+    "b": "$1,100 a year from now",
+    "followWrong": "Did you think they're someone with lots of patience?",
+    "followTarget": "If you got that money, what would you spend it on?"
+  },
+  {
+    "id": "daily-036",
+    "a": "Save first, then spend",
+    "b": "Spend first, save what's left",
+    "followWrong": "Where did you guess their money habits came from?",
+    "followTarget": "What's your current method for managing money?"
+  },
+  {
+    "id": "daily-037",
+    "a": "Opening packages right away",
+    "b": "Opening packages at leisure",
+    "followWrong": "Did you picture them tearing into the box?",
+    "followTarget": "What's the most exciting delivery you've gotten recently?"
+  },
+  {
+    "id": "daily-038",
+    "a": "Regret buying it",
+    "b": "Regret not buying it",
+    "followWrong": "Did you think they're impulsive or careful?",
+    "followTarget": "What's the purchase you've never regretted?"
+  },
+  {
+    "id": "daily-039",
+    "a": "Washing hair at night",
+    "b": "Washing hair in the morning",
+    "followWrong": "How did you guess their washing routine?",
+    "followTarget": "What do you usually think about in the shower?"
+  },
+  {
+    "id": "daily-040",
+    "a": "Loving getting lost",
+    "b": "Following a map exactly",
+    "followWrong": "How do you think they'd react if they got lost?",
+    "followTarget": "Have you ever gotten lost and found a great spot?"
+  },
+  {
+    "id": "daily-041",
+    "a": "Always keep receipts",
+    "b": "Toss receipts right away",
+    "followWrong": "Did you think they're a detail-oriented person?",
+    "followTarget": "Has keeping a receipt ever saved you?"
+  },
+  {
+    "id": "daily-042",
+    "a": "Eating the disliked side first",
+    "b": "Eating the favorite side first",
+    "followWrong": "Did you picture their whole meal in that order?",
+    "followTarget": "Do you save your favorite things for last?"
+  },
+  {
+    "id": "daily-043",
+    "a": "1-hour wait for a hot spot",
+    "b": "Ordinary place, no wait",
+    "followWrong": "Did you picture them standing in a long line?",
+    "followTarget": "What's the best thing you've eaten after a long wait?"
+  },
+  {
+    "id": "daily-044",
+    "a": "Buying new",
+    "b": "Buying secondhand",
+    "followWrong": "What do you think their view on stuff is?",
+    "followTarget": "Do you have a great bargain find from a secondhand buy?"
+  },
+  {
+    "id": "daily-045",
+    "a": "Pay to save time",
+    "b": "DIY to save money",
+    "followWrong": "Did you picture them outsourcing delivery and cleaning?",
+    "followTarget": "When did you most wish you could buy more time?"
+  },
+  {
+    "id": "daily-046",
+    "a": "A week without a phone",
+    "b": "A week without leaving home",
+    "followWrong": "Which one do you think would be easier for them?",
+    "followTarget": "Without your phone, what would you miss first?"
+  },
+  {
+    "id": "daily-047",
+    "a": "4 hours of sleep, lots to do",
+    "b": "Sleep well, take it easy",
+    "followWrong": "Do you think they value sleep or activity more?",
+    "followTarget": "Have you ever missed something because you were sleeping?"
+  },
+  {
+    "id": "daily-048",
+    "a": "No late-night snacks forever",
+    "b": "No desserts forever",
+    "followWrong": "Did you guess they're a late-night snacker or a dessert person?",
+    "followTarget": "What's the one thing you'd find hardest to give up?"
+  },
+  {
+    "id": "daily-049",
+    "a": "Going along with others",
+    "b": "Doing it my own way",
+    "followWrong": "How stubborn did you think they are?",
+    "followTarget": "Have you ever pushed your own way of doing things to the end?"
+  },
+  {
+    "id": "daily-050",
+    "a": "Resolve conflict right away",
+    "b": "Give it time to settle",
+    "followWrong": "What do you think they're like after an argument?",
+    "followTarget": "How long does it take you to cool down after a fight?"
+  },
+  {
+    "id": "daily-051",
+    "a": "Getting surprises",
+    "b": "Giving surprises",
+    "followWrong": "Which side of surprises did you think they'd enjoy more?",
+    "followTarget": "What's the most memorable surprise you've ever had?"
+  },
+  {
+    "id": "daily-052",
+    "a": "Telling them what gift you want",
+    "b": "Gifts you can't predict",
+    "followWrong": "How did you guess they like receiving gifts?",
+    "followTarget": "What's the best gift you've ever received, and why?"
+  },
+  {
+    "id": "daily-053",
+    "a": "Big house, far suburbs",
+    "b": "Small home, city center",
+    "followWrong": "Would they pick space or convenience?",
+    "followTarget": "What's the most important thing in a home for you?"
+  },
+  {
+    "id": "daily-054",
+    "a": "Mind-reading power",
+    "b": "Future-seeing power",
+    "followWrong": "Do they want to know about people or about time?",
+    "followTarget": "What do you think would be the downside of that power?"
+  },
+  {
+    "id": "daily-055",
+    "a": "Weekend full of plans",
+    "b": "Weekend with no plans",
+    "followWrong": "Where do you think they get their energy from?",
+    "followTarget": "What do you do when you need to recharge?"
+  },
+  {
+    "id": "daily-056",
+    "a": "Go back 10 years",
+    "b": "Go forward 10 years",
+    "followWrong": "Did you think they'd be more curious about the past or the future?",
+    "followTarget": "What's the first thing you'd check there?"
+  },
+  {
+    "id": "daily-057",
+    "a": "A month living abroad",
+    "b": "A month in the countryside",
+    "followWrong": "How did you read their attitude toward unfamiliar places?",
+    "followTarget": "What's one thing you'd love to try there?"
+  },
+  {
+    "id": "daily-058",
+    "a": "Risky big challenge",
+    "b": "Stable life as it is",
+    "followWrong": "Would they pick challenge or stability?",
+    "followTarget": "What's one thing you gained from taking a risk?"
+  },
+  {
+    "id": "daily-059",
+    "a": "Shopping without checking prices",
+    "b": "Comparing prices before buying",
+    "followWrong": "How did you picture them shopping?",
+    "followTarget": "What's your best bargain shopping experience?"
+  },
+  {
+    "id": "daily-060",
+    "a": "Carefully request refunds",
+    "b": "Give up if it's a hassle",
+    "followWrong": "How did you guess they handle losses?",
+    "followTarget": "Have you ever gotten a refund or solved a problem by complaining?"
+  },
+  {
+    "id": "daily-061",
+    "a": "Start with easy tasks",
+    "b": "Start with hard tasks",
+    "followWrong": "Where did you guess their way of handling work came from?",
+    "followTarget": "Any tips for finishing a task you kept putting off?"
+  },
+  {
+    "id": "daily-062",
+    "a": "Speaking every language",
+    "b": "Playing every instrument",
+    "followWrong": "Do they want communication or expression more?",
+    "followTarget": "What would you most want to do with that ability?"
+  },
+  {
+    "id": "daily-063",
+    "a": "Checking reviews carefully",
+    "b": "Jumping in and trying it",
+    "followWrong": "Do you think they research first or dive right in?",
+    "followTarget": "Have you ever trusted a review and regretted it?"
+  },
+  {
+    "id": "daily-064",
+    "a": "Switching hobbies often",
+    "b": "Going deep on one hobby",
+    "followWrong": "Curiosity or persistence, which did they show more?",
+    "followTarget": "What's the hobby you've kept up the longest?"
+  },
+  {
+    "id": "daily-065",
+    "a": "Work you love, less money",
+    "b": "Work you hate, more money",
+    "followWrong": "Did you think they'd choose money or satisfaction?",
+    "followTarget": "What's your rule for balancing money and doing what you love?"
+  },
+  {
+    "id": "daily-066",
+    "a": "Hearing a painful truth",
+    "b": "Hearing a sweet lie",
+    "followWrong": "Did you think they're someone who values honesty?",
+    "followTarget": "Has the truth ever hurt you so much it was hard to handle?"
+  },
+  {
+    "id": "daily-067",
+    "a": "Settling in one place",
+    "b": "Always moving around",
+    "followWrong": "Stability or adventure, which did you think they'd pick?",
+    "followTarget": "What kind of place would you want to settle down in?"
+  },
+  {
+    "id": "daily-068",
+    "a": "Remember every memory clearly",
+    "b": "Forget the painful memories",
+    "followWrong": "How did you read their attitude toward memories?",
+    "followTarget": "Is there a memory you'd love to forget but want to keep?"
+  },
+  {
+    "id": "daily-069",
+    "a": "Knowing your future ahead",
+    "b": "Living without knowing",
+    "followWrong": "How do you think they handle anxiety?",
+    "followTarget": "If you could find out, what would you check first?"
+  },
+  {
+    "id": "daily-070",
+    "a": "Famous, but no privacy",
+    "b": "Ordinary, but free",
+    "followWrong": "Attention or freedom, which would they want more?",
+    "followTarget": "What would you miss most if you became famous?"
+  },
+  {
+    "id": "daily-071",
+    "a": "Fast success, but lonely",
+    "b": "Slow success, but supported",
+    "followWrong": "Did they rank success or relationships higher?",
+    "followTarget": "When was a time you felt really supported by someone?"
+  },
+  {
+    "id": "daily-072",
+    "a": "Honesty that costs you",
+    "b": "Silence that pays off",
+    "followWrong": "Did you think they'd stick to their principles?",
+    "followTarget": "Have you ever stuck to your principles even at a cost?"
+  },
+  {
+    "id": "daily-073",
+    "a": "The me who says what's right",
+    "b": "The me who says kind things",
+    "followWrong": "What do you think they expect from themselves?",
+    "followTarget": "Have you ever regretted something you said in a single sentence?"
+  },
+  {
+    "id": "daily-074",
+    "a": "Hardship now, sure future",
+    "b": "Happiness now, uncertain future",
+    "followWrong": "Would they bet on the present or the future?",
+    "followTarget": "What happiness can't you give up right now?"
+  },
+  {
+    "id": "daily-075",
+    "a": "Healthy body, average talent",
+    "b": "Weak body, great talent",
+    "followWrong": "Do they value health or talent more?",
+    "followTarget": "How would your daily life change with that choice?"
+  },
+  {
+    "id": "daily-076",
+    "a": "Nice to everyone",
+    "b": "Truly good to a few",
+    "followWrong": "Did they seem to prefer wide or deep relationships?",
+    "followTarget": "What's the standard you most want to keep in relationships?"
+  },
+  {
+    "id": "daily-077",
+    "a": "One big failure",
+    "b": "Many small failures",
+    "followWrong": "How did you guess they handle failure?",
+    "followTarget": "What's the biggest lesson you've learned from failing?"
+  },
+  {
+    "id": "daily-078",
+    "a": "High reputation, fake self",
+    "b": "Low reputation, real self",
+    "followWrong": "How much do you think they care about what others think?",
+    "followTarget": "When is it hardest for you to show who you really are?"
+  },
+  {
+    "id": "daily-079",
+    "a": "Being loved",
+    "b": "Being respected",
+    "followWrong": "Which kind of praise did you think they'd want more?",
+    "followTarget": "Why do you want to hear that kind of praise?"
+  },
+  {
+    "id": "daily-080",
+    "a": "Change one thing in the past",
+    "b": "Accept the past as it is",
+    "followWrong": "How did you read their attitude toward the past?",
+    "followTarget": "If you could change it, which moment would you pick?"
+  },
+  {
+    "id": "daily-081",
+    "a": "Red bean shaved ice",
+    "b": "Ice cream",
+    "followWrong": "What made you guess their dessert taste?",
+    "followTarget": "Is there a summer snack you always go for?"
+  },
+  {
+    "id": "daily-082",
+    "a": "Sweet and spicy chicken",
+    "b": "Original fried chicken",
+    "followWrong": "Did you picture them ordering chicken?",
+    "followTarget": "What do you always have with chicken?"
+  },
+  {
+    "id": "daily-083",
+    "a": "Hot shower",
+    "b": "Lukewarm shower",
+    "followWrong": "Did you get a hint from how they wash?",
+    "followTarget": "Have you ever had an idea pop up in the shower?"
+  },
+  {
+    "id": "daily-084",
+    "a": "Taking lots of selfies",
+    "b": "Only taking scenery photos",
+    "followWrong": "Did you think about their photo habits?",
+    "followTarget": "What's the most common photo on your phone?"
+  },
+  {
+    "id": "daily-085",
+    "a": "Shopping in-store",
+    "b": "Dawn delivery order",
+    "followWrong": "How did you imagine their grocery routine?",
+    "followTarget": "What's the one thing you always buy when you shop?"
+  },
+  {
+    "id": "daily-086",
+    "a": "Watermelon in summer",
+    "b": "Roasted sweet potato in winter",
+    "followWrong": "Which seasonal snack did you think they'd pick?",
+    "followTarget": "Do you have a memory tied to that snack?"
+  },
+  {
+    "id": "daily-087",
+    "a": "Taking the elevator",
+    "b": "Walking up the stairs",
+    "followWrong": "Did you read laziness or diligence in their choice?",
+    "followTarget": "Have you felt proud after climbing the stairs?"
+  },
+  {
+    "id": "daily-088",
+    "a": "Escape room cafe",
+    "b": "Board game cafe",
+    "followWrong": "Did you guess they enjoy puzzle-type games?",
+    "followTarget": "What role do you usually end up taking there?"
+  },
+  {
+    "id": "daily-089",
+    "a": "Prep ahead of time",
+    "b": "Get ready right before leaving",
+    "followWrong": "How did you see their getting-ready time?",
+    "followTarget": "Have you ever forgotten something while getting ready?"
+  },
+  {
+    "id": "daily-090",
+    "a": "Practical gifts",
+    "b": "Sentimental gifts",
+    "followWrong": "How did you guess their criteria for picking gifts?",
+    "followTarget": "Which gift have you used the most?"
+  },
+  {
+    "id": "daily-091",
+    "a": "Sorting out worries alone",
+    "b": "Sharing worries openly",
+    "followWrong": "Did you picture them when they're troubled?",
+    "followTarget": "What's your first move when your mind is a mess?"
+  },
+  {
+    "id": "daily-092",
+    "a": "Writing to-dos in a list",
+    "b": "Keeping to-dos in my head",
+    "followWrong": "Where did you guess their way of organizing came from?",
+    "followTarget": "Has forgetting something ever gotten you in trouble?"
+  },
+  {
+    "id": "daily-093",
+    "a": "No limit on hobby spending",
+    "b": "Hobbies on a budget",
+    "followWrong": "How did you see their spending on hobbies?",
+    "followTarget": "What's the hobby spending you never regret?"
+  },
+  {
+    "id": "daily-094",
+    "a": "Catching up on work on holidays",
+    "b": "No work thoughts on days off",
+    "followWrong": "How did you read their mindset on days off?",
+    "followTarget": "What's the one thing you most want to do on a day off?"
+  },
+  {
+    "id": "daily-095",
+    "a": "Chatting with strangers",
+    "b": "Quietly observing at first",
+    "followWrong": "Did you picture them at a new gathering?",
+    "followTarget": "Have you ever become close with someone fast after meeting them?"
+  },
+  {
+    "id": "daily-096",
+    "a": "Many subscription services",
+    "b": "Only essential subscriptions",
+    "followWrong": "How did you read their attitude toward subscriptions?",
+    "followTarget": "Is there a subscription you still can't manage to cancel?"
+  },
+  {
+    "id": "daily-097",
+    "a": "Owing a big favor",
+    "b": "Refusing help, going it alone",
+    "followWrong": "Did you think they're used to getting help?",
+    "followTarget": "What's a time someone helped you that you still remember?"
+  },
+  {
+    "id": "daily-098",
+    "a": "Being someone to lean on",
+    "b": "Having someone to lean on",
+    "followWrong": "Were they the one giving or the one receiving?",
+    "followTarget": "Have you ever been someone's shoulder to lean on?"
+  },
+  {
+    "id": "daily-099",
+    "a": "My dream, everyone opposes",
+    "b": "Others' path, everyone supports",
+    "followWrong": "How easily would they give in to others' opposition?",
+    "followTarget": "What keeps you going when you push toward your dream?"
+  },
+  {
+    "id": "daily-100",
+    "a": "Keep the old promise anyway",
+    "b": "Change the promise if needed",
+    "followWrong": "How did you see their attitude toward promises?",
+    "followTarget": "Have you kept a promise that was really hard to keep?"
+  },
+  {
+    "id": "daily-101",
+    "a": "Jealous of a friend's success",
+    "b": "Relieved by a friend's failure",
+    "followWrong": "Did you think they'd cheer on the outside while hurting inside?",
+    "followTarget": "What's the latest friend news that made you jealous?"
+  },
+  {
+    "id": "daily-102",
+    "a": "Popular but dissed behind backs",
+    "b": "Doormat, disrespected to my face",
+    "followWrong": "Did you think they'd rather protect popularity or pride?",
+    "followTarget": "When was the last time you felt disrespected?"
+  },
+  {
+    "id": "daily-103",
+    "a": "Left on read, I let it go",
+    "b": "Leave on read, then feel guilty",
+    "followWrong": "Did you think they're someone who delays replies?",
+    "followTarget": "Who's the person you've been putting off replying to?"
+  },
+  {
+    "id": "daily-104",
+    "a": "Phone checked by my parents",
+    "b": "Bank account shown to friends",
+    "followWrong": "What do you think they'd most want to hide?",
+    "followTarget": "What would you least want people to find on your phone or bank app?"
+  },
+  {
+    "id": "daily-105",
+    "a": "Full search history made public",
+    "b": "A week of texts made public",
+    "followWrong": "Which one did you think would be more embarrassing?",
+    "followTarget": "What's the most embarrassing thing you've searched recently?"
+  },
+  {
+    "id": "daily-106",
+    "a": "Helping with credit taken",
+    "b": "Helping quietly, getting blamed",
+    "followWrong": "Did you think they're someone who craves recognition?",
+    "followTarget": "When did helping someone leave you feeling hurt?"
+  },
+  {
+    "id": "daily-107",
+    "a": "Lend money, never repaid",
+    "b": "Need money, can't ask",
+    "followWrong": "In money matters, did they value face or money more?",
+    "followTarget": "Has money ever made a relationship awkward for you?"
+  },
+  {
+    "id": "daily-108",
+    "a": "Fake-close to someone I dislike",
+    "b": "Keep distance, hear the gossip",
+    "followWrong": "Would they put up with it, even if uncomfortable?",
+    "followTarget": "Who did you get most exhausted pretending to be close to?"
+  },
+  {
+    "id": "daily-109",
+    "a": "My salary made public",
+    "b": "Learning everyone's salaries",
+    "followWrong": "How do you think they'd take having their salary public?",
+    "followTarget": "If your salary were known, what would worry you most?"
+  },
+  {
+    "id": "daily-110",
+    "a": "Disliked for being blunt",
+    "b": "Swallowing it until I'm sick",
+    "followWrong": "Did you think they hold it in or blow up?",
+    "followTarget": "In what situation have you swallowed the most words?"
+  },
+  {
+    "id": "daily-111",
+    "a": "Crying in front of everyone",
+    "b": "A fake smile getting caught",
+    "followWrong": "Did you think they're someone who hides their feelings?",
+    "followTarget": "When did you last laugh something off on purpose?"
+  },
+  {
+    "id": "daily-112",
+    "a": "Stingy only with family",
+    "b": "Stingy only with friends",
+    "followWrong": "Who did you think they'd be more generous with?",
+    "followTarget": "Was there anyone you hated spending money on?"
+  },
+  {
+    "id": "daily-113",
+    "a": "Cut parents' allowance to save",
+    "b": "Cut savings to give allowance",
+    "followWrong": "Filial duty or your future, which would they pick?",
+    "followTarget": "Has money for your parents ever weighed heavily on you?"
+  },
+  {
+    "id": "daily-114",
+    "a": "Flatter to earn recognition",
+    "b": "Stand firm, get targeted",
+    "followWrong": "How do you think they act in front of the boss?",
+    "followTarget": "When did reading the boss's mood leave you hurt?"
+  },
+  {
+    "id": "daily-115",
+    "a": "Compared, but it pushes me",
+    "b": "Ignored, but living at ease",
+    "followWrong": "Did you think comparison works as motivation for them?",
+    "followTarget": "What's the most painful thing someone said when comparing you?"
+  },
+  {
+    "id": "daily-116",
+    "a": "Can't say no, losing out",
+    "b": "Saying no, called selfish",
+    "followWrong": "Did you think they're someone who's good at saying no?",
+    "followTarget": "What's a request you couldn't refuse and later regretted?"
+  },
+  {
+    "id": "daily-117",
+    "a": "Cringey old video made public",
+    "b": "Private diary made public",
+    "followWrong": "Which one did you think they'd want to hide more?",
+    "followTarget": "If you could delete one cringe memory, what would it be?"
+  },
+  {
+    "id": "daily-118",
+    "a": "Win, even if it's sneaky",
+    "b": "Lose cleanly and gracefully",
+    "followWrong": "How competitive did you think they are?",
+    "followTarget": "Has there been a time you got sneaky just to win?"
+  },
+  {
+    "id": "daily-119",
+    "a": "A hobby to be embarrassed of",
+    "b": "A purchase to be embarrassed of",
+    "followWrong": "What did you think they'd want to hide more?",
+    "followTarget": "Who would be the most awkward person to find out about that?"
+  },
+  {
+    "id": "daily-120",
+    "a": "Knowing praise is fake",
+    "b": "Knowing criticism is sincere",
+    "followWrong": "Did you think sincerity or fakeness would hurt more?",
+    "followTarget": "Have you ever received praise you knew was fake?"
+  }
+]

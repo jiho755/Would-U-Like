@@ -1,4 +1,5 @@
-import { generateRoomCode, cleanName, planReset, isNameTaken, totalScores, DUPLICATE_NAME_MESSAGE } from '../game/logic';
+import { generateRoomCode, cleanName, planReset, isNameTaken, totalScores, duplicateNameMessage } from '../game/logic';
+import { t } from '../i18n';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
 import type { Answer, Board, Choice, Player, Room, RoomPatch, Status } from '../game/types';
 import { hostAwayMs } from '../hostAway';
@@ -150,9 +151,9 @@ export class MockApi implements GameApi {
 
   private checkRoomValues(v: { per_target?: number; level?: number; status?: Status }) {
     if (v.per_target !== undefined && !(Number.isInteger(v.per_target) && v.per_target >= 1 && v.per_target <= 10))
-      throw new ApiError('invalid', 'per_target는 1~10');
-    if (v.level !== undefined && ![1, 2, 3].includes(v.level)) throw new ApiError('invalid', 'level은 1~3');
-    if (v.status !== undefined && !STATUSES.includes(v.status)) throw new ApiError('invalid', '잘못된 status');
+      throw new ApiError('invalid', t('err.perTarget'));
+    if (v.level !== undefined && ![1, 2, 3].includes(v.level)) throw new ApiError('invalid', t('err.level'));
+    if (v.status !== undefined && !STATUSES.includes(v.status)) throw new ApiError('invalid', t('err.status'));
   }
 
   async warmUp(): Promise<void> { /* 미리 데울 것이 없다 */ }
@@ -172,7 +173,7 @@ export class MockApi implements GameApi {
     this.checkRoomValues(input);
     let code = generateRoomCode();
     for (let i = 0; i < 20 && this.room(code); i++) code = generateRoomCode();
-    if (this.room(code)) throw new ApiError('conflict', '방 코드를 만들지 못했어요');
+    if (this.room(code)) throw new ApiError('conflict', t('err.codeFailed'));
     const room: Room = {
       code,
       host_id: uid, // rooms_insert: host_id = auth.uid()
@@ -207,8 +208,8 @@ export class MockApi implements GameApi {
     const uid = await this.getUserId();
     this.checkRoomValues(patch);
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 바꿀 수 있어요'); // rooms_update
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyUpdate')); // rooms_update
     const updated = this.writeRoom({ ...room, ...patch });
     this.notify(code, { kind: 'room', room: updated });
     return updated;
@@ -223,13 +224,13 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 공개할 수 있어요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyReveal'));
     const key = `${room.target_index}-${room.q_index}`;
-    if (room.status !== 'choosing' || key !== expectedRoundKey) throw new ApiError('conflict', '지금은 공개할 수 없어요 (이미 공개됐거나 질문이 바뀌었어요)');
+    if (room.status !== 'choosing' || key !== expectedRoundKey) throw new ApiError('conflict', t('err.cannotReveal'));
     const answers = listRows<Answer>(rowKey('answer', code, ''));
     const targetId = room.target_order[room.target_index];
-    if (!answers.some((a) => a.round_key === key && a.player_id === targetId)) throw new ApiError('invalid', '대상자가 아직 안 냈어요');
+    if (!answers.some((a) => a.round_key === key && a.player_id === targetId)) throw new ApiError('invalid', t('err.targetNotSubmitted'));
     const players = this.players(code);
     const totals = totalScores(room.target_order, players.map((p) => p.id), answers, key);
     for (const p of players) setRow(rowKey('player', code, p.id), { ...p, score: totals[p.id] ?? 0 });
@@ -250,11 +251,11 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const name = cleanName(rawName);
-    if (!name) throw new ApiError('invalid', '이름은 1~10자로 적어주세요');
+    if (!name) throw new ApiError('invalid', t('join.nameInvalid'));
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
     // players_room_name_unique: 같은 방에서 (공백 정리·대소문자 무시) 같은 이름 금지. 내 행은 제외
-    if (isNameTaken(name, this.players(code), uid)) throw new ApiError('duplicate', DUPLICATE_NAME_MESSAGE);
+    if (isNameTaken(name, this.players(code), uid)) throw new ApiError('duplicate', duplicateNameMessage());
     const key = rowKey('player', code, uid);
     const existing = getRow<Player>(key);
     let player: Player;
@@ -262,7 +263,7 @@ export class MockApi implements GameApi {
       player = { ...existing, name }; // players_update_self
     } else {
       // players_insert: id = auth.uid() and room_status = 'lobby'
-      if (room.status !== 'lobby') throw new ApiError('forbidden', '이미 시작된 방이에요');
+      if (room.status !== 'lobby') throw new ApiError('forbidden', t('err.alreadyStarted'));
       player = { room_code: code, id: uid, name, score: 0 };
     }
     setRow(key, player);
@@ -273,7 +274,7 @@ export class MockApi implements GameApi {
   async setScores(code: string, scores: Record<string, number>): Promise<void> {
     await this.wait();
     const uid = await this.getUserId();
-    if (!this.isHost(code, uid)) throw new ApiError('forbidden', '방장만 점수를 저장할 수 있어요'); // players_update_host
+    if (!this.isHost(code, uid)) throw new ApiError('forbidden', t('err.hostOnlyScore')); // players_update_host
     for (const p of this.players(code)) {
       if (p.id in scores) setRow(rowKey('player', code, p.id), { ...p, score: scores[p.id] });
     }
@@ -283,14 +284,14 @@ export class MockApi implements GameApi {
   async submitAnswer(code: string, key: string, choice: Choice): Promise<void> {
     await this.wait();
     const uid = await this.getUserId();
-    if (choice !== 'A' && choice !== 'B') throw new ApiError('invalid', 'A 또는 B');
+    if (choice !== 'A' && choice !== 'B') throw new ApiError('invalid', t('err.choice'));
     const room = this.room(code);
     // answers_insert: 참여자 + choosing + 현재 round_key
-    if (!room || !this.isPlayer(code, uid)) throw new ApiError('forbidden', '참여자만 답할 수 있어요');
-    if (room.status !== 'choosing') throw new ApiError('forbidden', '지금은 답을 낼 수 없어요');
-    if (key !== `${room.target_index}-${room.q_index}`) throw new ApiError('forbidden', '지난 질문이에요');
+    if (!room || !this.isPlayer(code, uid)) throw new ApiError('forbidden', t('err.playerOnlyAnswer'));
+    if (room.status !== 'choosing') throw new ApiError('forbidden', t('err.cannotAnswer'));
+    if (key !== `${room.target_index}-${room.q_index}`) throw new ApiError('forbidden', t('err.pastQuestion'));
     const k = rowKey('answer', code, key, uid);
-    if (localStorage.getItem(k)) throw new ApiError('conflict', '이미 제출했어요');
+    if (localStorage.getItem(k)) throw new ApiError('conflict', t('err.alreadySubmitted'));
     setRow(k, { room_code: code, round_key: key, player_id: uid, choice } satisfies Answer);
     this.notify(code, { kind: 'answers' });
   }
@@ -329,8 +330,8 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (!this.isPlayer(code, uid) && room.host_id !== uid) throw new ApiError('forbidden', '방 참여자만 볼 수 있어요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (!this.isPlayer(code, uid) && room.host_id !== uid) throw new ApiError('forbidden', t('err.playerOnlyView'));
     return this.submittedIds(code, room);
   }
 
@@ -368,11 +369,11 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (!this.isPlayer(code, uid)) throw new ApiError('forbidden', '방 참여자만 진행을 맡을 수 있어요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (!this.isPlayer(code, uid)) throw new ApiError('forbidden', t('err.playerOnlyTakeOver'));
     if (room.host_id === uid) return room;
     const seen = room.host_seen_at ? Date.parse(room.host_seen_at) : 0;
-    if (Date.now() - seen <= hostAwayMs()) throw new ApiError('conflict', '방장이 아직 접속 중이에요');
+    if (Date.now() - seen <= hostAwayMs()) throw new ApiError('conflict', t('err.hostStillHere'));
     const updated = this.writeRoom({ ...room, host_id: uid, host_seen_at: new Date().toISOString() });
     this.notify(code, { kind: 'room', room: updated });
     return updated;
@@ -383,9 +384,9 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 진행을 넘길 수 있어요');
-    if (!this.isPlayer(code, playerId)) throw new ApiError('invalid', '그 사람은 이 방 참여자가 아니에요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyTransfer'));
+    if (!this.isPlayer(code, playerId)) throw new ApiError('invalid', t('err.notPlayer'));
     if (playerId === room.host_id) return room;
     const updated = this.writeRoom({ ...room, host_id: playerId, host_seen_at: new Date().toISOString() });
     this.notify(code, { kind: 'room', room: updated });
@@ -396,7 +397,7 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     // results_insert_host: 내 방에 대해서만
-    if (!this.isHost(roomCode, uid)) throw new ApiError('forbidden', '방장만 결과를 저장할 수 있어요');
+    if (!this.isHost(roomCode, uid)) throw new ApiError('forbidden', t('err.hostOnlyResult'));
     let id = generateResultId();
     for (let i = 0; i < 6 && localStorage.getItem(`${PREFIX}result:${id}`) !== null; i++) id = generateResultId();
     setRow(`${PREFIX}result:${id}`, { id, created_at: new Date().toISOString(), room_code: roomCode, host_id: uid, payload });
@@ -414,7 +415,7 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     // players_delete: 본인 또는 방장
-    if (uid !== playerId && !this.isHost(code, uid)) throw new ApiError('forbidden', '내보낼 수 있는 사람이 아니에요');
+    if (uid !== playerId && !this.isHost(code, uid)) throw new ApiError('forbidden', t('err.cannotKick'));
     const key = rowKey('player', code, playerId);
     if (localStorage.getItem(key) === null) return;
     localStorage.removeItem(key);
@@ -425,8 +426,8 @@ export class MockApi implements GameApi {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
-    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
-    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 다시 시작할 수 있어요');
+    if (!room) throw new ApiError('not_found', t('err.roomNotFound'));
+    if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyRestart'));
     const players = this.players(code);
     const plan = planReset(players.map((p) => p.id), onlineIds);
     // 1) 답 전부 삭제 (answers_delete: 방장)
@@ -453,7 +454,7 @@ export class MockApi implements GameApi {
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return; // 이미 없음
-    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 방을 닫을 수 있어요'); // rooms_delete
+    if (room.host_id !== uid) throw new ApiError('forbidden', t('err.hostOnlyClose')); // rooms_delete
     // players/answers 는 cascade 로 같이 지워진다
     const prefixes = [rowKey('room', code), rowKey('player', code, ''), rowKey('answer', code, '')];
     const doomed: string[] = [];

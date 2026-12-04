@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApi } from './api';
 import { forgetRoom, usedKey } from './ConfirmHome';
+import { t } from './i18n';
 import {
   nextPosition, pickQuestion, planReset, roundKey, skipTargetPatch, startGamePatch, submissionState, withRoundQuestion,
   type SubmissionState,
@@ -153,7 +154,7 @@ export function useHostControls(o: {
     const opts = { pack: r.pack_id, level: r.level };
     const pool = await loadPack(r.pack_id);
     const q = pickQuestion(pool, { ...opts, usedIds: used }) ?? pickQuestion(pool, { ...opts, usedIds: [] });
-    if (!q) throw new Error('이 팩/수위에 맞는 질문이 없어요');
+    if (!q) throw new Error(t('err.noQuestion'));
     localStorage.setItem(usedKey(code), JSON.stringify([...used, q.id]));
     // 질문 id 와 라운드별 기록(명장면용)을 한 번에 쓴다
     const patch: RoomPatch = {
@@ -175,7 +176,7 @@ export function useHostControls(o: {
     if (!room || inflight.current.has('reveal')) return;
     // 공개 버튼은 대상자가 낸 뒤에만 보인다. 서버가 한 번 더 확인한다 (대상자 답이 없으면 거절).
     // 방장도 공개 전에는 남의 답을 못 보므로 제출 현황(round_submissions)으로 판단한다.
-    if (!sub.targetDone) { setActionError('대상자가 아직 안 냈어요'); return; }
+    if (!sub.targetDone) { setActionError(t('err.targetNotSubmitted')); return; }
     // 연출: 드럼롤 + 카드 흔들림 (모션 줄이기면 뜸 없이 바로). 데이터는 기다리지 않고 바로 공개 화면으로.
     // 점수는 서버(reveal_round)가 모든 라운드의 답으로 계산해 돌려준다 → 낙관적 점수는 없다.
     onRevealStart();

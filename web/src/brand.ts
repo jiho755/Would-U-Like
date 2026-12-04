@@ -1,4 +1,6 @@
-/** 앱 이름 (곧 바뀔 예정이라 한 곳에서만 정의) */
-export const APP_NAME = '니픽내픽';
+import { t } from './i18n';
+
+/** 앱 이름 (언어별 사전의 brand.name) */
+export const appName = (): string => t('brand.name');
 /** 결과 카드 하단 문구 */
-export const APP_TAGLINE = '너 마음 맞히기 밸런스게임';
+export const appTagline = (): string => t('brand.tagline');

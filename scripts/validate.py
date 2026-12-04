@@ -42,6 +42,40 @@ for pack, n in EXPECTED.items():
         all_items.append(q)
     print(f"{pack}: {len(data)}개, 수위 {dict(sorted(levels.items()))}")
 
+# ── 영어 번역 (data/questions/en/<팩>.json): 없으면 경고, 있으면 id/순서/키/한글/글자 수 검사 ──
+EN_KEYS = {"id", "a", "b", "followWrong", "followTarget"}
+HANGUL = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
+en_dir = root / "en"
+for pack in EXPECTED:
+    f = en_dir / f"{pack}.json"
+    if not f.exists():
+        warns.append(f"en/{pack}: 영어 파일 없음 (한국어로 대체됨)")
+        continue
+    ko_data = json.loads((root / f"{pack}.json").read_text(encoding="utf-8")) if (root / f"{pack}.json").exists() else []
+    en_data = json.loads(f.read_text(encoding="utf-8"))
+    if len(en_data) != len(ko_data):
+        errors.append(f"en/{pack}: {len(en_data)}개 (한국어 {len(ko_data)}개)")
+    for i, q in enumerate(en_data):
+        qid = q.get("id", f"#{i + 1}")
+        if set(q) != EN_KEYS:
+            errors.append(f"en/{qid}: 키 불일치 {sorted(set(q) ^ EN_KEYS)}")
+        if i < len(ko_data) and q.get("id") != ko_data[i]["id"]:
+            errors.append(f"en/{qid}: id 순서 오류 (기대 {ko_data[i]['id']})")
+        for k in ("a", "b", "followWrong", "followTarget"):
+            v = q.get(k, "")
+            if not isinstance(v, str) or not v.strip():
+                errors.append(f"en/{qid}: {k} 비어 있음")
+                continue
+            if HANGUL.search(v):
+                errors.append(f"en/{qid}: {k} 에 한글 포함 → {v[:40]}")
+        for k in ("a", "b"):
+            if len(q.get(k, "")) > 32:
+                errors.append(f"en/{qid}: {k} {len(q[k])}자 > 32")
+        for k in ("followWrong", "followTarget"):
+            if len(q.get(k, "")) > 80:
+                errors.append(f"en/{qid}: {k} {len(q[k])}자 > 80")
+    print(f"en/{pack}: {len(en_data)}개")
+
 # 꼬리 질문 반복
 fw = collections.Counter(q["followWrong"] for q in all_items if "followWrong" in q)
 for s, c in fw.items():

@@ -1,0 +1,849 @@
+[
+  {
+    "id": "work-001",
+    "a": "Early start, early finish",
+    "b": "Late start, late finish",
+    "followWrong": "Did you picture them as a morning person?",
+    "followTarget": "What do you usually do in your first 10 minutes at work?"
+  },
+  {
+    "id": "work-002",
+    "a": "Lunch with coworkers",
+    "b": "Quiet lunch alone",
+    "followWrong": "How did you picture them during the lunch break?",
+    "followTarget": "What do you get out of eating lunch alone?"
+  },
+  {
+    "id": "work-003",
+    "a": "Short, punchy meetings",
+    "b": "Long, thorough debates",
+    "followWrong": "What made you guess they'd run meetings that way?",
+    "followTarget": "What's the most boring meeting you've sat through?"
+  },
+  {
+    "id": "work-004",
+    "a": "Work chat over messaging",
+    "b": "Work calls over the phone",
+    "followWrong": "Did you think they'd prefer messaging?",
+    "followTarget": "Has a message ever been misread and caused trouble?"
+  },
+  {
+    "id": "work-005",
+    "a": "Fully remote work",
+    "b": "Office every day",
+    "followWrong": "Could you picture them working from home?",
+    "followTarget": "What's the best part about working from home?"
+  },
+  {
+    "id": "work-006",
+    "a": "Spotless desk",
+    "b": "Messy, but my own system",
+    "followWrong": "What did you imagine their desk looks like?",
+    "followTarget": "Is there one item you always keep on your desk?"
+  },
+  {
+    "id": "work-007",
+    "a": "Afternoon nap after lunch",
+    "b": "Post-lunch walk",
+    "followWrong": "How did you guess they'd spend their break after lunch?",
+    "followTarget": "How do you make the most of your lunch break?"
+  },
+  {
+    "id": "work-008",
+    "a": "Coffee breaks are a must",
+    "b": "Non-stop focus, no breaks",
+    "followWrong": "Did you think they'd be someone who takes breaks mid-task?",
+    "followTarget": "When do you feel recharged during the workday?"
+  },
+  {
+    "id": "work-009",
+    "a": "Handwritten notes in a notebook",
+    "b": "Digital notes in an app",
+    "followWrong": "How did you picture their note-taking style?",
+    "followTarget": "Has a note ever saved you from a tough spot?"
+  },
+  {
+    "id": "work-010",
+    "a": "Regular at the office pantry",
+    "b": "Rarely eat the snacks",
+    "followWrong": "Did you think they'd be hanging out in the pantry?",
+    "followTarget": "What's the most popular snack in your office pantry?"
+  },
+  {
+    "id": "work-011",
+    "a": "Earbuds in, deep focus",
+    "b": "Chatty, open atmosphere",
+    "followWrong": "Did you picture them as the earbuds-in type?",
+    "followTarget": "What kind of environment helps you focus best?"
+  },
+  {
+    "id": "work-012",
+    "a": "Finish well ahead of time",
+    "b": "Deep focus at the last minute",
+    "followWrong": "How did you picture their deadline habits?",
+    "followTarget": "Have you ever exploded under last-minute deadline pressure?"
+  },
+  {
+    "id": "work-013",
+    "a": "Straight home after work",
+    "b": "Plans or hobbies after work",
+    "followWrong": "How did you imagine them after hours?",
+    "followTarget": "Is there something you always do on your way home?"
+  },
+  {
+    "id": "work-014",
+    "a": "Public transit commute",
+    "b": "Driving to work",
+    "followWrong": "How did you guess how they get to work?",
+    "followTarget": "What do you usually do during your commute?"
+  },
+  {
+    "id": "work-015",
+    "a": "Team dinner at lunchtime",
+    "b": "Team dinner in the evening",
+    "followWrong": "Did you guess what meal time they'd prefer?",
+    "followTarget": "Is there a team meal you still remember?"
+  },
+  {
+    "id": "work-016",
+    "a": "Long vacation all at once",
+    "b": "Short breaks more often",
+    "followWrong": "How did you picture them using vacation days?",
+    "followTarget": "What was your best time off this year?"
+  },
+  {
+    "id": "work-017",
+    "a": "High pay, lots of overtime",
+    "b": "Lower pay, leave on time",
+    "followWrong": "Did you guess whether they'd pick money or time?",
+    "followTarget": "Why did you end up making that choice?"
+  },
+  {
+    "id": "work-018",
+    "a": "Recognized for results",
+    "b": "Stable and secure",
+    "followWrong": "Did you see them as a challenger or a stability seeker?",
+    "followTarget": "What value matters most to you in your work?"
+  },
+  {
+    "id": "work-019",
+    "a": "Own it and finish alone",
+    "b": "Split the work with others",
+    "followWrong": "How did you guess they prefer to work?",
+    "followTarget": "Have you had a collaboration that really clicked?"
+  },
+  {
+    "id": "work-020",
+    "a": "Praise in front of everyone",
+    "b": "Quiet praise, one-on-one",
+    "followWrong": "How did you guess they like to be praised?",
+    "followTarget": "What's the most memorable compliment you've received?"
+  },
+  {
+    "id": "work-021",
+    "a": "Slow but thorough",
+    "b": "Fast, submit first",
+    "followWrong": "How did you guess their work pace?",
+    "followTarget": "What's the first thing you do after making a mistake?"
+  },
+  {
+    "id": "work-022",
+    "a": "Keep coworkers at arm's length",
+    "b": "Stay close with coworkers",
+    "followWrong": "How did you guess how close they'd be with coworkers?",
+    "followTarget": "How much of your personal life do you share with coworkers?"
+  },
+  {
+    "id": "work-023",
+    "a": "Work messages after hours OK",
+    "b": "No work messages after hours",
+    "followWrong": "How did you guess their stance on after-hours messages?",
+    "followTarget": "Is there work stuff that still bugs you after you clock out?"
+  },
+  {
+    "id": "work-024",
+    "a": "Speak first in meetings",
+    "b": "Listen first, then organize",
+    "followWrong": "Did you picture them during a meeting?",
+    "followTarget": "When do your best ideas pop up during meetings?"
+  },
+  {
+    "id": "work-025",
+    "a": "Welcome new challenges",
+    "b": "Prefer familiar tasks",
+    "followWrong": "How do you think they'd react to new work?",
+    "followTarget": "What's the most challenging task you've taken on?"
+  },
+  {
+    "id": "work-026",
+    "a": "Lead the project",
+    "b": "Be the reliable supporter",
+    "followWrong": "What role did you guess they'd take on the team?",
+    "followTarget": "Which team role has suited you best?"
+  },
+  {
+    "id": "work-027",
+    "a": "Use vacation days confidently",
+    "b": "Postpone leave when busy",
+    "followWrong": "How did you guess they handle using time off?",
+    "followTarget": "What do you worry about most when taking time off?"
+  },
+  {
+    "id": "work-028",
+    "a": "Coworker who's great at the job",
+    "b": "Coworker who's easy to be around",
+    "followWrong": "What did you guess they'd want from coworkers?",
+    "followTarget": "What makes a coworker you'd love to work with?"
+  },
+  {
+    "id": "work-029",
+    "a": "Blunt feedback",
+    "b": "Gentle feedback",
+    "followWrong": "How did you guess their feedback preference?",
+    "followTarget": "What feedback has actually helped you grow?"
+  },
+  {
+    "id": "work-030",
+    "a": "Follow the manual",
+    "b": "Adapt to the situation",
+    "followWrong": "Did you think they were a rules-first type?",
+    "followTarget": "Do you have a work trick that only you know?"
+  },
+  {
+    "id": "work-031",
+    "a": "Quiet office",
+    "b": "Office with soft music",
+    "followWrong": "What kind of workspace did you guess they'd like?",
+    "followTarget": "Where do you do your best work?"
+  },
+  {
+    "id": "work-032",
+    "a": "Learn and grow from seniors",
+    "b": "Teach myself and grow alone",
+    "followWrong": "How did you guess they grow in their career?",
+    "followTarget": "What's the most useful thing you learned on the job?"
+  },
+  {
+    "id": "work-033",
+    "a": "Double salary, wrong fit",
+    "b": "Same salary, right fit",
+    "followWrong": "Did you guess they'd choose money or fit?",
+    "followTarget": "Have you ever had to choose between pay and fit?"
+  },
+  {
+    "id": "work-034",
+    "a": "Fast promotion, busy life",
+    "b": "Slow promotion, relaxed life",
+    "followWrong": "How much did you guess they'd want a promotion?",
+    "followTarget": "What changed your mind about promotions?"
+  },
+  {
+    "id": "work-035",
+    "a": "Cover up a coworker's mistake",
+    "b": "Report it strictly by the book",
+    "followWrong": "How did you guess they'd react to a coworker's small slip?",
+    "followTarget": "Have you ever struggled between rules and loyalty?"
+  },
+  {
+    "id": "work-036",
+    "a": "Loved but unstable job",
+    "b": "Disliked but stable job",
+    "followWrong": "Did you think they'd pick the job they love?",
+    "followTarget": "What's the scariest part of that choice?"
+  },
+  {
+    "id": "work-037",
+    "a": "All in on work for success",
+    "b": "Keep a work-life balance",
+    "followWrong": "How did you guess their work-life priorities?",
+    "followTarget": "Was there a time your balance fell apart?"
+  },
+  {
+    "id": "work-038",
+    "a": "Whatever helps the team",
+    "b": "Whatever gets me recognized",
+    "followWrong": "How did you guess they'd choose between team and self?",
+    "followTarget": "Have you ever given up something for someone else?"
+  },
+  {
+    "id": "work-039",
+    "a": "Push through no matter what",
+    "b": "Rest before burning out",
+    "followWrong": "Did you guess they tend to overwork?",
+    "followTarget": "When was the last time you truly rested?"
+  },
+  {
+    "id": "work-040",
+    "a": "Keep building on current work",
+    "b": "Start something completely new",
+    "followWrong": "Did you think they'd pick a fresh start?",
+    "followTarget": "If you started over, what would you try?"
+  },
+  {
+    "id": "work-041",
+    "a": "Business trips by train",
+    "b": "Business trips by plane",
+    "followWrong": "How did you guess their travel style?",
+    "followTarget": "How do you spend your time while traveling?"
+  },
+  {
+    "id": "work-042",
+    "a": "Eat your way through the city",
+    "b": "Rest up at the hotel",
+    "followWrong": "How did you picture their dinners on a trip?",
+    "followTarget": "Is there something you always bring back from a trip?"
+  },
+  {
+    "id": "work-043",
+    "a": "Workshop in the mountains",
+    "b": "Workshop at a city hotel",
+    "followWrong": "Which venue did you think they'd pick?",
+    "followTarget": "What's the best workshop venue you've been to?"
+  },
+  {
+    "id": "work-044",
+    "a": "Workshop games and contests",
+    "b": "Workshop lectures and talks",
+    "followWrong": "What program did you think they'd enjoy at a workshop?",
+    "followTarget": "Do you get competitive during workshop games?"
+  },
+  {
+    "id": "work-045",
+    "a": "Short, one-line emails",
+    "b": "Polite emails with greetings",
+    "followWrong": "How did you guess their email tone?",
+    "followTarget": "Is there a greeting you always include in emails?"
+  },
+  {
+    "id": "work-046",
+    "a": "Long, detailed subject lines",
+    "b": "Short, to-the-point subjects",
+    "followWrong": "How did you guess their subject line habits?",
+    "followTarget": "Have you ever been surprised by an email subject line?"
+  },
+  {
+    "id": "work-047",
+    "a": "Keep the inbox always empty",
+    "b": "Let unread mail pile up",
+    "followWrong": "What did you guess their inbox looks like?",
+    "followTarget": "How do you feel when unread emails pile up?"
+  },
+  {
+    "id": "work-048",
+    "a": "Ask lots of questions early on",
+    "b": "Struggle alone first as a newbie",
+    "followWrong": "How did you picture them as a new hire?",
+    "followTarget": "What's the first thing you asked when you were new?"
+  },
+  {
+    "id": "work-049",
+    "a": "Choose the lunch menu myself",
+    "b": "Go along with the lunch pick",
+    "followWrong": "Who did you think would pick lunch?",
+    "followTarget": "What's the most awkward moment when picking lunch?"
+  },
+  {
+    "id": "work-050",
+    "a": "Same favorite lunch spot",
+    "b": "A new place every time",
+    "followWrong": "How did you guess their lunch spot habits?",
+    "followTarget": "Do you have a favorite go-to lunch spot?"
+  },
+  {
+    "id": "work-051",
+    "a": "Pack a lunchbox",
+    "b": "Buy lunch out",
+    "followWrong": "Which way did you think they handle lunch?",
+    "followTarget": "What's your personal trick for saving on lunch?"
+  },
+  {
+    "id": "work-052",
+    "a": "Vote on the lunch menu",
+    "b": "Rock-paper-scissors for lunch",
+    "followWrong": "How did you guess they'd like to pick the menu?",
+    "followTarget": "Have you ever won a lunch bet?"
+  },
+  {
+    "id": "work-053",
+    "a": "Window seat in meetings",
+    "b": "Seat near the door",
+    "followWrong": "What seat did you imagine they'd want?",
+    "followTarget": "What's your rule for picking a seat in a meeting room?"
+  },
+  {
+    "id": "work-054",
+    "a": "Explain on the whiteboard",
+    "b": "Explain with screen sharing",
+    "followWrong": "How did you guess how they explain things?",
+    "followTarget": "Have you ever gotten stuck while explaining something?"
+  },
+  {
+    "id": "work-055",
+    "a": "Book meeting rooms in advance",
+    "b": "Grab any free room on the spot",
+    "followWrong": "How did you guess their room-booking habits?",
+    "followTarget": "Have you ever wandered around looking for a meeting room?"
+  },
+  {
+    "id": "work-056",
+    "a": "Exploring new work tools",
+    "b": "Sticking with familiar tools",
+    "followWrong": "How did you guess their attitude toward new tools?",
+    "followTarget": "What's a new feature you tried and loved?"
+  },
+  {
+    "id": "work-057",
+    "a": "Memorize the shortcuts",
+    "b": "Slow and steady with the mouse",
+    "followWrong": "How did you picture the way they use a computer?",
+    "followTarget": "Which single shortcut do you cherish most?"
+  },
+  {
+    "id": "work-058",
+    "a": "Two monitors",
+    "b": "One big monitor",
+    "followWrong": "How did you imagine their monitor setup?",
+    "followTarget": "Which window do you always keep open on your screen?"
+  },
+  {
+    "id": "work-059",
+    "a": "Desk covered in sticky notes",
+    "b": "To-dos kept in one app",
+    "followWrong": "How did you guess they track to-dos?",
+    "followTarget": "Which has lasted longer for you: sticky notes or an app?"
+  },
+  {
+    "id": "work-060",
+    "a": "Wear slippers at the office",
+    "b": "Keep my shoes on at the office",
+    "followWrong": "How did you guess their taste in office comfort?",
+    "followTarget": "Is there a comfy item you always keep at the office?"
+  },
+  {
+    "id": "work-061",
+    "a": "Take photos at company events",
+    "b": "Just watch company events",
+    "followWrong": "What role did you picture them taking at events?",
+    "followTarget": "Is there a company event moment you still remember?"
+  },
+  {
+    "id": "work-062",
+    "a": "Coffee first after arriving",
+    "b": "Check email first after arriving",
+    "followWrong": "How did you see their morning routine?",
+    "followTarget": "What's one thing that makes a morning feel right?"
+  },
+  {
+    "id": "work-063",
+    "a": "Business travel alone",
+    "b": "Business travel with a companion",
+    "followWrong": "How did you guess their taste in travel companions?",
+    "followTarget": "Alone or together, when is business travel most comfortable?"
+  },
+  {
+    "id": "work-064",
+    "a": "Long self-intro on day one",
+    "b": "Short self-intro on day one",
+    "followWrong": "How did you imagine their first-day greeting style?",
+    "followTarget": "When did you feel most nervous on your first day at work?"
+  },
+  {
+    "id": "work-065",
+    "a": "Work in gaps during trips",
+    "b": "Off after hours on trips",
+    "followWrong": "How did you guess they work on trips?",
+    "followTarget": "Where do you draw the line between work and rest on trips?"
+  },
+  {
+    "id": "work-066",
+    "a": "Plan the trip schedule myself",
+    "b": "Let someone else plan it",
+    "followWrong": "Could you picture them making the itinerary?",
+    "followTarget": "How did you handle it when the schedule fell apart?"
+  },
+  {
+    "id": "work-067",
+    "a": "Rest during workshop free time",
+    "b": "Play together in free time",
+    "followWrong": "How did you picture their free time at the workshop?",
+    "followTarget": "Was there something you wanted to do in free time?"
+  },
+  {
+    "id": "work-068",
+    "a": "Present at the workshop",
+    "b": "Take notes at the workshop",
+    "followWrong": "What role did you guess they'd take at a workshop?",
+    "followTarget": "Was there a time you felt proud doing either?"
+  },
+  {
+    "id": "work-069",
+    "a": "Reply to emails right away",
+    "b": "Batch replies to emails",
+    "followWrong": "How did you guess their reply speed?",
+    "followTarget": "Have you ever gotten in trouble by delaying a reply?"
+  },
+  {
+    "id": "work-070",
+    "a": "Cc generously on emails",
+    "b": "Cc only essential people",
+    "followWrong": "How did you guess their CC habits?",
+    "followTarget": "Has over-CCing ever caused a problem?"
+  },
+  {
+    "id": "work-071",
+    "a": "Report often, in short bits",
+    "b": "Report once when it's finished",
+    "followWrong": "How did you see their timing for reports?",
+    "followTarget": "Has an interim update ever made things easier?"
+  },
+  {
+    "id": "work-072",
+    "a": "Number-driven reports",
+    "b": "Story-driven reports",
+    "followWrong": "Which report style did you think they'd prefer?",
+    "followTarget": "What part of a report do you put the most effort into?"
+  },
+  {
+    "id": "work-073",
+    "a": "Copy seniors when new",
+    "b": "Try my own way when new",
+    "followWrong": "How did you picture their way of working as a newbie?",
+    "followTarget": "What habit from those early days still sticks with you?"
+  },
+  {
+    "id": "work-074",
+    "a": "Confess mistakes right away",
+    "b": "Report after fixing it",
+    "followWrong": "How did you guess they'd handle a mistake?",
+    "followTarget": "What's the biggest mistake that rattled you as a newbie?"
+  },
+  {
+    "id": "work-075",
+    "a": "Go with the majority lunch vote",
+    "b": "Voice my own lunch taste",
+    "followWrong": "Did you picture them speaking up about lunch?",
+    "followTarget": "What do you do when you're not into the lunch pick?"
+  },
+  {
+    "id": "work-076",
+    "a": "Everyone pays their own share",
+    "b": "Take turns paying the bill",
+    "followWrong": "How did you see their way of splitting the bill?",
+    "followTarget": "What's the most awkward moment when splitting the bill?"
+  },
+  {
+    "id": "work-077",
+    "a": "Schedule goes in the calendar",
+    "b": "Schedule kept in my head",
+    "followWrong": "How did you guess their scheduling habits?",
+    "followTarget": "Have you ever forgotten an appointment and panicked?"
+  },
+  {
+    "id": "work-078",
+    "a": "Detailed to-do lists",
+    "b": "No list, rely on memory",
+    "followWrong": "How did you guess they organize tasks?",
+    "followTarget": "What's always the last item left on your to-do list?"
+  },
+  {
+    "id": "work-079",
+    "a": "Keep shared docs super tidy",
+    "b": "Shared docs mostly in folders",
+    "followWrong": "How did you guess their document management style?",
+    "followTarget": "What's the longest you've searched for a lost file?"
+  },
+  {
+    "id": "work-080",
+    "a": "End meetings right on time",
+    "b": "Stretch meetings until resolved",
+    "followWrong": "How did you see their way of wrapping up meetings?",
+    "followTarget": "What do you do in your head when a meeting drags on?"
+  },
+  {
+    "id": "work-081",
+    "a": "Read materials before meetings",
+    "b": "Catch up during the meeting",
+    "followWrong": "How did you guess their meeting prep habits?",
+    "followTarget": "Have you ever walked into a meeting unprepared and panicked?"
+  },
+  {
+    "id": "work-082",
+    "a": "Laptop open in meetings",
+    "b": "Laptop closed in meetings",
+    "followWrong": "How did you picture their behavior in meetings?",
+    "followTarget": "What makes your focus drift during meetings?"
+  },
+  {
+    "id": "work-083",
+    "a": "Judge performance by numbers",
+    "b": "Judge performance by process",
+    "followWrong": "What evaluation standard did you guess they'd prefer?",
+    "followTarget": "What part of your work do you want recognized in reviews?"
+  },
+  {
+    "id": "work-084",
+    "a": "Promote my results first",
+    "b": "Wait for others to notice",
+    "followWrong": "How did you see their way of showing results?",
+    "followTarget": "Has promoting your own results ever paid off?"
+  },
+  {
+    "id": "work-085",
+    "a": "Look forward to year-end reviews",
+    "b": "Dread the year-end review",
+    "followWrong": "How did you guess they feel about review meetings?",
+    "followTarget": "What do you most want to hear in a review meeting?"
+  },
+  {
+    "id": "work-086",
+    "a": "Always follow industry news",
+    "b": "Look things up only when needed",
+    "followWrong": "How did you see their info-gathering habits?",
+    "followTarget": "Is there any industry news you're following lately?"
+  },
+  {
+    "id": "work-087",
+    "a": "Switch roles internally",
+    "b": "Become an expert in current role",
+    "followWrong": "How did you guess their career direction?",
+    "followTarget": "Is there a department you'd like to try?"
+  },
+  {
+    "id": "work-088",
+    "a": "Earn a work-related certificate",
+    "b": "Build hands-on experience",
+    "followWrong": "Which way did you see them building skills?",
+    "followTarget": "Between study and experience, what stuck with you more?"
+  },
+  {
+    "id": "work-089",
+    "a": "High-performing, tight team",
+    "b": "Average results, relaxed team",
+    "followWrong": "Did you guess they'd choose team vibe or results?",
+    "followTarget": "Has the team atmosphere ever affected your work?"
+  },
+  {
+    "id": "work-090",
+    "a": "My results under my name",
+    "b": "Team results credited together",
+    "followWrong": "How did you see them sharing credit?",
+    "followTarget": "Has sharing credit ever felt bittersweet or satisfying?"
+  },
+  {
+    "id": "work-091",
+    "a": "Grow from harsh criticism",
+    "b": "Grow from praise",
+    "followWrong": "Which way of growing did you think suits them?",
+    "followTarget": "Which sticks with you longer: criticism or praise?"
+  },
+  {
+    "id": "work-092",
+    "a": "Stick to principles, low rating",
+    "b": "Adapt style for a better rating",
+    "followWrong": "How did you guess they'd choose between principle and rating?",
+    "followTarget": "Has sticking to your principles ever cost you?"
+  },
+  {
+    "id": "work-093",
+    "a": "Job switch for a pay jump",
+    "b": "Stay with a team I love",
+    "followWrong": "Did you think their heart would go to money or loyalty?",
+    "followTarget": "What's the biggest thing holding you back from switching?"
+  },
+  {
+    "id": "work-094",
+    "a": "One part of a large company",
+    "b": "Many roles in a small company",
+    "followWrong": "What kind of company did you think suits them?",
+    "followTarget": "What pros and cons have you felt from company size?"
+  },
+  {
+    "id": "work-095",
+    "a": "Expert in one field for 10 years",
+    "b": "Experienced across many fields",
+    "followWrong": "Did you guess they'd choose depth or breadth?",
+    "followTarget": "What do you want to be known for 10 years from now?"
+  },
+  {
+    "id": "work-096",
+    "a": "Go back to day one and redo it",
+    "b": "Keep the current career going",
+    "followWrong": "Did you think they'd want to go back in time?",
+    "followTarget": "If you went back to day one, what would you change first?"
+  },
+  {
+    "id": "work-097",
+    "a": "Recognized despite many trips",
+    "b": "Quiet work with no travel",
+    "followWrong": "Did you guess they'd choose recognition or a steady home life?",
+    "followTarget": "What bothers you about a job that keeps you away from home?"
+  },
+  {
+    "id": "work-098",
+    "a": "High pay, but uncertain",
+    "b": "Steady, ordinary pay",
+    "followWrong": "Which side did you bet on: uncertainty or stability?",
+    "followTarget": "How might uncertain income affect your daily life?"
+  },
+  {
+    "id": "work-099",
+    "a": "Take on a startup",
+    "b": "Keep a steady paycheck job",
+    "followWrong": "Did you think they'd choose challenge or stability?",
+    "followTarget": "If you started a business, what would you do?"
+  },
+  {
+    "id": "work-100",
+    "a": "Take a one-year sabbatical",
+    "b": "Keep running nonstop",
+    "followWrong": "Did you guess they'd pick rest or the endless run?",
+    "followTarget": "If you got a long break, what would you do first?"
+  },
+  {
+    "id": "work-101",
+    "a": "Always check job listings",
+    "b": "Look for jobs only when needed",
+    "followWrong": "What did you see as their interest in career info?",
+    "followTarget": "When did you last look at a job posting?"
+  },
+  {
+    "id": "work-102",
+    "a": "High pay, bad team culture",
+    "b": "Frozen pay, great team",
+    "followWrong": "Did you think money comes before people for them?",
+    "followTarget": "Have you ever put up with people you disliked for money?"
+  },
+  {
+    "id": "work-103",
+    "a": "Stay quiet and lose the credit",
+    "b": "Speak up and break the mood",
+    "followWrong": "Did you think they'd protect their share at work?",
+    "followTarget": "When did you feel your credit was taken?"
+  },
+  {
+    "id": "work-104",
+    "a": "Look busy and pass work on",
+    "b": "Take it all and burn out",
+    "followWrong": "Did you think they'd feel tempted to pass work on?",
+    "followTarget": "Have you ever looked busy to dodge a task?"
+  },
+  {
+    "id": "work-105",
+    "a": "Flatter for the promotion",
+    "b": "Stay stiff, miss the promotion",
+    "followWrong": "Did you guess they'd swallow their pride for a promotion?",
+    "followTarget": "Have you ever forced a smile for a promotion?"
+  },
+  {
+    "id": "work-106",
+    "a": "Go to every team dinner",
+    "b": "Skip them, even if it's noticed",
+    "followWrong": "Did you think they're good at reading the room?",
+    "followTarget": "Have you ever made up an excuse to skip a team dinner?"
+  },
+  {
+    "id": "work-107",
+    "a": "Great work, same flat pay",
+    "b": "Poor work, same flat pay",
+    "followWrong": "Did you guess they'd feel more wronged or more at ease?",
+    "followTarget": "When have you felt your pay wasn't fair?"
+  },
+  {
+    "id": "work-108",
+    "a": "Hide wanting to quit",
+    "b": "Announce it, face side-eyes",
+    "followWrong": "Did you think they're secretly preparing to switch?",
+    "followTarget": "When did you think about quitting most seriously?"
+  },
+  {
+    "id": "work-109",
+    "a": "Slightly inflate my results",
+    "b": "Report honestly, get undervalued",
+    "followWrong": "Did you see them as someone who polishes results?",
+    "followTarget": "Have you ever really inflated your results?"
+  },
+  {
+    "id": "work-110",
+    "a": "Recognized but fake self",
+    "b": "Real self but left alone",
+    "followWrong": "Did you expect them to wear a mask at work?",
+    "followTarget": "What's the hardest mask you wear at work?"
+  },
+  {
+    "id": "work-111",
+    "a": "Junior gets promoted first",
+    "b": "Junior earns more than me",
+    "followWrong": "Did you think it would sting if a junior got ahead?",
+    "followTarget": "Have you ever felt left behind by a junior?"
+  },
+  {
+    "id": "work-112",
+    "a": "Claim every overtime payment",
+    "b": "Give up pay for a good image",
+    "followWrong": "Did you see them as someone who claims what they're owed?",
+    "followTarget": "Have you ever hesitated to claim overtime pay?"
+  },
+  {
+    "id": "work-113",
+    "a": "Quietly hide my own mistake",
+    "b": "Admit it and take the hit",
+    "followWrong": "Did you think they'd be the type to own up first?",
+    "followTarget": "What's the biggest mistake you'd most want to hide?"
+  },
+  {
+    "id": "work-114",
+    "a": "Popular but incompetent boss",
+    "b": "Capable but disliked boss",
+    "followWrong": "Did you guess they'd pick ability or warmth?",
+    "followTarget": "What's the one thing you wish for from your boss?"
+  },
+  {
+    "id": "work-115",
+    "a": "Endure work I hate for money",
+    "b": "Earn less and quit what I hate",
+    "followWrong": "Did you think they're sticking it out for the paycheck?",
+    "followTarget": "Is there a job you'd quit right now if money weren't a factor?"
+  },
+  {
+    "id": "work-116",
+    "a": "Only I survive the layoffs",
+    "b": "Everyone takes a pay cut",
+    "followWrong": "Did you guess they'd put their own safety first?",
+    "followTarget": "Have you imagined the guilt of being the only one left?"
+  },
+  {
+    "id": "work-117",
+    "a": "Salary public, get compared",
+    "b": "Salary secret, get suspected",
+    "followWrong": "Did you think they'd be uncomfortable talking about pay?",
+    "followTarget": "Have you ever looked up a coworker's salary out of curiosity?"
+  },
+  {
+    "id": "work-118",
+    "a": "Follow the boss, though wrong",
+    "b": "Say it's wrong and get marked",
+    "followWrong": "Did you think they're the type who speaks up?",
+    "followTarget": "Have you ever followed an instruction you knew was wrong?"
+  },
+  {
+    "id": "work-119",
+    "a": "Answer work calls on vacation",
+    "b": "Ignore the call and get glares",
+    "followWrong": "Did you think they have a strong sense of responsibility?",
+    "followTarget": "Have you ever been angry about working on a day off?"
+  },
+  {
+    "id": "work-120",
+    "a": "Idea stolen, stay quiet",
+    "b": "Confront it and look petty",
+    "followWrong": "Did you think they let things slide?",
+    "followTarget": "Have you ever felt your idea got taken?"
+  },
+  {
+    "id": "work-121",
+    "a": "Ask to cut the weak teammate",
+    "b": "Take on their share myself",
+    "followWrong": "Did you think they'd make the cold, hard call?",
+    "followTarget": "Have you ever burned out covering for a teammate?"
+  }
+]

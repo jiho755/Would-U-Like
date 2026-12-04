@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Answer, Choice, Player, Question, Room, RoomPatch } from './types';
 
 /** 헷갈리는 0/O/1/I 제외 */
@@ -53,7 +54,7 @@ export function normalizeName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-export const DUPLICATE_NAME_MESSAGE = '이미 같은 닉네임이 있어요. 다른 닉네임을 정해 주세요';
+export const duplicateNameMessage = (): string => t('join.nameTaken');
 
 /** 내(myId)가 아닌 다른 사람이 이미 같은 닉네임을 쓰는지 */
 export function isNameTaken(name: string, players: { id: string; name: string }[], myId?: string | null): boolean {

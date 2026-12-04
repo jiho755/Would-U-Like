@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from './api';
 import { computeAwards } from './game/awards';
-import { LEVEL_LABELS, getQuestion, loadPacksFor, packLabel } from './game/questions';
+import { getQuestion, levelLabel, loadPacksFor, packLabel } from './game/questions';
 import { buildResultSnapshot } from './game/resultSnapshot';
 import type { Room } from './game/types';
 
@@ -38,7 +38,7 @@ export function useResultCreation(code: string, room: Room | null | undefined, a
         }
         await loadPacksFor([r.pack_id], Object.values(r.round_questions ?? {}));
         const awards = computeAwards(r, players, all, getQuestion);
-        const snap = buildResultSnapshot(awards, r, new Date(), { packLabel, levelLabel: (l) => LEVEL_LABELS[l] ?? '' });
+        const snap = buildResultSnapshot(awards, r, new Date(), { packLabel: (id) => packLabel(id), levelLabel: (l) => levelLabel(l) });
         const id = await api.createResult(code, snap);
         if (statusRef.current !== 'ended') return; // 그 사이 한 판 더
         applyRoom(await api.updateRoom(code, { result_id: id }));

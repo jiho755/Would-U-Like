@@ -1,0 +1,842 @@
+[
+  {
+    "id": "family-001",
+    "a": "Prepping holiday food",
+    "b": "Washing holiday dishes",
+    "followWrong": "Which kitchen job did you think suits them?",
+    "followTarget": "What do you like about doing that job?"
+  },
+  {
+    "id": "family-002",
+    "a": "Family trip to the beach",
+    "b": "Family trip to the mountains",
+    "followWrong": "Why did you think they'd pick the sound of waves?",
+    "followTarget": "What's one thing you'd love to do there?"
+  },
+  {
+    "id": "family-003",
+    "a": "Family brunch on weekends",
+    "b": "Sleeping in on weekends",
+    "followWrong": "How did you picture them spending weekend mornings?",
+    "followTarget": "What do weekend mornings look like at your home?"
+  },
+  {
+    "id": "family-004",
+    "a": "Amusement park as a kid",
+    "b": "Zoo as a kid",
+    "followWrong": "Did you pick this based on their childhood tastes?",
+    "followTarget": "What's one scene from that day you still remember?"
+  },
+  {
+    "id": "family-005",
+    "a": "Flooding family chat with emojis",
+    "b": "Short replies in the family chat",
+    "followWrong": "How did you imagine their family chat style?",
+    "followTarget": "What phrase do you use most in the family group chat?"
+  },
+  {
+    "id": "family-006",
+    "a": "Group movie in the living room",
+    "b": "Solo videos in my own room",
+    "followWrong": "Did you think they'd prefer watching together?",
+    "followTarget": "What's the best movie you've watched with family?"
+  },
+  {
+    "id": "family-007",
+    "a": "Getting holiday allowance money",
+    "b": "Eating holiday food until full",
+    "followWrong": "What did you think is the highlight of the holidays for them?",
+    "followTarget": "What moment of the holidays are you most looking forward to?"
+  },
+  {
+    "id": "family-008",
+    "a": "Heated-floor room at Grandma's",
+    "b": "Wooden porch at Grandma's",
+    "followWrong": "Which country-house memory did you think they'd have?",
+    "followTarget": "What's one food you remember eating there?"
+  },
+  {
+    "id": "family-009",
+    "a": "Natural family photos",
+    "b": "Posed group family photos",
+    "followWrong": "How did you picture them during family photos?",
+    "followTarget": "Which family photo do you like most?"
+  },
+  {
+    "id": "family-010",
+    "a": "Family dinner at Korean BBQ",
+    "b": "Family dinner at tteokbokki spot",
+    "followWrong": "What food did you guess they'd pick for eating out?",
+    "followTarget": "Which family dinner out was the best?"
+  },
+  {
+    "id": "family-011",
+    "a": "Browsing childhood photo albums",
+    "b": "Watching childhood videos",
+    "followWrong": "How did you guess they'd relive memories?",
+    "followTarget": "What's the funniest moment in a childhood video?"
+  },
+  {
+    "id": "family-012",
+    "a": "I pick the drive playlist",
+    "b": "Taking turns picking songs",
+    "followWrong": "How did you imagine them using song-picking power in the car?",
+    "followTarget": "What song always comes on during family drives?"
+  },
+  {
+    "id": "family-013",
+    "a": "Yutnori at the holidays",
+    "b": "Board games at the holidays",
+    "followWrong": "Which holiday game did you think they'd pick?",
+    "followTarget": "What was the most thrilling moment in holiday games?"
+  },
+  {
+    "id": "family-014",
+    "a": "Handwritten letter to parents",
+    "b": "Gift to parents on Parents' Day",
+    "followWrong": "Which way of showing love did you think they'd pick?",
+    "followTarget": "Do you remember a gift from your parents?"
+  },
+  {
+    "id": "family-015",
+    "a": "Plan family trips in detail",
+    "b": "Go on family trips spontaneously",
+    "followWrong": "How did you guess their travel planning style?",
+    "followTarget": "What was a spontaneous moment that turned out great on a family trip?"
+  },
+  {
+    "id": "family-016",
+    "a": "Always eat breakfast together",
+    "b": "Always eat dinner together",
+    "followWrong": "Which family meal did you think they'd value more?",
+    "followTarget": "What topics often come up at your family dinner table?"
+  },
+  {
+    "id": "family-017",
+    "a": "Wash dishes right after eating",
+    "b": "Wash all dishes in one batch",
+    "followWrong": "How did you see their chore timing habits?",
+    "followTarget": "What do you usually think about while washing dishes?"
+  },
+  {
+    "id": "family-018",
+    "a": "Weekend deep clean together",
+    "b": "Clean a little on weekdays",
+    "followWrong": "Which cleaning habit did you think they'd have?",
+    "followTarget": "Which space feels the freshest after cleaning?"
+  },
+  {
+    "id": "family-019",
+    "a": "Packed family trip itinerary",
+    "b": "Rest at the place we stay",
+    "followWrong": "How did you see the way they spend energy on trips?",
+    "followTarget": "What would your perfect family trip day look like?"
+  },
+  {
+    "id": "family-020",
+    "a": "Visit all relatives at holidays",
+    "b": "Stay home during holidays",
+    "followWrong": "How did you guess they'd spend the holidays?",
+    "followTarget": "Is there a food you must eat during the holidays?"
+  },
+  {
+    "id": "family-021",
+    "a": "Short daily calls with parents",
+    "b": "Weekly long call with parents",
+    "followWrong": "Which contact style did you guess they'd use?",
+    "followTarget": "What do you often talk about on calls with your parents?"
+  },
+  {
+    "id": "family-022",
+    "a": "Turn on the TV during meals",
+    "b": "Only talk during meals",
+    "followWrong": "How did you picture the dinner table atmosphere?",
+    "followTarget": "What did you talk about most at mealtime?"
+  },
+  {
+    "id": "family-023",
+    "a": "Tidy my room every day",
+    "b": "Tidy my room on weekends in bulk",
+    "followWrong": "How did you guess their tidying habits?",
+    "followTarget": "What's your most treasured item in your room?"
+  },
+  {
+    "id": "family-024",
+    "a": "Take lots of travel photos",
+    "b": "Take travel in with my eyes",
+    "followWrong": "How often did you guess they'd pull out their phone on trips?",
+    "followTarget": "Which travel photo would you most like to see again?"
+  },
+  {
+    "id": "family-025",
+    "a": "Break at grandparents' house",
+    "b": "Break lounging at home",
+    "followWrong": "How did you see their childhood breaks?",
+    "followTarget": "What was your most exciting day of a childhood break?"
+  },
+  {
+    "id": "family-026",
+    "a": "Family rules decided at meetings",
+    "b": "Chore schedule on a rota",
+    "followWrong": "Which way of making rules did you see them preferring?",
+    "followTarget": "What rule would you love to add at home?"
+  },
+  {
+    "id": "family-027",
+    "a": "In charge of folding laundry",
+    "b": "In charge of recycling",
+    "followWrong": "Which chore did you think suits them better?",
+    "followTarget": "Which chore do you secretly enjoy?"
+  },
+  {
+    "id": "family-028",
+    "a": "Surprise family birthdays",
+    "b": "Ask about birthdays in advance",
+    "followWrong": "How did you guess they'd handle birthdays?",
+    "followTarget": "What's your most memorable birthday?"
+  },
+  {
+    "id": "family-029",
+    "a": "Label snacks in the fridge",
+    "b": "Share all the fridge snacks",
+    "followWrong": "How did you see their attitude toward snacks?",
+    "followTarget": "What do you reach for first in the fridge?"
+  },
+  {
+    "id": "family-030",
+    "a": "Stick to familiar home meals",
+    "b": "Try new home-cooked meals",
+    "followWrong": "Which home-cooking style did you think they had?",
+    "followTarget": "What's your best home-cooked dish?"
+  },
+  {
+    "id": "family-031",
+    "a": "Share where we're going first",
+    "b": "Tell the story after coming back",
+    "followWrong": "How did you see them keeping family updated on outings?",
+    "followTarget": "What fun story did you share after coming home from an outing?"
+  },
+  {
+    "id": "family-032",
+    "a": "Save allowance for a big gift",
+    "b": "Spend allowance right away",
+    "followWrong": "How did you guess their spending habits as a kid?",
+    "followTarget": "What did you first buy with your allowance as a kid?"
+  },
+  {
+    "id": "family-033",
+    "a": "One big family trip",
+    "b": "Many small dinners out",
+    "followWrong": "How did you see the way they spend family time?",
+    "followTarget": "What memory do you want that choice to create?"
+  },
+  {
+    "id": "family-034",
+    "a": "Live with parents, one home",
+    "b": "Live close, separate homes",
+    "followWrong": "How did you guess their distance from family?",
+    "followTarget": "What's the ideal distance from your family?"
+  },
+  {
+    "id": "family-035",
+    "a": "Family day from 10 years ago",
+    "b": "Family day 10 years from now",
+    "followWrong": "Did you think they'd rather look back or ahead?",
+    "followTarget": "What would you most want to do on that day?"
+  },
+  {
+    "id": "family-036",
+    "a": "No secrets within the family",
+    "b": "Respect each other's privacy",
+    "followWrong": "How did you guess their family closeness?",
+    "followTarget": "What's one thing you'd want to share with family?"
+  },
+  {
+    "id": "family-037",
+    "a": "Live in the same town forever",
+    "b": "Live apart, video call often",
+    "followWrong": "How did you picture them living with family?",
+    "followTarget": "What would you love to do when the family gets together?"
+  },
+  {
+    "id": "family-038",
+    "a": "A day at our childhood home",
+    "b": "A day on our best family trip",
+    "followWrong": "Which family memory did you think they'd miss most?",
+    "followTarget": "What's the first thing you'd want to do that day?"
+  },
+  {
+    "id": "family-039",
+    "a": "Keep family traditions as-is",
+    "b": "Create new traditions every year",
+    "followWrong": "How did you see their attitude toward traditions?",
+    "followTarget": "What new family tradition would you want to start?"
+  },
+  {
+    "id": "family-040",
+    "a": "Split chores exactly equally",
+    "b": "Each takes what they're good at",
+    "followWrong": "What fairness standard did you guess they'd use?",
+    "followTarget": "What would you change about how chores are split at home?"
+  },
+  {
+    "id": "family-041",
+    "a": "Cute pet names",
+    "b": "Cool pet names",
+    "followWrong": "How did you guess their naming sense?",
+    "followTarget": "What pet name would you like to give one day?"
+  },
+  {
+    "id": "family-042",
+    "a": "Park picnic outing",
+    "b": "Museum visit outing",
+    "followWrong": "How did you think of the outing spot?",
+    "followTarget": "What's the one thing you'd want to bring on an outing?"
+  },
+  {
+    "id": "family-043",
+    "a": "Rolling gimbap",
+    "b": "Making dumplings",
+    "followWrong": "Which hand-made dish did you think suits them?",
+    "followTarget": "What's the best food you've made by hand?"
+  },
+  {
+    "id": "family-044",
+    "a": "Big plant in the living room",
+    "b": "Big bookshelf in the living room",
+    "followWrong": "How did you read their taste in home decor?",
+    "followTarget": "Where's your favorite spot to sit in the living room?"
+  },
+  {
+    "id": "family-045",
+    "a": "Build a house on a desert island",
+    "b": "Go fishing on a desert island",
+    "followWrong": "How did you imagine their role on a desert island?",
+    "followTarget": "What's the first thing you'd do on the island?"
+  },
+  {
+    "id": "family-046",
+    "a": "Eat snack bar food after school",
+    "b": "Browse the stationery store",
+    "followWrong": "How did you picture their after-school routine?",
+    "followTarget": "Was there a place you used to stop by after school?"
+  },
+  {
+    "id": "family-047",
+    "a": "Sprint in the sports day race",
+    "b": "Lead cheers at sports day",
+    "followWrong": "What do you think they'd be like at sports day?",
+    "followTarget": "Which sports day event do you remember most?"
+  },
+  {
+    "id": "family-048",
+    "a": "Decorate for the event",
+    "b": "Prepare food for the event",
+    "followWrong": "How did you see their role at family events?",
+    "followTarget": "What's the most exciting moment in event prep?"
+  },
+  {
+    "id": "family-049",
+    "a": "Walk with a pet",
+    "b": "Nap with a pet",
+    "followWrong": "How did you imagine their time with a pet?",
+    "followTarget": "When would be the best moment to be with your pet?"
+  },
+  {
+    "id": "family-050",
+    "a": "Bright-colored bedroom walls",
+    "b": "Calm-colored bedroom walls",
+    "followWrong": "Which color did you picture for their room's mood?",
+    "followTarget": "Which spot in your room would you most like to change?"
+  },
+  {
+    "id": "family-051",
+    "a": "Family photo at the entrance",
+    "b": "Small plant at the entrance",
+    "followWrong": "How did you read their taste for decorating the entrance?",
+    "followTarget": "What makes you feel good when you walk through the door?"
+  },
+  {
+    "id": "family-052",
+    "a": "Bake cookies together",
+    "b": "Make pizza together",
+    "followWrong": "Which snack did you guess they'd pick to make together?",
+    "followTarget": "Which step is the most fun when making it together?"
+  },
+  {
+    "id": "family-053",
+    "a": "Popcorn during movies",
+    "b": "Fruit during movies",
+    "followWrong": "How did you guess their movie snack taste?",
+    "followTarget": "Is there something you always pair with a movie?"
+  },
+  {
+    "id": "family-054",
+    "a": "Space trip with family",
+    "b": "Deep-sea trip with family",
+    "followWrong": "Where did you picture them choosing for an adventure?",
+    "followTarget": "What do you most want to see there?"
+  },
+  {
+    "id": "family-055",
+    "a": "Cloud house up in the sky",
+    "b": "Glass house under the sea",
+    "followWrong": "Which imaginary house did you think would appeal to them?",
+    "followTarget": "Which room would you most want to include in that house?"
+  },
+  {
+    "id": "family-056",
+    "a": "Gimbap lunchbox for picnic",
+    "b": "Picnic packed with snacks",
+    "followWrong": "What did you imagine their picnic bag looked like?",
+    "followTarget": "What were you most looking forward to on the picnic?"
+  },
+  {
+    "id": "family-057",
+    "a": "Playground at recess",
+    "b": "Classroom at recess",
+    "followWrong": "What did you imagine their recess looked like?",
+    "followTarget": "Which game did you often play at recess?"
+  },
+  {
+    "id": "family-058",
+    "a": "Bike ride outing",
+    "b": "Walking outing",
+    "followWrong": "What way of getting around did you guess they'd choose?",
+    "followTarget": "Is there a path you'd love to bike or walk?"
+  },
+  {
+    "id": "family-059",
+    "a": "Warm yellow lighting at home",
+    "b": "Cool white lighting at home",
+    "followWrong": "How did you guess their lighting taste?",
+    "followTarget": "Where at home do you feel coziest with the lights on?"
+  },
+  {
+    "id": "family-060",
+    "a": "Pet toy as a gift",
+    "b": "Pet treat as a gift",
+    "followWrong": "Which gift for a pet did you think they'd choose?",
+    "followTarget": "What gift do you imagine your pet would love?"
+  },
+  {
+    "id": "family-061",
+    "a": "Make a soup dish",
+    "b": "Make a stir-fried dish",
+    "followWrong": "Which cooking style did you guess they'd have?",
+    "followTarget": "Which dish are you most confident making?"
+  },
+  {
+    "id": "family-062",
+    "a": "School trip talent show",
+    "b": "School trip quiet sightseeing",
+    "followWrong": "What did you imagine them doing on the school trip?",
+    "followTarget": "What's the most memorable place from the school trip?"
+  },
+  {
+    "id": "family-063",
+    "a": "Flea market outing",
+    "b": "Local festival outing",
+    "followWrong": "Which attraction did you think caught their eye?",
+    "followTarget": "What would you most like to bring back from an outing?"
+  },
+  {
+    "id": "family-064",
+    "a": "Hang art on the wall",
+    "b": "Install a shelf on the wall",
+    "followWrong": "How did you guess they'd decorate walls?",
+    "followTarget": "Which painting or photo would you hang on the wall?"
+  },
+  {
+    "id": "family-065",
+    "a": "Live with shedding, but together",
+    "b": "Skip pets for a tidy home",
+    "followWrong": "Which did you think they'd choose: a pet or a tidy home?",
+    "followTarget": "What's the biggest wild card in raising a pet?"
+  },
+  {
+    "id": "family-066",
+    "a": "Buy the good pet food",
+    "b": "Buy the affordable pet food",
+    "followWrong": "How did you see their pet spending style?",
+    "followTarget": "What standard do you use for spending on your pet?"
+  },
+  {
+    "id": "family-067",
+    "a": "Bring the pet along on trips",
+    "b": "Leave the pet behind on trips",
+    "followWrong": "What did you think they'd do with the pet on trips?",
+    "followTarget": "If you traveled with a pet, where would you go?"
+  },
+  {
+    "id": "family-068",
+    "a": "Change the home look each season",
+    "b": "Keep the same look for years",
+    "followWrong": "How often did you guess they'd redecorate?",
+    "followTarget": "What small change have you made at home recently?"
+  },
+  {
+    "id": "family-069",
+    "a": "Assemble furniture yourself",
+    "b": "Let installers handle furniture",
+    "followWrong": "How did you picture them moving in furniture?",
+    "followTarget": "Do you have a funny story from assembling furniture?"
+  },
+  {
+    "id": "family-070",
+    "a": "Minimalist, clean home",
+    "b": "Cozy, full-of-stuff home",
+    "followWrong": "How did you read their taste in belongings?",
+    "followTarget": "Is there something you just can't throw away?"
+  },
+  {
+    "id": "family-071",
+    "a": "Set mealtimes in advance",
+    "b": "Everyone eats when hungry",
+    "followWrong": "Which house meal rule did you think they'd lean toward?",
+    "followTarget": "Which meal rule is the easiest to keep?"
+  },
+  {
+    "id": "family-072",
+    "a": "Post house rules on the wall",
+    "b": "Share house rules verbally",
+    "followWrong": "How did you guess they'd communicate rules?",
+    "followTarget": "Which house rule do you think is a must?"
+  },
+  {
+    "id": "family-073",
+    "a": "Set a curfew in advance",
+    "b": "Just text if I'm running late",
+    "followWrong": "How did you read their attitude toward curfews?",
+    "followTarget": "Have you ever worried family by being late without a call?"
+  },
+  {
+    "id": "family-074",
+    "a": "Keep shoes tidy at the entrance",
+    "b": "Leave shoes loose at the door",
+    "followWrong": "Did you think their tidiness shows at the front door too?",
+    "followTarget": "Have you ever been stuck because things weren't tidy?"
+  },
+  {
+    "id": "family-075",
+    "a": "Wear hanbok at events",
+    "b": "Wear comfy clothes at events",
+    "followWrong": "How did you picture their outfit for events?",
+    "followTarget": "What outfit from a family event do you still remember?"
+  },
+  {
+    "id": "family-076",
+    "a": "Host the event as MC",
+    "b": "Be in charge of event photos",
+    "followWrong": "Whose role did you think they'd take at the event?",
+    "followTarget": "What's the most memorable moment at the event?"
+  },
+  {
+    "id": "family-077",
+    "a": "Big family celebration",
+    "b": "Simple family celebration",
+    "followWrong": "How did you guess their taste for party size?",
+    "followTarget": "What matters most at a family celebration?"
+  },
+  {
+    "id": "family-078",
+    "a": "Cram the night before exams",
+    "b": "Study a few weeks ahead",
+    "followWrong": "How did you imagine their study style?",
+    "followTarget": "Did you have a routine during exam season?"
+  },
+  {
+    "id": "family-079",
+    "a": "Finish summer homework early",
+    "b": "Rush summer homework at the end",
+    "followWrong": "What did you think their summer homework looked like?",
+    "followTarget": "What was the hardest part of summer homework?"
+  },
+  {
+    "id": "family-080",
+    "a": "Run for class president",
+    "b": "Cheer on a friend who runs",
+    "followWrong": "Did you think they'd be the one standing up front in class?",
+    "followTarget": "What role have you held at school?"
+  },
+  {
+    "id": "family-081",
+    "a": "Pack the picnic lunch yourself",
+    "b": "Buy food once you get there",
+    "followWrong": "How did you see their approach to picnic food?",
+    "followTarget": "What's the best thing you've eaten on a picnic?"
+  },
+  {
+    "id": "family-082",
+    "a": "Leave early on weekend mornings",
+    "b": "Leave after lunch on weekends",
+    "followWrong": "How did you guess their departure time?",
+    "followTarget": "Have you ever enjoyed leaving early?"
+  },
+  {
+    "id": "family-083",
+    "a": "Go anyway, even if crowded",
+    "b": "Change plans if it's crowded",
+    "followWrong": "How did you see them handling crowded places?",
+    "followTarget": "Has a crowded place ever caused trouble for you?"
+  },
+  {
+    "id": "family-084",
+    "a": "Follow the recipe exactly",
+    "b": "Cook by feel",
+    "followWrong": "How did you imagine their cooking hands?",
+    "followTarget": "Have you ever nailed a dish without a recipe?"
+  },
+  {
+    "id": "family-085",
+    "a": "One person runs the cooking",
+    "b": "Everyone shares the cooking",
+    "followWrong": "How did you guess they'd split cooking roles?",
+    "followTarget": "Which cooking job would you most like to take on?"
+  },
+  {
+    "id": "family-086",
+    "a": "Try new recipes, risk failing",
+    "b": "Stick to proven recipes only",
+    "followWrong": "How adventurous did you guess their cooking is?",
+    "followTarget": "Do you have a funny memory of a failed dish?"
+  },
+  {
+    "id": "family-087",
+    "a": "Take the lead on the island",
+    "b": "Take charge of island cooking",
+    "followWrong": "What role did you think they'd take on the island?",
+    "followTarget": "What's one item you absolutely need on a desert island?"
+  },
+  {
+    "id": "family-088",
+    "a": "Letter to open in 10 years",
+    "b": "Photo album to open in 10 years",
+    "followWrong": "What did you think they'd put in a time capsule?",
+    "followTarget": "What do you want to tell your family 10 years from now?"
+  },
+  {
+    "id": "family-089",
+    "a": "Adopt a stray animal",
+    "b": "Volunteer for stray animals",
+    "followWrong": "How did you guess their way of helping animals?",
+    "followTarget": "What matters most to you in helping animals?"
+  },
+  {
+    "id": "family-090",
+    "a": "Take a big loan for a big home",
+    "b": "Live comfortably in a small home",
+    "followWrong": "How did you read their values about housing?",
+    "followTarget": "What can't you give up about your home?"
+  },
+  {
+    "id": "family-091",
+    "a": "Everyone attends family events",
+    "b": "Attend by personal schedule",
+    "followWrong": "How did you see their sense of responsibility for events?",
+    "followTarget": "What's your standard for attending family events?"
+  },
+  {
+    "id": "family-092",
+    "a": "Punish rule-breaking as agreed",
+    "b": "Talk it out when rules break",
+    "followWrong": "How did you see their way of enforcing rules?",
+    "followTarget": "What rule-related memory from childhood do you remember?"
+  },
+  {
+    "id": "family-093",
+    "a": "Top student",
+    "b": "Popular with friends",
+    "followWrong": "What did you want to be like in school?",
+    "followTarget": "Who was the most helpful person to you at school?"
+  },
+  {
+    "id": "family-094",
+    "a": "Go back to school and study",
+    "b": "Go back to school and play",
+    "followWrong": "If you went back to school, what would they do?",
+    "followTarget": "What did you most want to try back then?"
+  },
+  {
+    "id": "family-095",
+    "a": "Lead everyone on the island",
+    "b": "Make everyone laugh on island",
+    "followWrong": "What role did you think they'd take in a crisis?",
+    "followTarget": "What's a word that helped you in a tough situation?"
+  },
+  {
+    "id": "family-096",
+    "a": "Board the rescue boat right away",
+    "b": "Stay on island one more month",
+    "followWrong": "Would they choose comfort or the memories?",
+    "followTarget": "What would you want to keep from that extra month?"
+  },
+  {
+    "id": "family-097",
+    "a": "Spend time for family first",
+    "b": "Spend time for my dreams first",
+    "followWrong": "How did you guess their time priorities?",
+    "followTarget": "What would you like to say to your family about chasing a dream?"
+  },
+  {
+    "id": "family-098",
+    "a": "Money as a family emergency fund",
+    "b": "Money for family experiences",
+    "followWrong": "How did you guess they'd use family money?",
+    "followTarget": "What's the purpose of money you'd like to share with family?"
+  },
+  {
+    "id": "family-099",
+    "a": "Often invite guests to our home",
+    "b": "Home is just for family",
+    "followWrong": "How did you read their openness at home?",
+    "followTarget": "What kind of guest would you invite over?"
+  },
+  {
+    "id": "family-100",
+    "a": "Always repay help you received",
+    "b": "Pass help you received to others",
+    "followWrong": "How did you see their way of showing thanks?",
+    "followTarget": "What was the most helpful favor you got recently?"
+  },
+  {
+    "id": "family-101",
+    "a": "Quietly pass on my chores",
+    "b": "Secretly do chores, then brag",
+    "followWrong": "Did you see them as someone who dodges chores?",
+    "followTarget": "What chore did you most recently pass on?"
+  },
+  {
+    "id": "family-102",
+    "a": "Forever in charge of laundry",
+    "b": "Forever on bathroom cleaning",
+    "followWrong": "Which one did you think they'd dislike less?",
+    "followTarget": "What excuse have you used to avoid a chore?"
+  },
+  {
+    "id": "family-103",
+    "a": "Quietly unimpressed by a gift",
+    "b": "Hurt by how my gift was received",
+    "followWrong": "Did you think their face tells the truth when getting gifts?",
+    "followTarget": "Have you ever felt unimpressed by a family gift?"
+  },
+  {
+    "id": "family-104",
+    "a": "Lots of allowance, feel watched",
+    "b": "Little allowance, feel at ease",
+    "followWrong": "Did you think they get self-conscious around money?",
+    "followTarget": "What's the smallest thing you secretly spent allowance on?"
+  },
+  {
+    "id": "family-105",
+    "a": "Hide New Year's money",
+    "b": "Hand over New Year's money",
+    "followWrong": "How did you imagine their reaction to New Year's money?",
+    "followTarget": "What did you most want to buy with New Year's money?"
+  },
+  {
+    "id": "family-106",
+    "a": "Smile through holiday nagging",
+    "b": "Speak up at holiday nagging",
+    "followWrong": "Did you think they hold back during holiday tension?",
+    "followTarget": "What did you hate hearing most during the holidays?"
+  },
+  {
+    "id": "family-107",
+    "a": "Leave early on holiday day",
+    "b": "Endure the whole holiday on edge",
+    "followWrong": "What time of day did you guess they'd burn out?",
+    "followTarget": "Where did you hide to sneak a break during the holidays?"
+  },
+  {
+    "id": "family-108",
+    "a": "Total planner for family trips",
+    "b": "Family trip complaint manager",
+    "followWrong": "What role did you think they'd take on trips?",
+    "followTarget": "What was the most annoying moment on a family trip?"
+  },
+  {
+    "id": "family-109",
+    "a": "Give up my tastes on trips",
+    "b": "Risk family glares on trips",
+    "followWrong": "Did you think they'd give in on trips?",
+    "followTarget": "What's the most regretted plan you gave up on a trip?"
+  },
+  {
+    "id": "family-110",
+    "a": "Wait two hours for a famous spot",
+    "b": "Walk in anywhere and eat fast",
+    "followWrong": "How serious did you think they are about food?",
+    "followTarget": "What was your worst meal on a family trip?"
+  },
+  {
+    "id": "family-111",
+    "a": "Family exposes my cringe past",
+    "b": "I expose my sibling's past first",
+    "followWrong": "How did you think they'd react to embarrassing stories?",
+    "followTarget": "What's the most embarrassing story your family knows about you?"
+  },
+  {
+    "id": "family-112",
+    "a": "Confess blaming a sibling",
+    "b": "Confess using sibling's stuff",
+    "followWrong": "What kind of mischief maker did you think they were?",
+    "followTarget": "What did you blame on a sibling as a kid?"
+  },
+  {
+    "id": "family-113",
+    "a": "Eat sibling's snack, play dumb",
+    "b": "Lose my snack, stay silent",
+    "followWrong": "How did you guess their conscience about snacks?",
+    "followTarget": "What's the biggest fight you've had over snacks?"
+  },
+  {
+    "id": "family-114",
+    "a": "Read the group chat, ignore it",
+    "b": "Only reply with emojis in chat",
+    "followWrong": "How did you see their family messaging style?",
+    "followTarget": "What's the longest you've let a group chat message sit?"
+  },
+  {
+    "id": "family-115",
+    "a": "Mess up at home, apologize fast",
+    "b": "Mess up, hide it, fix it alone",
+    "followWrong": "How did you guess they'd act when they make a mistake?",
+    "followTarget": "What's the smallest mess you've hidden at home?"
+  },
+  {
+    "id": "family-116",
+    "a": "Tell family their cooking is bad",
+    "b": "Pretend bad cooking is delicious",
+    "followWrong": "Did you think honesty or kindness comes first for them?",
+    "followTarget": "When did you last say a dish was great when it wasn't?"
+  },
+  {
+    "id": "family-117",
+    "a": "Hog the TV remote, get disliked",
+    "b": "Give up the remote, stew inside",
+    "followWrong": "Did you think they're greedy about the TV?",
+    "followTarget": "When did the TV cause a clash with your family?"
+  },
+  {
+    "id": "family-118",
+    "a": "Never give up the front seat",
+    "b": "Endure motion sickness in back",
+    "followWrong": "Did you think they're possessive about seats?",
+    "followTarget": "What was the most awkward moment in the car?"
+  },
+  {
+    "id": "family-119",
+    "a": "Voice hurt feelings to family",
+    "b": "Swallow hurt feelings alone",
+    "followWrong": "Did you think they express their feelings openly?",
+    "followTarget": "When did a family member recently hurt you a little?"
+  },
+  {
+    "id": "family-120",
+    "a": "Call out who skipped chores",
+    "b": "Just do all the chores myself",
+    "followWrong": "Did you think they put up with things when upset?",
+    "followTarget": "What chore felt the most unfair to you at home?"
+  }
+]

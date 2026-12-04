@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
-import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, roundKey, scoreRound } from '../game/logic';
+import { cleanName, isNameTaken, normalizeRoomCode, roundKey, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
 import { AwardRanking, Highlights, MyAward, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
-import { LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
+import { PACK_IDS, getQuestion, levelLabel, packLabel } from '../game/questions';
+import { tNodes, tp, useLang, useT } from '../i18n';
 import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
 import type { Choice } from '../game/types';
 import { useRoomData } from '../useRoomData';
@@ -26,6 +27,8 @@ import { useResultCreation } from '../useResultCreation';
  * 방을 만든 사람(room.host_id === 내 id)의 폰에는 아래에 "진행" 바(HostBar)가 더 붙는다.
  */
 export default function Join() {
+  const t = useT();
+  const lang = useLang();
   const code = normalizeRoomCode(useParams().code ?? '');
   const data = useRoomData(code);
   const { room, players, answers, submitted, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch, refreshSoon, addLocalAnswer, removeLocalAnswer, addLocalPlayer, holdReads, applyRoom } = data;
@@ -77,7 +80,7 @@ export default function Join() {
   const packsReady = useRoomPacksReady(room, status === 'ended');
   const awards = useMemo(
     () => (room && room.status === 'ended' && packsReady ? computeAwards(room, players, allAnswers, getQuestion) : null),
-    [room, players, allAnswers, packsReady],
+    [room, players, allAnswers, packsReady, lang],
   );
   useEffect(() => {
     if (isMember && status && status !== 'lobby') setPlayedBefore(true);
@@ -116,35 +119,35 @@ export default function Join() {
   const submitting = useRef(false); // 제출 연타 방지 (서버 응답이 올 때까지)
 
   if (room === undefined) {
-    return <main className="page player"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
+    return <main className="page player"><p className="muted">{error ?? t('common.loading')}</p></main>;
   }
   if (room === null && seenRoom.current && !controls.closingByMe.current) {
     return (
       <main className="page player" data-testid="room-closed">
-        <h1>방장이 방을 닫았어요</h1>
-        <p className="muted">이 방은 더 이상 열 수 없어요.</p>
-        <Link className="btn big" to="/" data-testid="closed-home">홈으로</Link>
+        <h1>{t('join.closedTitle')}</h1>
+        <p className="muted">{t('join.closedDesc')}</p>
+        <Link className="btn big" to="/" data-testid="closed-home">{t('common.goHome')}</Link>
       </main>
     );
   }
   if (room === null) {
     return (
       <main className="page player">
-        <h1>방을 찾을 수 없어요</h1>
-        <p className="muted">코드 {code} 를 다시 확인해 주세요.</p>
-        <Link className="btn big" to="/">처음으로</Link>
+        <h1>{t('join.notFoundTitle')}</h1>
+        <p className="muted">{t('join.notFoundDesc', { code })}</p>
+        <Link className="btn big" to="/">{t('common.toStart')}</Link>
       </main>
     );
   }
 
   const myAnswer = answers.find((a) => a.player_id === myId && a.round_key === key);
-  const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '(나간 사람)';
+  const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? t('common.leftPlayer');
   const targetGone = !!target && offline.has(target.id);
 
   const join = (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!cleanName(name)) { setActionError('이름은 1~10자로 적어주세요'); return; }
+    if (!cleanName(name)) { setActionError(t('join.nameInvalid')); return; }
     setNameError(null);
     setActionError(null);
     setBusy(true);
@@ -198,37 +201,37 @@ export default function Join() {
   const tapDown = () => { playSfx('tap', 'player'); };
 
   // 이미 받아 둔 참여자 목록으로 미리 알려준다 (최종 판단은 서버)
-  const localTaken = isNameTaken(name, players, myId) ? DUPLICATE_NAME_MESSAGE : null;
+  const localTaken = isNameTaken(name, players, myId) ? t('join.nameTaken') : null;
   const hint = nameError ?? localTaken;
 
   const flashCopied = () => { setCopied(true); setTimeout(() => setCopied(false), 2000); };
   const invite = () =>
     void shareInvite(code).then((r) => {
-      if (r === 'copied') { setInviteMsg('링크를 복사했어요. 단톡방에 붙여넣어 주세요!'); flashCopied(); }
-      else setInviteMsg(r === 'failed' ? '공유하지 못했어요. 주소를 길게 눌러 복사해 주세요' : null);
+      if (r === 'copied') { setInviteMsg(t('join.inviteCopied')); flashCopied(); }
+      else setInviteMsg(r === 'failed' ? t('join.inviteFailed') : null);
     });
   const copyLink = async () => {
-    if (await copyInvite(code)) { setInviteMsg(null); flashCopied(); } else setInviteMsg('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요');
+    if (await copyInvite(code)) { setInviteMsg(null); flashCopied(); } else setInviteMsg(t('join.copyFailed'));
   };
 
   let body: React.ReactNode;
 
   if (!me && knownMember && !loaded) {
-    body = <p className="muted">불러오는 중...</p>;
+    body = <p className="muted">{t('common.loading')}</p>;
   } else if (!me) {
     body = room.status === 'lobby' ? (
       <form onSubmit={join} className="stack">
         {kicked && (
           <div className="stack center" data-testid="kicked">
-            <h1>방장이 내보냈어요</h1>
-            <p className="muted">다시 들어오려면 이름을 적고 입장해 주세요.</p>
+            <h1>{t('join.kickedTitle')}</h1>
+            <p className="muted">{t('join.kickedDesc')}</p>
           </div>
         )}
-        {!kicked && <h1>이름을 알려주세요</h1>}
-        {!kicked && isHost && <p className="muted" data-testid="host-name-hint">방장도 같이 플레이해요. 이름을 정하면 초대 QR이 나와요.</p>}
+        {!kicked && <h1>{t('join.askName')}</h1>}
+        {!kicked && isHost && <p className="muted" data-testid="host-name-hint">{t('join.hostNameHint')}</p>}
         <input
           className="input big"
-          placeholder="이름 (10자 이내)"
+          placeholder={t('join.namePlaceholder')}
           value={name}
           maxLength={10}
           onChange={(e) => { setName(e.target.value); setNameError(null); }}
@@ -238,13 +241,13 @@ export default function Join() {
           autoFocus
         />
         {hint && <p className="error" role="alert" data-testid="name-error">{hint}</p>}
-        <button className="btn primary big" type="submit" disabled={busy || !!localTaken} data-testid="join-btn">입장하기</button>
+        <button className="btn primary big" type="submit" disabled={busy || !!localTaken} data-testid="join-btn">{t('join.enter')}</button>
       </form>
     ) : (
       <div className="stack">
-        {kicked && <p className="error" data-testid="kicked">방장이 내보냈어요</p>}
-        <h1>이미 시작된 방이에요</h1>
-        <p className="muted">다음 판에 함께해요.</p>
+        {kicked && <p className="error" data-testid="kicked">{t('join.kickedTitle')}</p>}
+        <h1>{t('join.startedTitle')}</h1>
+        <p className="muted">{t('join.startedDesc')}</p>
       </div>
     );
   } else if (room.status === 'lobby') {
@@ -256,55 +259,55 @@ export default function Join() {
             <Qr url={url} />
             <p className="code" data-testid="room-code">{code}</p>
             <div className="share-row">
-              <button className="btn primary" onClick={invite} data-testid="share-link">링크 공유하기</button>
-              <button className="btn" onClick={() => void copyLink()} data-testid="copy-link">링크 복사</button>
+              <button className="btn primary" onClick={invite} data-testid="share-link">{t('join.shareLink')}</button>
+              <button className="btn" onClick={() => void copyLink()} data-testid="copy-link">{t('join.copyLink')}</button>
             </div>
-            {copied && <p className="ok" role="status" data-testid="copied-msg">복사됐어요!</p>}
+            {copied && <p className="ok" role="status" data-testid="copied-msg">{t('join.copied')}</p>}
             {inviteMsg && !copied && <p className="error" role="alert">{inviteMsg}</p>}
             <p className="muted small join-url" data-testid="join-url">{url}</p>
           </section>
         ) : <WaitCards />}
         {playedBefore && !isHost ? (
           <>
-            <h1 data-testid="next-round-wait">다음 판을 기다리는 중</h1>
-            <p className="lead">{me.name}님, 방장이 시작할 때까지 기다려 주세요.</p>
+            <h1 data-testid="next-round-wait">{t('join.nextWaitTitle')}</h1>
+            <p className="lead">{t('join.nextWaitDesc', { name: me.name })}</p>
           </>
         ) : (
           <>
-            <h1>{me.name}님, 입장했어요</h1>
-            <p className="lead">{isHost ? '친구들이 들어오면 아래 "시작하기"를 눌러요.' : '방장이 시작할 때까지 기다려 주세요.'}</p>
+            <h1>{t('join.enteredTitle', { name: me.name })}</h1>
+            <p className="lead">{isHost ? t('join.hostLobbyDesc') : t('join.playerLobbyDesc')}</p>
           </>
         )}
-        <h2 className="chips-title">참여자 {players.length}명</h2>
+        <h2 className="chips-title">{tp('join.playersTitle', players.length)}</h2>
         <PlayerChips
           players={players} offline={offline} hostId={room.host_id} myId={myId}
           onKick={isHost ? (p) => setKickTarget(p) : undefined}
-          emptyText="QR을 찍거나 코드를 입력해 입장해 주세요"
+          emptyText={t('join.emptyChips')}
         />
         {isHost ? (
           <div className="settings">
             <label>
-              팩
+              {t('join.settingPack')}
               <select value={room.pack_id} onChange={(e) => void controls.update({ pack_id: e.target.value })} data-testid="pack-select">
                 {PACK_IDS.map((id) => <option key={id} value={id}>{packLabel(id)}</option>)}
               </select>
             </label>
             <label>
-              수위
+              {t('join.settingLevel')}
               <select value={room.level} onChange={(e) => void controls.update({ level: Number(e.target.value) })} data-testid="level-select">
-                {[1, 2, 3].map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
+                {[1, 2, 3].map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}
               </select>
             </label>
             <label>
-              대상자당 질문
+              {t('join.settingPerTarget')}
               <select value={room.per_target} onChange={(e) => void controls.update({ per_target: Number(e.target.value) })} data-testid="per-target-select">
-                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}개</option>)}
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{tp('join.perTargetOption', n)}</option>)}
               </select>
             </label>
           </div>
         ) : (
           <>
-            <button className="btn big" onClick={invite} data-testid="invite-btn">친구 초대하기</button>
+            <button className="btn big" onClick={invite} data-testid="invite-btn">{t('join.inviteFriends')}</button>
             {inviteMsg && <p className="muted" role="status" data-testid="invite-msg">{inviteMsg}</p>}
           </>
         )}
@@ -316,30 +319,30 @@ export default function Join() {
         <WaitCards />
         {isTarget && <Cue trigger={`target-${room.target_index}`} vibrate="target" role="player" />}
         <Cue trigger={`intro-${room.target_index}`} sfx="deal" role={sfxRole} />
-        <p className="muted">이번 주인공은</p>
-        <h1 className="huge pop-bounce" key={room.target_index} data-testid="intro-heading">{isTarget ? '바로 나!' : target?.name}</h1>
-        <p className="lead">{isTarget ? '곧 질문이 나와요. 이 순간만은 솔직해지기!' : '잠시 후 질문이 나와요'}</p>
+        <p className="muted">{t('join.introLabel')}</p>
+        <h1 className="huge pop-bounce" key={room.target_index} data-testid="intro-heading">{isTarget ? t('join.introMe') : target?.name}</h1>
+        <p className="lead">{isTarget ? t('join.introMeDesc') : t('join.introOtherDesc')}</p>
       </div>
     );
   } else if (room.status === 'choosing') {
-    const submittedCount = <p className="muted" data-testid="submit-count">제출 {controls.sub.submittedRequired}/{controls.sub.required.size}</p>;
+    const submittedCount = <p className="muted" data-testid="submit-count">{t('join.submitCount', { done: controls.sub.submittedRequired, total: controls.sub.required.size })}</p>;
     if (!question) {
-      body = <p className="muted">질문을 불러오는 중...</p>;
+      body = <p className="muted">{t('join.loadingQuestion')}</p>;
     } else if (myAnswer) {
       body = (
         <div className="stack center" data-testid="submitted">
           <WaitCards />
-          <h1>제출 완료!</h1>
-          <p className="lead">{isHost ? '다 모이면 아래 "공개하기"를 눌러요' : '다른 사람들을 기다리는 중이에요'}</p>
+          <h1>{t('join.submittedTitle')}</h1>
+          <p className="lead">{isHost ? t('join.submittedHostDesc') : t('join.submittedWaitDesc')}</p>
           {!isHost && submittedCount}
-          <p className="muted">내가 고른 것: {myAnswer.choice === 'A' ? question.a : question.b}</p>
+          <p className="muted">{t('join.myChoice', { text: myAnswer.choice === 'A' ? question.a : question.b })}</p>
         </div>
       );
     } else {
       body = (
         <div className="stack">
           <Cue trigger={`deal-${key}`} sfx="deal" role={sfxRole} />
-          <p className="lead center">{isTarget ? '이 순간만은 솔직해지기!' : `${target?.name}는 뭘 골랐을까?`}</p>
+          <p className="lead center">{isTarget ? t('join.targetHonest') : t('join.targetGuess', { name: target?.name ?? '' })}</p>
           <div className="choice-row">
             <button className="btn choice a" onPointerDown={tapDown} onClick={(e) => { if (e.detail === 0) playSfx('tap', 'player'); submit('A'); }} data-testid="choice-A">
               <span className="tag">A</span>{question.a}
@@ -358,19 +361,19 @@ export default function Join() {
     // 공개 신호가 먼저 도착하고 전체 답은 곧 이어 읽힌다: 대상자 답이 들어오기 전엔 판정하지 않는다
     const loading = !revealSettled && answers.length <= 1;
     let verdict: React.ReactNode;
-    if (fx.suspended) verdict = <h1 className="muted" data-testid="verdict-suspense">두구두구…</h1>;
-    else if (loading) verdict = <h1 className="muted" data-testid="verdict-loading">결과 확인 중...</h1>;
-    else if (isTarget) verdict = <h1>{result.correct.length}명이 맞혔어요</h1>;
-    else if (!mine) verdict = <h1>이번엔 못 냈어요</h1>;
-    else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">맞았어요!</h1>;
-    else verdict = <h1 className="bad" data-testid="verdict">틀렸어요</h1>;
+    if (fx.suspended) verdict = <h1 className="muted" data-testid="verdict-suspense">{t('join.suspense')}</h1>;
+    else if (loading) verdict = <h1 className="muted" data-testid="verdict-loading">{t('join.verdictLoading')}</h1>;
+    else if (isTarget) verdict = <h1>{tp('join.targetResult', result.correct.length)}</h1>;
+    else if (!mine) verdict = <h1>{t('join.missed')}</h1>;
+    else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">{t('join.right')}</h1>;
+    else verdict = <h1 className="bad" data-testid="verdict">{t('join.wrong')}</h1>;
     const cue = !fx.suspended && !isTarget && mine && !loading ? (result.correct.includes(myId!) ? 'correct' : 'wrong') : null;
     body = (
       <div className={`stack center reveal-col phone-reveal${talk ? ' is-talk' : ''}${fx.suspended ? ' is-suspense' : ''}`}>
         {cue && <Cue trigger={`${key}-${cue}`} sfx={cue} vibrate={cue} role="player" />}
         {verdict}
-        <p className="lead phone-score">내 점수 <strong data-testid="my-score">{me.score}</strong>점</p>
-        <p className="muted">{target?.name}의 선택</p>
+        <p className="lead phone-score">{tNodes('join.myScore', { score: <strong data-testid="my-score">{me.score}</strong> })}</p>
+        <p className="muted">{t('join.targetsChoice', { name: target?.name ?? '' })}</p>
         {question && <QuestionCards question={question} choice={result.targetChoice} suspense={fx.suspended} />}
         {loading && !fx.suspended ? null : <WrongBoard result={result} nameOf={nameOf} />}
         {talk && question && <TalkBox targetName={target?.name} question={question} />}
@@ -381,16 +384,18 @@ export default function Join() {
     const mineAward = awards?.players.find((p) => p.playerId === me.id);
     body = (
       <div className="stack center ended">
-        <h1>게임 끝!</h1>
+        <h1>{t('join.endedTitle')}</h1>
         {awards && <EndFx celebrate={awards.winnerIds.includes(me.id)} role="player" />}
-        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점{mineAward ? ` (${mineAward.rank}등)` : ''}</p>
+        <p className="lead">{mineAward
+          ? tNodes('join.myScoreRanked', { score: <strong data-testid="my-score">{me.score}</strong> }, { rank: mineAward.rank })
+          : tNodes('join.myScore', { score: <strong data-testid="my-score">{me.score}</strong> })}</p>
         {mineAward && <MyAward me={mineAward} />}
         {awards && <WinnerCard awards={awards} />}
         {awards && <AwardRanking awards={awards} meId={me.id} />}
         {awards && <Highlights awards={awards} />}
         {awards && <ResultShare awards={awards} resultId={room.result_id} />}
         {awards && <SaveImageButton awards={awards} date={new Date()} />}
-        {!isHost && <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>}
+        {!isHost && <p className="muted" data-testid="wait-again">{t('join.waitAgain')}</p>}
       </div>
     );
   }
@@ -400,27 +405,27 @@ export default function Join() {
     <main className={`page player${isHost && me ? ' has-bar' : ''}`} data-testid="player-page" onClickCapture={fx.skip}>
       <header className="room-tag">
         <HomeButton
-          label={isHost ? '홈' : '나가기'}
+          label={isHost ? t('common.home') : t('confirm.leaveLabel')}
           confirm={!!me && inGame}
-          message={isHost ? '홈으로 가도 방은 그대로 남아요. 홈에서 다시 돌아올 수 있어요.' : '홈으로 가도 참여 기록은 그대로 남아요. 같은 링크로 다시 들어오면 이어서 할 수 있어요.'}
+          message={isHost ? t('confirm.hostHome') : t('confirm.playerHome')}
           testId={isHost ? 'home-btn' : 'leave-btn'}
           beforeLeave={!isHost && me && room.status === 'lobby' ? () => getApi().removePlayer(code, me.id) : undefined}
         />
         <button type="button" className="home-btn" disabled={refreshing} onClick={() => void reload()} data-testid="refresh-btn">
-          {refreshing ? '읽는 중...' : '새로고침'}
+          {refreshing ? t('join.refreshing') : t('join.refresh')}
         </button>
-        <span className="room-id">방 {code}{me ? ` · ${me.name}` : ''}</span>
+        <span className="room-id">{t('join.roomTag', { code })}{me ? ` · ${me.name}` : ''}</span>
         <SoundToggle role="player" />
       </header>
       {inGame && (
         <p className="head-progress" data-testid="head-progress">
-          질문 {room.q_index + 1}/{room.per_target} · 주인공 {room.target_index + 1}/{room.target_order.length}
+          {t('join.progress', { q: room.q_index + 1, perTarget: room.per_target, t: room.target_index + 1, targets: room.target_order.length })}
         </p>
       )}
       {hostAway && !isHost && !!me && (
         <div className="target-gone" data-testid="host-away">
-          <span>방장이 자리를 비웠어요</span>
-          <button className="btn" disabled={controls.busy} onClick={() => void controls.takeOver()} data-testid="take-over">진행 맡기</button>
+          <span>{t('join.hostAway')}</span>
+          <button className="btn" disabled={controls.busy} onClick={() => void controls.takeOver()} data-testid="take-over">{t('join.takeOver')}</button>
         </div>
       )}
       {body}
@@ -430,8 +435,8 @@ export default function Join() {
       )}
       {kickTarget && (
         <ConfirmModal
-          message={`${kickTarget.name}님을 내보낼까요? 내보내도 같은 코드로 다시 들어올 수 있어요.`}
-          confirmLabel="내보내기"
+          message={t('confirm.kick', { name: kickTarget.name })}
+          confirmLabel={t('confirm.kickLabel')}
           danger
           onConfirm={() => {
             const k = kickTarget;

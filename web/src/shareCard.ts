@@ -1,4 +1,5 @@
-import { APP_NAME, APP_TAGLINE } from './brand';
+import { appName, appTagline } from './brand';
+import { t, tp } from './i18n';
 import type { Awards } from './game/awards';
 
 export const CARD_W = 1080;
@@ -47,11 +48,16 @@ export function wrapText(text: string, maxWidth: number, size: number, weight: n
 
 export interface CardModel {
   appName: string;
+  /** 앱 이름을 두 색으로 칠할 때의 앞/뒤 조각 (없으면 앞 두 글자 + 나머지) */
+  logoA?: string;
+  logoB?: string;
+  /** 1등이 없을 때 문구 */
+  noWinnerText: string;
   dateLabel: string;
   headline: string;
   winners: string;
   subline: string | null;
-  rows: { rank: number; name: string; score: number }[];
+  rows: { rank: number; name: string; score: number; rankText: string; scoreText: string }[];
   highlights: { label: string; choice: string; question: string }[];
   footer: string;
 }
@@ -62,18 +68,23 @@ export { formatDate };
 /** 결과 카드에 들어갈 내용 (순수) */
 export function buildCardModel(awards: Awards, date: Date): CardModel {
   return {
-    appName: APP_NAME,
+    appName: appName(),
+    logoA: t('brand.logoA'),
+    logoB: t('brand.logoB'),
+    noWinnerText: t('card.noWinner'),
     dateLabel: formatDate(date),
     headline: awards.headline,
     winners: awards.winnerNames.join(', '),
     subline: awards.subline,
-    rows: awards.players.slice(0, 5).map((p) => ({ rank: p.rank, name: p.name, score: p.score })),
+    rows: awards.players.slice(0, 5).map((p) => ({
+      rank: p.rank, name: p.name, score: p.score, rankText: t('common.rank', { rank: p.rank }), scoreText: tp('common.points', p.score),
+    })),
     highlights: awards.highlights.slice(0, 2).map((h) => ({
       label: h.label,
-      choice: `${h.targetName}의 선택: ${h.targetChoice}. ${h.choiceText}`,
+      choice: t('card.pick', { name: h.targetName, choice: `${h.targetChoice}. ${h.choiceText}` }),
       question: `A. ${h.a}  vs  B. ${h.b}`,
     })),
-    footer: APP_TAGLINE,
+    footer: appTagline(),
   };
 }
 
@@ -105,8 +116,8 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
 
   // 머리
   // 앱 이름: 앞 두 글자는 산호색, 나머지는 보라색
-  const nameHead = [...model.appName].slice(0, 2).join('');
-  const nameTail = [...model.appName].slice(2).join('');
+  const nameHead = model.logoA ?? [...model.appName].slice(0, 2).join('');
+  const nameTail = model.logoB ?? [...model.appName].slice(2).join('');
   text(nameHead, PAD, 100, 48, 800, CORAL);
   text(nameTail, PAD + measure(nameHead, 48, 800), 100, 48, 800, '#9D89FF');
   text(model.dateLabel, CARD_W - PAD, 100, 34, 500, MUTED, 'right');
@@ -126,7 +137,7 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
     const y = base + (lines.length - 1) * (size + 10) + 56;
     if (model.subline) text(model.subline, CARD_W / 2, y, 40, 700, ACCENT, 'center');
   } else {
-    text('다음 판엔 서로 더 알아가요!', CARD_W / 2, 360, 52, 800, INK, 'center');
+    text(model.noWinnerText, CARD_W / 2, 360, 52, 800, INK, 'center');
   }
 
   // 순위
@@ -135,8 +146,8 @@ export function layoutCard(model: CardModel, measure: Measure): DrawCmd[] {
   model.rows.forEach((r, i) => {
     const y = rowTop + i * rowH + 54;
     cmds.push({ t: 'rect', x: PAD, y: rowTop + i * rowH + 4, w: inner, h: rowH - 14, r: 20, fill: PANEL, edge: PANEL_EDGE });
-    text(`${r.rank}등`, PAD + 24, y, 38, 800, RANK_COLORS[r.rank - 1] ?? MUTED);
-    const scoreText = `${r.score}점`;
+    text(r.rankText, PAD + 24, y, 38, 800, RANK_COLORS[r.rank - 1] ?? MUTED);
+    const scoreText = r.scoreText;
     text(scoreText, CARD_W - PAD - 24, y, 38, 800, GOLD, 'right');
     const scoreW = measure(scoreText, 38, 800);
     const nameW = CARD_W - PAD - 24 - scoreW - 24 - (PAD + 140);
@@ -168,7 +179,7 @@ export async function renderCardPng(model: CardModel): Promise<Blob> {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('이미지를 만들 수 없어요');
+  if (!ctx) throw new Error(t('card.error'));
   const font = (size: number, weight: number) => `${weight} ${size}px ${FONT_FAMILY}`;
   const measure: Measure = (t, size, weight) => { ctx.font = font(size, weight); return ctx.measureText(t).width; };
   const bg = ctx.createRadialGradient(CARD_W / 2, CARD_H * 0.35, 80, CARD_W / 2, CARD_H * 0.35, CARD_H * 0.8);
@@ -198,6 +209,6 @@ export async function renderCardPng(model: CardModel): Promise<Blob> {
     }
   }
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b && b.size > 0 ? resolve(b) : reject(new Error('이미지를 만들 수 없어요'))), 'image/png'),
+    canvas.toBlob((b) => (b && b.size > 0 ? resolve(b) : reject(new Error(t('card.error')))), 'image/png'),
   );
 }

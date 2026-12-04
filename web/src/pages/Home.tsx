@@ -1,4 +1,6 @@
-import { APP_NAME } from '../brand';
+import { appName, appTagline } from '../brand';
+import { LangSwitch } from '../LangSwitch';
+import { useLang, useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ensureApi } from '../api';
@@ -14,6 +16,8 @@ function prefetchRoutes() {
 
 export default function Home() {
   const nav = useNavigate();
+  const t = useT();
+  const lang = useLang();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -86,7 +90,7 @@ export default function Home() {
     if (checking) return;
     const c = normalizeRoomCode(code);
     if (!isValidRoomCode(c)) {
-      setError('방 코드는 4자리예요 (0, O, 1, I 는 없어요)');
+      setError(t('home.badCode'));
       return;
     }
     // 화면을 옮기기 전에 방이 있는지 여기서 확인한다
@@ -98,13 +102,13 @@ export default function Home() {
       const api = await ensureApi();
       const [room, players, uid] = await Promise.all([api.getRoom(c), api.listPlayers(c).catch(() => []), api.getUserId()]);
       if (!room) {
-        setError(`${c} 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.`);
+        setError(t('home.roomNotFound', { code: c }));
         return;
       }
       void loadPack(room.pack_id).catch(() => {}); // 질문이 나올 때 바로 보이게 미리
       member = players.some((p) => p.id === uid);
     } catch {
-      setError('방을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      setError(t('home.checkFailed'));
       return;
     } finally {
       setChecking(false);
@@ -114,35 +118,36 @@ export default function Home() {
 
   return (
     <main className="page narrow">
+      <LangSwitch />
       <button type="button" className="guide-btn" onClick={() => nav('/guide')} data-testid="guide-btn">
         <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
           <circle cx="12" cy="12" r="10" fill="var(--gold)" />
           <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--gold-ink)" fontFamily="inherit">?</text>
         </svg>
-        가이드
+        {t('home.guide')}
       </button>
       <header className="logo-area">
         <img className="logo-mark" src="./favicon.svg" alt="" width="72" height="72" />
-        <h1 className="logo" aria-label={APP_NAME}>
-          <span className="logo-a">{APP_NAME.slice(0, 2)}</span><span className="logo-b">{APP_NAME.slice(2)}</span>
+        <h1 className={`logo${lang === 'en' ? ' is-long' : ''}`} aria-label={appName()}>
+          <span className="logo-a">{t('brand.logoA')}</span><span className="logo-b">{t('brand.logoB')}</span>
         </h1>
-        <p className="tagline">너 마음 맞히기 밸런스게임</p>
+        <p className="tagline">{appTagline()}</p>
       </header>
 
       {resume && (
         <button className="btn primary big" onClick={() => nav(`/j/${resume}`, { state: { member: true } })} data-testid="resume-room">
-          진행 중인 방 {resume}로 돌아가기
+          {t('home.resume', { code: resume })}
         </button>
       )}
       {resume && (
         <button type="button" className="btn small-btn" disabled={busy} onClick={() => setCloseOpen(true)} data-testid="resume-close">
-          방 나가기
+          {t('home.leaveRoom')}
         </button>
       )}
       {closeOpen && (
         <ConfirmModal
-          message="방에서 나갈까요? 방장이 나가면 방이 닫혀서 참여자 모두 나가게 되고, 이 방은 다시 열 수 없어요."
-          confirmLabel="방 나가기"
+          message={t('home.leaveRoomMsg')}
+          confirmLabel={t('home.leaveRoom')}
           danger
           onConfirm={() => void closeResume()}
           onCancel={() => setCloseOpen(false)}
@@ -151,19 +156,19 @@ export default function Home() {
       )}
 
       <section className="card">
-        <h2>방을 만들래요</h2>
-        <p className="muted">내 폰에서 방을 만들고 같이 플레이해요. 큰 화면은 선택이에요.</p>
+        <h2>{t('home.createTitle')}</h2>
+        <p className="muted">{t('home.createDesc')}</p>
         <button className="btn primary big" onClick={create} onPointerDown={prefetchRoutes} disabled={busy} data-testid="create-room">
-          {creating ? '만드는 중...' : '방 만들기'}
+          {creating ? t('home.creating') : t('home.create')}
         </button>
       </section>
 
       <section className="card">
-        <h2>초대받았어요</h2>
+        <h2>{t('home.joinTitle')}</h2>
         <form onSubmit={(e) => void join(e)}>
           <input
             className="input big"
-            placeholder="방 코드 4자리"
+            placeholder={t('home.codePlaceholder')}
             value={code}
             maxLength={4}
             autoCapitalize="characters"
@@ -171,7 +176,7 @@ export default function Home() {
             data-testid="code-input"
           />
           <button className="btn big" type="submit" onPointerDown={prefetchRoutes} disabled={checking} data-testid="join-by-code">
-            {checking ? '확인 중...' : '코드로 입장'}
+            {checking ? t('home.checking') : t('home.joinByCode')}
           </button>
         </form>
       </section>

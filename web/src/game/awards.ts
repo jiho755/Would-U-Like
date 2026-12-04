@@ -1,8 +1,10 @@
 import type { Answer, Choice, Player, Question, Room } from './types';
 import { ranking, scoreRound } from './logic';
+import { t, tIn, type Lang } from '../i18n';
 
-export const WINNER_HEADLINE = '너 마음 제일 잘 아는 사람';
-export const NO_WINNER_HEADLINE = '아직은 서로 몰랐던 우리';
+export const winnerHeadline = (lang?: Lang): string => (lang ? tIn(lang, 'awards.winnerHeadline') : t('awards.winnerHeadline'));
+export const noWinnerHeadline = (lang?: Lang): string => (lang ? tIn(lang, 'awards.noWinnerHeadline') : t('awards.noWinnerHeadline'));
+export const coWinnerLabel = (lang?: Lang): string => (lang ? tIn(lang, 'awards.coWinner') : t('awards.coWinner'));
 
 export interface PlayerAward {
   playerId: string;
@@ -15,6 +17,8 @@ export interface Highlight {
   kind: 'fooled' | 'telepathy';
   label: string;
   roundKey: string;
+  /** 그 라운드에 나온 질문 id (결과 스냅샷에서 다른 언어로 다시 읽을 때 쓴다) */
+  questionId?: string;
   targetId: string;
   targetName: string;
   targetChoice: Choice;
@@ -39,7 +43,9 @@ export interface Awards {
   highlights: Highlight[];
 }
 
-export const HIGHLIGHT_LABELS = { fooled: '모두를 속인 순간', telepathy: '완벽한 텔레파시' } as const;
+/** 명장면 라벨 (kind 로 현재 언어 또는 지정 언어) */
+export const highlightLabel = (kind: Highlight['kind'], lang?: Lang): string =>
+  lang ? tIn(lang, `awards.${kind}`) : t(`awards.${kind}`);
 
 function parseKey(key: string): [number, number] | null {
   const m = /^(\d+)-(\d+)$/.exec(key);
@@ -104,7 +110,7 @@ export function computeAwards(
     const q = getQuestion(rq[p.key] ?? null);
     if (!q) return null;
     return {
-      kind, label: HIGHLIGHT_LABELS[kind], roundKey: p.key, targetId: p.targetId,
+      kind, label: highlightLabel(kind), roundKey: p.key, questionId: q.id, targetId: p.targetId,
       targetName: nameOf.get(p.targetId) ?? '', targetChoice: p.targetChoice,
       choiceText: p.targetChoice === 'A' ? q.a : q.b, a: q.a, b: q.b,
       guessers: p.guessers, correctCount: p.correctCount,
@@ -127,8 +133,8 @@ export function computeAwards(
     winnerIds,
     winnerNames,
     isTie,
-    headline: winnerIds.length > 0 ? WINNER_HEADLINE : NO_WINNER_HEADLINE,
-    subline: isTie ? '공동 1등' : null,
+    headline: winnerIds.length > 0 ? winnerHeadline() : noWinnerHeadline(),
+    subline: isTie ? coWinnerLabel() : null,
     players: awardsPlayers,
     highlights,
   };

@@ -1,5 +1,7 @@
-import { APP_NAME } from '../brand';
-import { NO_WINNER_HEADLINE, WINNER_HEADLINE, type Awards, type Highlight } from './awards';
+import { appName } from '../brand';
+import { coWinnerLabel, highlightLabel, noWinnerHeadline, winnerHeadline, type Awards, type Highlight } from './awards';
+import { getLang, t, tIn, type Lang } from '../i18n';
+import { getQuestionAsync, levelLabel as levelLabelOf, packLabel as packLabelOf } from './questions';
 import type { Choice, Room } from './types';
 
 /**
@@ -9,6 +11,8 @@ import type { Choice, Room } from './types';
 export interface ResultSnapshot {
   v: 1;
   appName: string;
+  /** 저장할 때의 언어 (없으면 ko). 보는 사람 언어와 다르면 id 로 다시 번역한다 */
+  lang?: Lang;
   /** ISO 시각 */
   createdAt: string;
   packId: string;
@@ -22,6 +26,8 @@ export interface ResultSnapshot {
   highlights: {
     kind: 'fooled' | 'telepathy';
     label: string;
+    /** 질문 id (다른 언어로 다시 읽기용, 옛 스냅샷에는 없다) */
+    questionId?: string;
     targetName: string;
     targetChoice: Choice;
     choiceText: string;
@@ -47,7 +53,8 @@ export function buildResultSnapshot(
   const noWinner = awards.winnerNames.length === 0;
   return {
     v: 1,
-    appName: APP_NAME,
+    appName: appName(),
+    lang: getLang(),
     createdAt: createdAt.toISOString(),
     packId: room.pack_id,
     packLabel: labels.packLabel(room.pack_id),
@@ -63,7 +70,7 @@ export function buildResultSnapshot(
     },
     ranking: awards.players.map((p) => ({ rank: p.rank, name: p.name, score: p.score })),
     highlights: awards.highlights.map((h) => ({
-      kind: h.kind, label: h.label, targetName: h.targetName, targetChoice: h.targetChoice,
+      kind: h.kind, label: h.label, ...(h.questionId ? { questionId: h.questionId } : {}), targetName: h.targetName, targetChoice: h.targetChoice,
       choiceText: h.choiceText, a: h.a, b: h.b, guessers: h.guessers, correctCount: h.correctCount,
     })),
   };
@@ -78,6 +85,36 @@ export function parseSnapshot(raw: unknown): ResultSnapshot | null {
   return s as ResultSnapshot;
 }
 
+/**
+ * 보는 사람 언어(lang)가 스냅샷 언어와 다르면 라벨은 id/kind 로, 질문 문구는 questionId 로 그 언어에서 다시 읽어 바꾼다.
+ * 이름(닉네임)은 사용자 입력이라 그대로. 어느 단계든 실패하면 저장된 문구를 쓴다 (절대 던지지 않는다).
+ */
+export async function localizeSnapshot(snap: ResultSnapshot, lang: Lang): Promise<ResultSnapshot> {
+  if ((snap.lang ?? 'ko') === lang) return snap;
+  try {
+    const knownPack = packLabelOf(snap.packId, lang) !== snap.packId;
+    const lvl = levelLabelOf(snap.level, lang);
+    const highlights = await Promise.all(snap.highlights.map(async (h) => {
+      const base = { ...h, label: highlightLabel(h.kind, lang) };
+      if (!h.questionId) return base;
+      try {
+        const q = await getQuestionAsync(h.questionId, lang);
+        return q ? { ...base, a: q.a, b: q.b, choiceText: h.targetChoice === 'A' ? q.a : q.b } : base;
+      } catch { return base; }
+    }));
+    return {
+      ...snap,
+      lang,
+      appName: tIn(lang, 'brand.name'),
+      packLabel: knownPack ? packLabelOf(snap.packId, lang) : snap.packLabel,
+      levelLabel: lvl || snap.levelLabel,
+      highlights,
+    };
+  } catch {
+    return snap;
+  }
+}
+
 /** 기존 화면 컴포넌트(WinnerCard/AwardRanking/Highlights)와 결과 카드 이미지를 재사용하기 위한 변환 */
 export function snapshotToAwards(s: ResultSnapshot): Awards {
   const noWinner = s.winner.noWinner || s.winner.names.length === 0;
@@ -85,11 +122,11 @@ export function snapshotToAwards(s: ResultSnapshot): Awards {
     winnerIds: s.winner.names.map((_, i) => `w${i}`),
     winnerNames: s.winner.names,
     isTie: s.winner.coWinner,
-    headline: noWinner ? NO_WINNER_HEADLINE : WINNER_HEADLINE,
-    subline: s.winner.coWinner ? '공동 1등' : null,
+    headline: noWinner ? noWinnerHeadline() : winnerHeadline(),
+    subline: s.winner.coWinner ? coWinnerLabel() : null,
     players: s.ranking.map((r, i) => ({ playerId: `p${i}`, name: r.name, score: r.score, rank: r.rank })),
     highlights: s.highlights.map<Highlight>((h, i) => ({
-      kind: h.kind, label: h.label, roundKey: `h${i}`, targetId: `t${i}`, targetName: h.targetName,
+      kind: h.kind, label: h.label, ...(h.questionId ? { questionId: h.questionId } : {}), roundKey: `h${i}`, targetId: `t${i}`, targetName: h.targetName,
       targetChoice: h.targetChoice, choiceText: h.choiceText, a: h.a, b: h.b,
       guessers: h.guessers, correctCount: h.correctCount,
     })),
@@ -115,11 +152,11 @@ export function generateResultId(rand: (n: number) => Uint8Array = (n) => crypto
 
 export const isValidResultId = (id: string): boolean => new RegExp(`^[${RESULT_ID_ALPHABET}]{${RESULT_ID_LENGTH}}$`).test(id);
 
-/** 공유 문구: "니픽내픽 결과: 너 마음 제일 잘 아는 사람은 OO!" (공동 1등/없음 처리) */
+/** 공유 문구: "니픽내픽 결과: 너 마음 제일 잘 아는 사람은 OO!" (공동 1등/없음 처리). 보는 사람의 현재 언어로 */
 export interface ShareTextInput { appName: string; winner: { names: string[]; noWinner: boolean; coWinner: boolean } }
 export function shareText(s: ShareTextInput): string {
   const { names, noWinner, coWinner } = s.winner;
-  if (noWinner || names.length === 0) return `${s.appName} 결과: 아직은 서로 몰랐던 우리, 다음 판에!`;
-  if (coWinner) return `${s.appName} 결과: 너 마음 제일 잘 아는 사람은 공동 1등 ${names.join(', ')}!`;
-  return `${s.appName} 결과: 너 마음 제일 잘 아는 사람은 ${names[0]}!`;
+  if (noWinner || names.length === 0) return t('share.resultNone', { app: s.appName });
+  if (coWinner) return t('share.resultCo', { app: s.appName, names: names.join(', ') });
+  return t('share.resultOne', { app: s.appName, name: names[0] });
 }

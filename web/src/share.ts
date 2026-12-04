@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
-import { APP_NAME } from './brand';
+import { appName } from './brand';
+import { t } from './i18n';
 import { shareText, type ShareTextInput } from './game/resultSnapshot';
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
@@ -48,7 +49,7 @@ async function shareVia(url: string, text: string, dialogTitle: string): Promise
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Share')) {
     try {
       const { Share } = await import('@capacitor/share');
-      await Share.share({ title: APP_NAME, text, url, dialogTitle });
+      await Share.share({ title: appName(), text, url, dialogTitle });
       return 'shared';
     } catch (e) {
       // 사용자가 공유 시트를 닫으면 'Share canceled' 류 오류가 온다
@@ -57,7 +58,7 @@ async function shareVia(url: string, text: string, dialogTitle: string): Promise
   }
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: APP_NAME, text, url });
+      await navigator.share({ title: appName(), text, url });
       return 'shared';
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return 'shared';
@@ -67,7 +68,7 @@ async function shareVia(url: string, text: string, dialogTitle: string): Promise
 }
 
 export const shareInvite = (code: string): Promise<ShareResult> =>
-  shareVia(joinUrl(code), `${APP_NAME} 같이 해요! 방 코드 ${code}`, '초대 링크 공유');
+  shareVia(joinUrl(code), t('share.invite', { app: appName(), code }), t('share.inviteTitle'));
 
 export const copyInvite = (code: string): Promise<boolean> => copyText(joinUrl(code));
 
@@ -83,7 +84,7 @@ export function resultUrl(id: string, loc: Pick<Location, 'origin' | 'pathname' 
  * 'shared' 공유창을 열었거나 닫음 / 'copied' 링크를 복사함 / 'failed' 복사도 못 함
  */
 export const shareResult = (id: string, winner: ShareTextInput): Promise<ShareResult> =>
-  shareVia(resultUrl(id), shareText(winner), '결과 공유');
+  shareVia(resultUrl(id), shareText(winner), t('share.resultTitle'));
 
 /**
  * TV(큰 화면) 주소: #/tv/<코드>?k=<display_key>. 태블릿·TV·노트북 브라우저에서 열면 방 멤버가 아니어도 읽기 전용으로 보인다.
@@ -97,4 +98,4 @@ export function tvUrl(code: string, key: string, loc: Pick<Location, 'origin' | 
 }
 
 export const shareTv = (code: string, key: string): Promise<ShareResult> =>
-  shareVia(tvUrl(code, key), `${APP_NAME} 큰 화면으로 보기 (방 코드 ${code})`, 'TV 주소 공유');
+  shareVia(tvUrl(code, key), t('share.tv', { app: appName(), code }), t('share.tvTitle'));

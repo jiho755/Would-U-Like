@@ -1,4 +1,5 @@
 import type { GameApi } from './GameApi';
+import { t } from '../i18n';
 
 export type { GameApi } from './GameApi';
 export { ApiError } from './GameApi';
@@ -27,7 +28,7 @@ export function ensureApi(): Promise<GameApi> {
     } else {
       const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
       const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-      if (!url || !key) throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY 가 필요해요 (?mock=1 로 테스트 모드 가능)');
+      if (!url || !key) throw new Error(t('err.needEnv'));
       const { SupabaseApi } = await import('./supabaseApi');
       instance = new SupabaseApi(url, key);
     }
@@ -39,6 +40,6 @@ export function ensureApi(): Promise<GameApi> {
 
 /** ensureApi() 가 끝난 뒤에만 쓴다 */
 export function getApi(): GameApi {
-  if (!instance) throw new Error('API 가 아직 준비되지 않았어요');
+  if (!instance) throw new Error(t('err.apiNotReady'));
   return instance;
 }

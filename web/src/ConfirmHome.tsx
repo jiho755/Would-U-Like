@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useT } from './i18n';
 
 export const LAST_HOST_KEY = 'wul:lastHostRoom';
 
 export const usedKey = (code: string) => `wul:used:${code}`;
-export const CLOSE_MESSAGE = '방을 닫을까요? 참여자 모두 방에서 나가게 되고, 이 방은 다시 열 수 없어요.';
 /** 방이 없어졌을 때 이 기기에 남은 방 기록을 지운다 (저장된 방장 방이 이 코드일 때만) */
 export function forgetRoom(code: string) {
   if (localStorage.getItem(LAST_HOST_KEY) === code) localStorage.removeItem(LAST_HOST_KEY);
@@ -22,13 +22,14 @@ export function ConfirmModal({
   onCancel: () => void;
   testIds: { modal: string; confirm: string; cancel: string };
 }) {
+  const t = useT();
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid={testIds.modal}>
         <p className="modal-msg">{message}</p>
         <div className="modal-actions">
           {/* 취소를 앞(왼쪽)에 둔다 */}
-          <button type="button" className="btn" onClick={onCancel} data-testid={testIds.cancel}>취소</button>
+          <button type="button" className="btn" onClick={onCancel} data-testid={testIds.cancel}>{t('common.cancel')}</button>
           <button type="button" className={`btn ${danger ? 'danger' : 'primary'}`} onClick={onConfirm} data-testid={testIds.confirm}>{confirmLabel}</button>
         </div>
       </div>
@@ -43,6 +44,7 @@ export function ConfirmModal({
 export function HomeButton({
   label, confirm, message, testId, beforeLeave,
 }: { label: string; confirm: boolean; message: string; testId: string; beforeLeave?: () => Promise<void> }) {
+  const t = useT();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const go = async () => {
@@ -57,7 +59,7 @@ export function HomeButton({
       {open && (
         <ConfirmModal
           message={message}
-          confirmLabel="홈으로"
+          confirmLabel={t('confirm.toHome')}
           onConfirm={() => void go()}
           onCancel={() => setOpen(false)}
           testIds={{ modal: 'home-modal', confirm: 'home-confirm', cancel: 'home-cancel' }}

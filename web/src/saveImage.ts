@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { t } from './i18n';
 
 /** 기기 갤러리에 저장하는 로컬 네이티브 플러그인 (android/.../GallerySaverPlugin.java) */
 interface GallerySaverPlugin {
@@ -6,7 +7,8 @@ interface GallerySaverPlugin {
 }
 const GallerySaver = registerPlugin<GallerySaverPlugin>('GallerySaver');
 
-export const ALBUM_NAME = '니픽내픽';
+/** 갤러리 앨범 이름 (사전의 save.album) */
+export const albumName = (): string => t('save.album');
 
 export type InApp = 'kakao' | 'naver' | 'instagram' | 'facebook' | 'line';
 export interface SaveEnv {
@@ -62,8 +64,8 @@ export type SaveResult =
   | { status: 'panel'; dataUrl: string; message: string; externalUrl: string | null }
   | { status: 'failed'; message: string };
 
-export const MSG_LONG_PRESS = "이미지를 길게 눌러 '이미지 저장'을 눌러 주세요";
-const FAIL = '이미지를 저장하지 못했어요. 잠시 후 다시 해 주세요';
+export const msgLongPress = (): string => t('save.longPress');
+const fail = (): string => t('save.failed');
 
 const isCancel = (e: unknown) =>
   e instanceof Error && (e.name === 'AbortError' || /cancel/i.test(e.message));
@@ -80,7 +82,7 @@ const dataUrlBase64 = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(',') + 
 
 async function panel(blob: Blob, env: SaveEnv): Promise<SaveResult> {
   const dataUrl = await blobToDataUrl(blob); // blob: 주소는 인앱 브라우저에서 길게 눌러 저장이 안 되는 경우가 있어 data: 로
-  return { status: 'panel', dataUrl, message: MSG_LONG_PRESS, externalUrl: buildExternalOpenUrl(env, location.href) };
+  return { status: 'panel', dataUrl, message: msgLongPress(), externalUrl: buildExternalOpenUrl(env, location.href) };
 }
 
 function download(blob: Blob, fileName: string) {
@@ -112,10 +114,10 @@ export async function saveCardImage(source: Blob, fileName: string): Promise<Sav
       if (Capacitor.isPluginAvailable('GallerySaver')) {
         try {
           const base64 = dataUrlBase64(await blobToDataUrl(blob));
-          await GallerySaver.saveImage({ base64, fileName, album: ALBUM_NAME });
-          return { status: 'saved', message: `갤러리에 저장했어요 (${ALBUM_NAME} 앨범)` };
+          await GallerySaver.saveImage({ base64, fileName, album: albumName() });
+          return { status: 'saved', message: t('save.gallery', { album: albumName() }) };
         } catch (e) {
-          return { status: 'failed', message: e instanceof Error && e.message ? e.message : FAIL };
+          return { status: 'failed', message: e instanceof Error && e.message ? e.message : fail() };
         }
       }
       // 예전 APK: 캐시에 쓰고 공유 창
@@ -123,8 +125,8 @@ export async function saveCardImage(source: Blob, fileName: string): Promise<Sav
         const data = dataUrlBase64(await blobToDataUrl(blob));
         const [{ Share }, { Directory, Filesystem }] = await Promise.all([import('@capacitor/share'), import('@capacitor/filesystem')]);
         const { uri } = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache });
-        await Share.share({ files: [uri], dialogTitle: '결과 카드 저장' });
-        return { status: 'saved', message: "공유 창에서 '갤러리에 저장'이나 원하는 곳을 골라 주세요" };
+        await Share.share({ files: [uri], dialogTitle: t('save.shareTitle') });
+        return { status: 'saved', message: t('save.androidShare') };
       } catch (e) {
         return isCancel(e) ? { status: 'cancelled' } : await panel(blob, env);
       }
@@ -138,7 +140,7 @@ export async function saveCardImage(source: Blob, fileName: string): Promise<Sav
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
         try {
           await nav.share({ files: [file] });
-          return { status: 'saved', message: "공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요" };
+          return { status: 'saved', message: t('save.iosShare') };
         } catch (e) {
           if (isCancel(e)) return { status: 'cancelled' };
         }
@@ -149,15 +151,15 @@ export async function saveCardImage(source: Blob, fileName: string): Promise<Sav
     if (env.os === 'android') {
       try {
         download(blob, fileName);
-        return { status: 'saved', message: "사진을 저장했어요. 갤러리의 '다운로드' 앨범에서 볼 수 있어요" };
+        return { status: 'saved', message: t('save.androidDownload') };
       } catch {
         return await panel(blob, env);
       }
     }
 
     download(blob, fileName);
-    return { status: 'saved', message: '이미지를 내려받았어요' };
+    return { status: 'saved', message: t('save.downloaded') };
   } catch {
-    return { status: 'failed', message: FAIL };
+    return { status: 'failed', message: fail() };
   }
 }
