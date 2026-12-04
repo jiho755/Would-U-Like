@@ -9,8 +9,10 @@ export interface RoomData {
   /** undefined: 불러오는 중, null: 방 없음 */
   room: Room | null | undefined;
   players: Player[];
-  /** 현재 라운드의 답 (RLS가 허용한 것만) */
+  /** 현재 라운드의 답 (RLS가 허용한 것만: 공개 전에는 내 답뿐, 방장도 마찬가지) */
   answers: Answer[];
+  /** 현재 라운드에 답을 낸 참여자 id (서버 round_submissions: 선택지는 없다). 제출 n/m 과 공개 조건에 쓴다 */
+  submitted: string[];
   /** 마지막으로 전부 읽은 모든 라운드의 답 (RLS가 허용한 것만: 종료 화면의 칭호 계산용) */
   allAnswers: Answer[];
   myId: string | null;
@@ -25,7 +27,7 @@ export interface RoomData {
   reload: () => Promise<void>;
   /** reload 할 때마다 올라간다. 다른 구독(접속 상태 등)을 다시 붙일 때 의존성으로 쓴다 */
   epoch: number;
-  /** 방장이 updateRoom/resetRoom 으로 받은 행을 구독을 기다리지 않고 바로 화면에 반영 */
+  /** 방장(또는 새 방장)이 updateRoom/resetRoom/takeOverHost 로 받은 행을 구독을 기다리지 않고 바로 화면에 반영 */
   applyRoom: (room: Room) => void;
   /** 참여자가 제출 직후 내 답을 바로 화면에 반영 (현재 라운드 것만) */
   addLocalAnswer: (answer: Answer) => void;
@@ -54,6 +56,7 @@ export function sameRoom(a: Room, b: Room): boolean {
     a.code === b.code && a.host_id === b.host_id && a.status === b.status && a.pack_id === b.pack_id &&
     a.per_target === b.per_target && a.level === b.level && a.target_index === b.target_index && a.q_index === b.q_index &&
     a.question_id === b.question_id && (a.result_id ?? null) === (b.result_id ?? null) &&
+    (a.host_seen_at ?? null) === (b.host_seen_at ?? null) && (a.display_key ?? null) === (b.display_key ?? null) &&
     a.target_order.length === b.target_order.length && a.target_order.every((id, i) => id === b.target_order[i]) &&
     rq(a) === rq(b)
   );
@@ -67,7 +70,7 @@ export const BATCH_MS = 120;
 /** 이 탭이 방금(홈 확인/방 만들기) 읽은 방이면 이 시간 안에는 그대로 첫 화면에 쓴다 */
 export const PEEK_MAX_AGE_MS = 8000;
 
-type Part = 'all' | 'players' | 'answers';
+type Part = 'all' | 'players' | 'subs';
 
 /**
  * 방 상태를 구독하고(Realtime Broadcast + postgres_changes / BroadcastChannel) 안전망으로 가끔 다시 읽는다.
@@ -82,6 +85,7 @@ export function useRoomData(code: string): RoomData {
   const [players, setPlayers] = useState<Player[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [allAnswers, setAllAnswers] = useState<Answer[]>([]);
+  const [submitted, setSubmitted] = useState<string[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -91,7 +95,7 @@ export function useRoomData(code: string): RoomData {
   const holds = useRef(0); // 낙관적 쓰기가 진행 중인 수
   const dirty = useRef(false); // 막혔거나 버려진 읽기가 있어 풀리면 다시 읽어야 함
   const reading = useRef(0); // 진행 중인 읽기 수
-  const seq = useRef({ all: 0, players: 0, answers: 0 });
+  const seq = useRef({ all: 0, players: 0, answers: 0, subs: 0 });
   const roomRef = useRef<Room | null | undefined>(peeked);
   const roomVer = useRef(0); // 신호/낙관적 반영으로 방이 바뀔 때마다 +1
   const myIdRef = useRef<string | null>(null);
@@ -109,7 +113,7 @@ export function useRoomData(code: string): RoomData {
   /** 진행 중인 읽기를 버리게 한다 (이미 시작된 읽기가 더 낡은 값으로 덮어쓰지 못하게) */
   const invalidateReads = () => {
     const s = seq.current;
-    s.all++; s.players++; s.answers++;
+    s.all++; s.players++; s.answers++; s.subs++;
     if (reading.current > 0) dirty.current = true;
   };
   /** 낙관적 쓰기 중이면 읽기 결과를 반영하지 않고 나중에 다시 읽도록 표시 */
@@ -125,11 +129,16 @@ export function useRoomData(code: string): RoomData {
     const my = ++s.all;
     s.players++;
     s.answers++;
+    s.subs++;
     const ver = roomVer.current;
     reading.current++;
     try {
       // 읽기들은 안에서 같은 로그인 Promise 를 기다리므로 id 와 함께 동시에 보낸다
-      const [uid, r, ps, all] = await Promise.all([api.getUserId(), api.getRoom(code), api.listPlayers(code), api.listAllAnswers(code)]);
+      // 제출 현황은 멤버만 읽을 수 있다 (아직 입장 전이면 실패 → 빈 목록)
+      const [uid, r, ps, all, subs] = await Promise.all([
+        api.getUserId(), api.getRoom(code), api.listPlayers(code), api.listAllAnswers(code),
+        api.roundSubmissions(code).catch(() => null),
+      ]);
       if (my !== s.all) return; // 더 최신 요청이 있음
       if (blocked()) return; // 낙관적 쓰기 중: 풀리면 다시 읽는다
       if (ver !== roomVer.current) { batcherRef.current?.add('all'); return; } // 읽는 사이 더 새 방 신호가 왔다
@@ -139,7 +148,10 @@ export function useRoomData(code: string): RoomData {
       commitRoom(r);
       setPlayers(ps);
       setAllAnswers(all);
-      setAnswers(roundAnswers(all, roundKey(r.target_index, r.q_index)));
+      const mine = roundAnswers(all, roundKey(r.target_index, r.q_index));
+      setAnswers(mine);
+      // 서버 목록이 우선. 못 읽었으면(입장 전/일시 오류) 내가 볼 수 있는 답으로 대신한다
+      setSubmitted(subs ?? mine.map((a) => a.player_id));
       setLoaded(true);
       setError(null);
     } catch (e) {
@@ -163,22 +175,21 @@ export function useRoomData(code: string): RoomData {
     }
   }, [api, code]);
 
-  const refreshAnswers = useCallback(async () => {
-    const my = ++seq.current.answers;
+  /** 제출 현황만 다시 읽는다 ('answer' 신호가 올 때마다, 묶어서) */
+  const refreshSubs = useCallback(async () => {
+    const my = ++seq.current.subs;
     const r = roomRef.current;
     if (!r) return;
     const key = roundKey(r.target_index, r.q_index);
     reading.current++;
     try {
-      const list = await api.listAnswers(code, key);
-      if (my !== seq.current.answers) return;
+      const list = await api.roundSubmissions(code);
+      if (my !== seq.current.subs) return;
       const cur = roomRef.current;
       if (cur && roundKey(cur.target_index, cur.q_index) !== key) return; // 읽는 사이 라운드가 바뀜
       if (blocked()) return;
-      setAnswers(roundAnswers(list, key));
-    } catch (e) {
-      if (my === seq.current.answers) setError(e instanceof Error ? e.message : String(e));
-    } finally {
+      setSubmitted(list);
+    } catch { /* 입장 전이거나 일시 오류: 안전망 폴링이 이어서 본다 */ } finally {
       reading.current--;
     }
   }, [api, code]);
@@ -186,10 +197,14 @@ export function useRoomData(code: string): RoomData {
   const applyRoom = useCallback((next: Room) => {
     const prev = roomRef.current;
     if (prev === undefined) { batcherRef.current?.add('all'); return; } // 첫 읽기 전: 전부 읽어야 화면을 그릴 수 있다
-    if (prev && prev.host_id !== next.host_id) return; // 방장이 다른 신호는 무시 (남이 보낸 가짜 신호 방지)
+    // 방장이 바뀐 신호는 그대로 믿지 않고 서버에서 다시 읽는다 (남이 보낸 가짜 신호 방지). 방장 넘기기는 이 읽기로 반영된다.
+    // (내가 직접 받은 응답이라 믿을 수 있는 경우(takeOverHost/transferHost)는 applyLocal 로 반영한다)
+    if (prev && prev.host_id !== next.host_id) { batcherRef.current?.add('all'); return; }
+    // 공용 채널의 방 신호에는 TV 열쇠가 없다: 이미 알고 있는 값을 유지한다
+    if (prev && next.display_key === undefined && prev.display_key !== undefined) next = { ...next, display_key: prev.display_key };
     const roundChanged = !prev || roundKey(prev.target_index, prev.q_index) !== roundKey(next.target_index, next.q_index);
     commitRoom(next);
-    if (roundChanged) setAnswers([]);
+    if (roundChanged) { setAnswers([]); setSubmitted([]); }
     // 단계/라운드가 바뀌면 답·점수가 달라지므로 백그라운드로 다시 읽는다
     if (roomNeedsReread(prev ?? null, next)) batcherRef.current?.add('all');
   }, []);
@@ -199,11 +214,13 @@ export function useRoomData(code: string): RoomData {
     if (!r || a.round_key !== roundKey(r.target_index, r.q_index)) return;
     invalidateReads();
     setAnswers((prev) => (prev.some((x) => x.player_id === a.player_id) ? prev : [...prev, a]));
+    setSubmitted((prev) => (prev.includes(a.player_id) ? prev : [...prev, a.player_id]));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const removeLocalAnswer = useCallback((playerId: string, key: string) => {
     invalidateReads();
     setAnswers((prev) => prev.filter((x) => !(x.player_id === playerId && x.round_key === key)));
+    setSubmitted((prev) => prev.filter((id) => id !== playerId));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addLocalPlayer = useCallback((p: Player) => {
@@ -220,10 +237,10 @@ export function useRoomData(code: string): RoomData {
       const prev = roomRef.current;
       const roundChanged = !prev || roundKey(prev.target_index, prev.q_index) !== roundKey(next.target_index, next.q_index);
       commitRoom(next);
-      if (roundChanged) setAnswers([]);
+      if (roundChanged) { setAnswers([]); setSubmitted([]); }
     }
     if (fn) setPlayers(fn);
-    if (clearAnswers) { setAnswers([]); setAllAnswers([]); }
+    if (clearAnswers) { setAnswers([]); setAllAnswers([]); setSubmitted([]); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const holdReads = useCallback(() => {
@@ -259,7 +276,7 @@ export function useRoomData(code: string): RoomData {
       if (parts.has('all')) void refresh();
       else {
         if (parts.has('players')) void refreshPlayers();
-        if (parts.has('answers')) void refreshAnswers();
+        if (parts.has('subs')) void refreshSubs();
       }
     }, BATCH_MS);
     batcherRef.current = batcher;
@@ -278,9 +295,9 @@ export function useRoomData(code: string): RoomData {
         })();
       } else if (ev.kind === 'players') batcher.add('players');
       else if (ev.kind === 'answers') {
-        // 남의 답은 방장만 볼 수 있다. 참여자는 공개 신호('room')가 올 때 한꺼번에 읽는다.
+        // 남의 선택지는 공개 전에 아무도(방장도) 못 본다: 누가 냈는지(제출 현황)만 읽는다. 선택지는 공개 신호('room')가 올 때 한꺼번에.
         const r = roomRef.current;
-        if (r && myIdRef.current === r.host_id) batcher.add('answers');
+        if (r && r.status === 'choosing') batcher.add('subs');
       } else batcher.add('all');
     };
     const unsub = api.subscribe(code, onEvent, setConnected);
@@ -290,7 +307,7 @@ export function useRoomData(code: string): RoomData {
       batcherRef.current = null;
       setConnected(false);
     };
-  }, [api, code, refresh, refreshPlayers, refreshAnswers, applyRoom, epoch]);
+  }, [api, code, refresh, refreshPlayers, refreshSubs, applyRoom, epoch]);
 
   // 안전망 폴링 (탭이 숨겨지면 멈춘다)
   useEffect(() => {
@@ -311,7 +328,7 @@ export function useRoomData(code: string): RoomData {
   }, [refresh, connected, epoch]);
 
   return {
-    room, players, answers, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch,
+    room, players, answers, submitted, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch,
     applyRoom, addLocalAnswer, removeLocalAnswer, addLocalPlayer, applyLocal, holdReads, refreshSoon,
   };
 }

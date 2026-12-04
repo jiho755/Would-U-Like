@@ -238,3 +238,184 @@ describe('mockLagMs', () => {
     expect(mockLagMs('?lag=99999')).toBe(5000);
   });
 });
+
+/** 방장(host)도 참여자로 같이 플레이하는 방: host + g1 + g2, 첫 대상자 g1, choosing */
+async function playingRoom() {
+  const host = await newApi('host');
+  const room = await host.createRoom({ pack_id: 'daily', per_target: 2, level: 2 });
+  const g1 = await newApi('g1');
+  const g2 = await newApi('g2');
+  await host.joinRoom(room.code, '방장');
+  await g1.joinRoom(room.code, '가나');
+  await g2.joinRoom(room.code, '다라');
+  await host.updateRoom(room.code, { status: 'choosing', target_order: ['g1', 'host', 'g2'], target_index: 0, q_index: 0, question_id: 'q' });
+  return { host, g1, g2, code: room.code, display_key: room.display_key! };
+}
+
+describe('폰 우선 모델: 답 읽기 규칙 (answers_select 0008)', () => {
+  it('공개 전에는 방장도 내 답만 읽는다 (listAnswers / listAllAnswers)', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    await g1.submitAnswer(code, '0-0', 'A');
+    await g2.submitAnswer(code, '0-0', 'B');
+    await host.submitAnswer(code, '0-0', 'A');
+    for (const list of [await host.listAnswers(code, '0-0'), await host.listAllAnswers(code)]) {
+      expect(list.map((a) => a.player_id)).toEqual(['host']);
+    }
+    expect((await g1.listAnswers(code, '0-0')).map((a) => a.player_id)).toEqual(['g1']);
+    expect((await g2.listAllAnswers(code)).map((a) => a.player_id)).toEqual(['g2']);
+  });
+
+  it('공개 뒤(reveal/talk/ended)에는 방 멤버(방장 포함)가 전부 읽고, 멤버가 아닌 사람은 내 답뿐', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    await g1.submitAnswer(code, '0-0', 'A');
+    await g2.submitAnswer(code, '0-0', 'B');
+    await host.revealRound(code, '0-0');
+    const ids = (l: { player_id: string }[]) => l.map((a) => a.player_id).sort();
+    expect(ids(await host.listAnswers(code, '0-0'))).toEqual(['g1', 'g2']);
+    expect(ids(await g2.listAnswers(code, '0-0'))).toEqual(['g1', 'g2']);
+    expect(ids(await g1.listAllAnswers(code))).toEqual(['g1', 'g2']);
+    await host.updateRoom(code, { status: 'talk' });
+    expect(ids(await g1.listAnswers(code, '0-0'))).toEqual(['g1', 'g2']);
+    await host.updateRoom(code, { status: 'ended' });
+    expect(ids(await g1.listAnswers(code, '0-0'))).toEqual(['g1', 'g2']);
+    const stranger = await newApi('stranger');
+    expect(await stranger.listAnswers(code, '0-0')).toEqual([]);
+    expect(await stranger.listAllAnswers(code)).toEqual([]);
+  });
+});
+
+describe('MockApi.roundSubmissions (round_submissions RPC)', () => {
+  it('현재 라운드에 낸 참여자 id 만 (선택지 없이), 멤버/방장만', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    expect(await host.roundSubmissions(code)).toEqual([]);
+    await g1.submitAnswer(code, '0-0', 'A');
+    await host.submitAnswer(code, '0-0', 'B');
+    expect((await g2.roundSubmissions(code)).sort()).toEqual(['g1', 'host']);
+    expect((await host.roundSubmissions(code)).sort()).toEqual(['g1', 'host']);
+    const stranger = await newApi('stranger');
+    await expect(stranger.roundSubmissions(code)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(g1.roundSubmissions('ZZZZ')).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('라운드가 바뀌면 새 라운드 기준, 나간 참여자의 답은 빼고 센다', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    await g1.submitAnswer(code, '0-0', 'A');
+    await g2.submitAnswer(code, '0-0', 'A');
+    await host.updateRoom(code, { q_index: 1 });
+    expect(await host.roundSubmissions(code)).toEqual([]);
+    await host.updateRoom(code, { q_index: 0 });
+    expect((await host.roundSubmissions(code)).sort()).toEqual(['g1', 'g2']);
+    await host.removePlayer(code, 'g2');
+    expect(await host.roundSubmissions(code)).toEqual(['g1']);
+  });
+});
+
+describe('MockApi.getBoard (get_board RPC)', () => {
+  it('열쇠가 틀리거나 없는 방이면 null, 맞으면 로그인·참여 없이 읽는다 (display_key 는 빼고)', async () => {
+    const { g1, code, display_key } = await playingRoom();
+    const tv = await newApi('tv-viewer'); // 방 멤버가 아니다
+    expect(await tv.getBoard(code, 'nope')).toBeNull();
+    expect(await tv.getBoard(code, '')).toBeNull();
+    expect(await tv.getBoard('ZZZZ', display_key)).toBeNull();
+    await g1.submitAnswer(code, '0-0', 'A');
+    const b = await tv.getBoard(code, display_key);
+    expect(b).not.toBeNull();
+    expect(b!.room.code).toBe(code);
+    expect((b!.room as { display_key?: string }).display_key).toBeUndefined();
+    expect(b!.players.map((p) => p.name).sort()).toEqual(['가나', '다라', '방장']);
+    expect(b!.submitted).toEqual(['g1']);
+    expect(b!.answers).toEqual([]); // 공개 전에는 선택지를 담지 않는다
+  });
+
+  it('공개 이후에만 모든 답을 담는다', async () => {
+    const { host, g1, g2, code, display_key } = await playingRoom();
+    await g1.submitAnswer(code, '0-0', 'A');
+    await g2.submitAnswer(code, '0-0', 'B');
+    await host.revealRound(code, '0-0');
+    const tv = await newApi('tv-viewer');
+    const b = await tv.getBoard(code, display_key);
+    expect(b!.room.status).toBe('reveal');
+    expect(b!.answers.map((a) => `${a.player_id}:${a.choice}`).sort()).toEqual(['g1:A', 'g2:B']);
+    await host.updateRoom(code, { status: 'ended' });
+    expect((await tv.getBoard(code, display_key))!.answers).toHaveLength(2);
+  });
+
+  it('방마다 열쇠가 다르다', async () => {
+    const host = await newApi('host');
+    const a = await host.createRoom({ pack_id: 'daily', per_target: 1, level: 1 });
+    const b = await host.createRoom({ pack_id: 'daily', per_target: 1, level: 1 });
+    expect(a.display_key).toMatch(/^[0-9a-f]{12,}$/);
+    expect(a.display_key).not.toBe(b.display_key);
+    expect(await host.getBoard(a.code, b.display_key!)).toBeNull();
+  });
+});
+
+describe('방장 넘기기: heartbeat / take_over_host / transfer_host', () => {
+  it('heartbeat 는 방장만 host_seen_at 을 갱신한다', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-04T10:00:00Z'));
+      const { host, g1, code } = await playingRoom();
+      vi.setSystemTime(new Date('2026-12-04T10:00:20Z'));
+      await g1.hostHeartbeat(code);
+      expect((await host.getRoom(code))!.host_seen_at).toBe('2026-12-04T10:00:00.000Z');
+      await host.hostHeartbeat(code);
+      expect((await g1.getRoom(code))!.host_seen_at).toBe('2026-12-04T10:00:20.000Z');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('방장이 45초 안에 보였으면 맡을 수 없고(conflict), 45초가 지나면 참여자가 맡는다. 멤버가 아니면 거절', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-04T10:00:00Z'));
+      const { host, g1, g2, code } = await playingRoom();
+      const stranger = await newApi('stranger');
+      vi.setSystemTime(new Date('2026-12-04T10:00:30Z'));
+      await expect(g1.takeOverHost(code)).rejects.toMatchObject({ code: 'conflict' });
+      vi.setSystemTime(new Date('2026-12-04T10:00:44Z'));
+      await expect(g1.takeOverHost(code)).rejects.toMatchObject({ code: 'conflict' });
+      await host.hostHeartbeat(code); // 방장이 신호를 보내면 다시 처음부터
+      vi.setSystemTime(new Date('2026-12-04T10:01:20Z'));
+      await expect(g1.takeOverHost(code)).rejects.toMatchObject({ code: 'conflict' });
+      vi.setSystemTime(new Date('2026-12-04T10:01:46Z'));
+      await expect(stranger.takeOverHost(code)).rejects.toMatchObject({ code: 'forbidden' });
+      const r = await g1.takeOverHost(code);
+      expect(r.host_id).toBe('g1');
+      expect((await g2.getRoom(code))!.host_id).toBe('g1');
+      // 새 방장은 방을 바꿀 수 있고, 옛 방장은 못 바꾼다 (rooms_update / reveal_round 가 현재 방장을 본다)
+      await g1.updateRoom(code, { per_target: 3 });
+      await expect(host.updateRoom(code, { per_target: 4 })).rejects.toMatchObject({ code: 'forbidden' });
+      await expect(host.revealRound(code, '0-0')).rejects.toMatchObject({ code: 'forbidden' });
+      await expect(host.takeOverHost(code)).rejects.toMatchObject({ code: 'conflict' }); // 방금 g1 이 신호를 새로 적었다
+      // 이미 방장이면 그대로
+      expect((await g1.takeOverHost(code)).host_id).toBe('g1');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('transfer_host: 현재 방장만, 받는 사람은 참여자여야 한다. 넘긴 뒤 옛 방장은 권한이 없다', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    await expect(g1.transferHost(code, 'g2')).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(host.transferHost(code, 'nobody')).rejects.toMatchObject({ code: 'invalid' });
+    const r = await host.transferHost(code, 'g2');
+    expect(r.host_id).toBe('g2');
+    expect((await g1.getRoom(code))!.host_id).toBe('g2');
+    await expect(host.transferHost(code, 'g1')).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(host.updateRoom(code, { level: 3 })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(host.closeRoom(code)).rejects.toMatchObject({ code: 'forbidden' });
+    await g2.updateRoom(code, { level: 3 });
+    // 새 방장도 공개할 수 있다 (대상자 g1 의 답이 있으면)
+    await g1.submitAnswer(code, '0-0', 'A');
+    expect((await g2.revealRound(code, '0-0')).status).toBe('reveal');
+  });
+
+  it('새 방장은 점수 저장·결과 저장·참여자 내보내기도 할 수 있다', async () => {
+    const { host, g1, g2, code } = await playingRoom();
+    await host.transferHost(code, 'g1');
+    await g1.setScores(code, { g2: 3 });
+    expect((await g1.listPlayers(code)).find((p) => p.id === 'g2')!.score).toBe(3);
+    await expect(host.setScores(code, { g2: 9 })).rejects.toMatchObject({ code: 'forbidden' });
+    await g1.removePlayer(code, 'g2');
+    expect((await g1.listPlayers(code)).map((p) => p.id).sort()).toEqual(['g1', 'host']);
+    void g2;
+  });
+});

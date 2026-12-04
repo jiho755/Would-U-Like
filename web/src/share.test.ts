@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 // Share는 프록시 플러그인이라 spyOn이 안 돼서 모듈째 목킹
 const shareMock = vi.hoisted(() => vi.fn());
 vi.mock('@capacitor/share', () => ({ Share: { share: shareMock } }));
-import { joinUrl, resultUrl, shareInvite, shareResult } from './share';
+import { joinUrl, resultUrl, shareInvite, shareResult, shareTv, tvUrl } from './share';
 
 const setLoc = (search = '') =>
   vi.stubGlobal('window', { location: { origin: 'https://x.test', pathname: '/app/', search } });
@@ -116,6 +116,28 @@ describe('resultUrl', () => {
   it('네이티브: 공개 웹 주소', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     expect(resultUrl('abc', { origin: 'https://localhost', pathname: '/', search: '' })).toBe('https://jiho755.github.io/Would-U-Like/#/r/abc');
+  });
+});
+
+describe('tvUrl / shareTv', () => {
+  afterEach(() => vi.restoreAllMocks());
+  it('웹: 현재 주소 기준 #/tv/CODE?k=KEY (mock 쿼리 유지)', () => {
+    expect(tvUrl('ABCD', 'k3y', { origin: 'https://x.test', pathname: '/app/', search: '' })).toBe('https://x.test/app/#/tv/ABCD?k=k3y');
+    expect(tvUrl('ABCD', 'k3y', { origin: 'http://l', pathname: '/', search: '?mock=1&away=3000' })).toBe('http://l/?mock=1#/tv/ABCD?k=k3y');
+  });
+  it('열쇠는 주소용으로 인코딩한다', () => {
+    expect(tvUrl('ABCD', 'a b&c', { origin: 'https://x.test', pathname: '/', search: '' })).toBe('https://x.test/#/tv/ABCD?k=a%20b%26c');
+  });
+  it('네이티브: 공개 웹 주소, 공유창은 TV 주소를 넘긴다', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isPluginAvailable').mockReturnValue(true);
+    setLoc();
+    shareMock.mockReset();
+    shareMock.mockResolvedValue(undefined);
+    expect(tvUrl('ABCD', 'k3y')).toBe('https://jiho755.github.io/Would-U-Like/#/tv/ABCD?k=k3y');
+    expect(await shareTv('ABCD', 'k3y')).toBe('shared');
+    expect(shareMock).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://jiho755.github.io/Would-U-Like/#/tv/ABCD?k=k3y' }));
+    vi.unstubAllGlobals();
   });
 });
 

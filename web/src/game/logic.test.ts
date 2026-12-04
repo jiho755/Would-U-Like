@@ -24,6 +24,7 @@ import {
   withRoundQuestion,
   RESET_ROOM_PATCH,
   roomNeedsReread,
+  submissionState,
 } from './logic';
 import type { Player, Question } from './types';
 import { PACK_IDS, loadAllQuestions } from './questions';
@@ -359,5 +360,37 @@ describe('normalizeName / isNameTaken', () => {
     expect(isNameTaken('지호', ps, 'a')).toBe(false);
     expect(isNameTaken('다른', ps, 'a')).toBe(false);
     expect(isNameTaken('  ', ps, 'a')).toBe(false);
+  });
+});
+
+describe('submissionState (round_submissions 기준 제출 현황)', () => {
+  const ids = ['t', 'a', 'b', 'c'];
+  it('아무도 안 냈으면: 오프라인 빼고 전원 기다림, 공개 불가', () => {
+    const s = submissionState('t', ids, new Set(), []);
+    expect([...s.required].sort()).toEqual(['a', 'b', 'c', 't']);
+    expect(s.notSubmitted).toEqual(ids);
+    expect(s.submittedRequired).toBe(0);
+    expect(s.everyone).toBe(false);
+    expect(s.targetDone).toBe(false);
+  });
+  it('대상자가 냈는지는 제출 목록으로 안다 (방장도 남의 선택은 못 본다)', () => {
+    const s = submissionState('t', ids, new Set(), ['t', 'a']);
+    expect(s.targetDone).toBe(true);
+    expect(s.submittedRequired).toBe(2);
+    expect(s.notSubmitted).toEqual(['b', 'c']);
+    expect(s.everyone).toBe(false);
+  });
+  it('오프라인 참여자는 기다리지 않지만 대상자는 오프라인이어도 필수', () => {
+    const s = submissionState('t', ids, new Set(['c', 't']), ['a', 'b']);
+    expect([...s.required].sort()).toEqual(['a', 'b', 't']);
+    expect(s.everyone).toBe(false); // 대상자 t 가 안 냈다
+    expect(s.goneNotSubmitted).toEqual(['c']);
+    const ok = submissionState('t', ids, new Set(['c']), ['t', 'a', 'b']);
+    expect(ok.everyone).toBe(true);
+    expect(ok.submittedRequired).toBe(3);
+    expect(ok.goneNotSubmitted).toEqual(['c']);
+  });
+  it('방에 없는 대상자(나감/목록 밖)면 공개 불가', () => {
+    expect(submissionState('x', ids, new Set(), ['a', 'b', 'c', 't']).everyone).toBe(false);
   });
 });

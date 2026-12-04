@@ -1,5 +1,5 @@
 import type { ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
+import type { Answer, Board, Choice, Player, Room, RoomPatch } from '../game/types';
 
 export type ApiErrorCode =
   | 'not_found'   // 방/행이 없음
@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | 'conflict'    // 이미 있음 (방 코드 중복, 이미 제출)
   | 'duplicate'   // 같은 방에 같은 닉네임이 있음
   | 'invalid'     // 체크 제약 위반 (이름 길이 등)
+  | 'unsupported' // 서버에 필요한 함수가 아직 없음 (마이그레이션 0008 전)
   | 'network';
 
 export class ApiError extends Error {
@@ -62,6 +63,30 @@ export interface GameApi {
    */
   revealRound(code: string, expectedRoundKey: string): Promise<Room>;
 
+  /**
+   * 이번 라운드에 답을 낸 참여자 id (선택지는 알려주지 않는다). 방 멤버/방장만.
+   * 서버 RPC round_submissions (0008). 아직 없으면 읽을 수 있는 답에서 대신 센다 (옛 DB 대체: 0008 적용 뒤 제거).
+   */
+  roundSubmissions(code: string): Promise<string[]>;
+
+  /**
+   * TV(큰 화면)용: 방 코드 + display_key 로 방/참여자/제출 현황/(공개 후) 답을 읽는다. 로그인·방 참여 불필요.
+   * 열쇠가 틀리거나 방이 없으면 null. 서버에 함수가 없으면 'unsupported' 오류.
+   */
+  getBoard(code: string, key: string): Promise<Board | null>;
+  /**
+   * TV용 신호 구독: 로그인 없이 공개 Broadcast 채널만 듣는다. 무엇이든 바뀌었다는 신호가 올 때마다 onSignal.
+   * onStatus: 연결 정상 여부 (정상이 아니면 호출 쪽이 폴링을 촘촘히). 반환값으로 해제.
+   */
+  subscribeSignals(code: string, onSignal: () => void, onStatus?: (connected: boolean) => void): () => void;
+
+  /** 방장 화면이 열려 있다는 신호 (15초마다). 방장이 아니거나 서버에 함수가 없으면 조용히 넘어간다. */
+  hostHeartbeat(code: string): Promise<void>;
+  /** 방장이 45초 넘게 안 보일 때 참여자가 진행을 맡는다 (take_over_host). 아직 접속 중이면 conflict. */
+  takeOverHost(code: string): Promise<Room>;
+  /** 방장이 다른 참여자에게 진행을 넘긴다 (transfer_host). */
+  transferHost(code: string, playerId: string): Promise<Room>;
+
   /** 같은 방 사람/방장만 볼 수 있다 */
   listPlayers(code: string): Promise<Player[]>;
   /** 대기실(lobby)에서만 새로 입장. 이미 입장했다면 이름만 바꾼다. */
@@ -71,10 +96,10 @@ export interface GameApi {
 
   /** 선택 중(choosing)이고 현재 round_key일 때만 가능. 이미 냈으면 conflict. */
   submitAnswer(code: string, roundKey: string, choice: Choice): Promise<void>;
-  /** 방장: 전부 / 참여자: 내 답, 공개(reveal/talk/ended) 이후엔 전부 */
+  /** 공개 전: 누구나(방장도) 내 답만 / 공개(reveal/talk/ended) 이후: 방 멤버(방장 포함)는 전부 */
   listAnswers(code: string, roundKey: string): Promise<Answer[]>;
 
-  /** 방장: 이 방의 모든 라운드 답 (총점 재계산용). 참여자는 RLS상 볼 수 있는 것만. */
+  /** 이 방의 모든 라운드 답 중 RLS상 볼 수 있는 것만 (공개 전에는 내 답뿐, 공개 후 전부). */
   listAllAnswers(code: string): Promise<Answer[]>;
 
   /**
@@ -110,7 +135,7 @@ export interface GameApi {
   /** 참여자 화면이 입장 후 호출: "나 지금 접속 중"을 알린다. 반환값으로 중단(나감). */
   trackPresence(code: string): () => void;
   /**
-   * 방장 화면이 호출: 접속 중인 참여자 id 집합이 바뀔 때마다 onChange.
+   * 접속 중인 참여자(방장 포함) id 집합이 바뀔 때마다 onChange. 모든 멤버가 쓴다 (방장이 비웠는지 알아야 해서).
    * 첫 동기화 전에는 호출하지 않는다(그동안은 모두 접속 중으로 본다). 반환값으로 해제.
    */
   watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void;

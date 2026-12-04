@@ -1,11 +1,11 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { generateRoomCode, cleanName, planReset, totalScores, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Choice, Player, Room, RoomPatch } from '../game/types';
+import type { Answer, Board, Choice, Player, Room, RoomPatch } from '../game/types';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
 /**
- * 실서비스용. supabase/migrations/0001_init.sql 의 테이블/컬럼/RLS와 맞춰 쓴다.
+ * 실서비스용. supabase/migrations/0001_init.sql … 0008_phone_first.sql 의 테이블/컬럼/RLS/RPC와 맞춰 쓴다.
  * - 익명 로그인(세션이 있으면 재사용)으로 auth.uid() 확보
  * - rooms/players/answers: postgres_changes 구독 (RLS를 따르므로 공개 전 남의 답 변경은 안 온다)
  * - 방 단위 공용 채널 `game:{CODE}` (Realtime Broadcast, self:false)로 "바뀌었어요" 신호를 즉시 보낸다.
@@ -24,6 +24,7 @@ function mapError(e: NonNullable<PgError>): ApiError {
     case '42501': return new ApiError('forbidden', e.message); // RLS 위반
     case '55000': return new ApiError('conflict', e.message); // reveal_round: 상태/라운드가 안 맞음
     case 'P0002': return new ApiError('not_found', e.message); // reveal_round: 방이 없음
+    case '23503': return new ApiError('invalid', e.message); // transfer_host: 받는 사람이 참여자가 아님
     case 'PGRST116': return new ApiError('not_found', e.message);
     default: return new ApiError('network', e.message);
   }
@@ -41,6 +42,7 @@ const isNameUniqueViolation = (e: NonNullable<PgError>) => `${e.message} ${e.det
 const isPrimaryKeyViolation = (e: NonNullable<PgError>) => `${e.message} ${e.details ?? ''}`.includes('players_pkey');
 /** reveal_round 함수가 서버에 없다 (마이그레이션 0007 전): PostgREST 스키마 캐시 PGRST202 / Postgres 42883 */
 const isMissingFunction = (e: NonNullable<PgError>) => e.code === 'PGRST202' || e.code === '42883';
+const NEEDS_0008 = '서버를 업데이트해야 해요 (마이그레이션 0008)';
 
 export class SupabaseApi implements GameApi {
   readonly kind = 'supabase' as const;
@@ -51,6 +53,8 @@ export class SupabaseApi implements GameApi {
   private roomCacheAt = new Map<string, number>();
   /** reveal_round RPC 가 없다고 한 번 확인되면 이 세션에서는 다시 묻지 않는다 */
   private revealRpcMissing = false;
+  /** 0008 의 RPC 가 없다고 확인된 것들 (이 세션에서는 다시 묻지 않는다) */
+  private missing = new Set<'round_submissions' | 'host_heartbeat'>();
 
   private cacheRoom(room: Room) {
     this.roomCache.set(room.code, room);
@@ -185,6 +189,87 @@ export class SupabaseApi implements GameApi {
     if (!all.some((a) => a.round_key === key && a.player_id === targetId)) throw new ApiError('invalid', '대상자가 아직 안 냈어요');
     await this.setScores(code, totalScores(room.target_order, players.map((p) => p.id), all, key)); // 점수 먼저
     return this.updateRoom(code, { status: 'reveal' });
+  }
+
+  async roundSubmissions(code: string): Promise<string[]> {
+    await this.getUserId();
+    if (!this.missing.has('round_submissions')) {
+      const { data, error } = await this.sb.rpc('round_submissions', { p_code: code });
+      if (!error) return ((data ?? []) as string[]);
+      if (!isMissingFunction(error)) throw mapError(error);
+      this.missing.add('round_submissions');
+    }
+    // 대체 경로 (마이그레이션 0008 전, 0008 적용 뒤 제거): 읽을 수 있는 답에서 센다.
+    // 옛 규칙에서는 방장만 남의 답을 읽으므로 방장 화면에서만 정확하다 (참여자는 내 답뿐).
+    const room = this.roomCache.get(code) ?? (await this.getRoom(code));
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    const list = await this.listAnswers(code, `${room.target_index}-${room.q_index}`);
+    return list.map((a) => a.player_id);
+  }
+
+  async getBoard(code: string, key: string): Promise<Board | null> {
+    // 로그인 없이 호출한다 (anon 에 열려 있다). 열쇠가 틀리거나 방이 없으면 null.
+    const { data, error } = await this.sb.rpc('get_board', { p_code: code, p_key: key });
+    if (error) {
+      if (isMissingFunction(error)) throw new ApiError('unsupported', NEEDS_0008);
+      throw mapError(error);
+    }
+    if (!data) return null;
+    const b = data as { room?: Room; players?: Omit<Player, 'room_code'>[]; submitted?: string[]; answers?: Answer[] };
+    if (!b.room) return null;
+    return {
+      room: b.room,
+      players: (b.players ?? []).map((p) => ({ room_code: code, id: p.id, name: p.name, score: p.score })),
+      submitted: b.submitted ?? [],
+      answers: b.answers ?? [],
+    };
+  }
+
+  subscribeSignals(code: string, onSignal: () => void, onStatus?: (connected: boolean) => void): () => void {
+    const game = this.acquireGame(code, false); // 로그인 없이 공개 채널만
+    let cancelled = false;
+    const listener = () => { if (!cancelled) onSignal(); };
+    const statusListener = (ok: boolean) => { if (!cancelled) onStatus?.(ok); };
+    game.listeners.add(listener);
+    game.statusListeners.add(statusListener);
+    onStatus?.(game.subscribed);
+    return () => {
+      cancelled = true;
+      game.listeners.delete(listener);
+      game.statusListeners.delete(statusListener);
+      this.releaseGame(code, game);
+    };
+  }
+
+  async hostHeartbeat(code: string): Promise<void> {
+    if (this.missing.has('host_heartbeat')) return;
+    try {
+      await this.getUserId();
+      const { error } = await this.sb.rpc('host_heartbeat', { p_code: code });
+      if (error && isMissingFunction(error)) this.missing.add('host_heartbeat');
+    } catch { /* 신호 실패는 무시: 다음 주기에 다시 보낸다 */ }
+  }
+
+  async takeOverHost(code: string): Promise<Room> {
+    await this.getUserId();
+    const { data, error } = await this.sb.rpc('take_over_host', { p_code: code });
+    if (error) throw isMissingFunction(error) ? new ApiError('unsupported', NEEDS_0008) : mapError(error);
+    const room = (Array.isArray(data) ? data[0] : data) as Room | null | undefined;
+    if (!room) throw new ApiError('network', '응답이 비어 있어요');
+    this.cacheRoom(room);
+    this.sendGame(code, 'room', room);
+    return room;
+  }
+
+  async transferHost(code: string, playerId: string): Promise<Room> {
+    await this.getUserId();
+    const { data, error } = await this.sb.rpc('transfer_host', { p_code: code, p_player: playerId });
+    if (error) throw isMissingFunction(error) ? new ApiError('unsupported', NEEDS_0008) : mapError(error);
+    const room = (Array.isArray(data) ? data[0] : data) as Room | null | undefined;
+    if (!room) throw new ApiError('network', '응답이 비어 있어요');
+    this.cacheRoom(room);
+    this.sendGame(code, 'room', room);
+    return room;
   }
 
   async listPlayers(code: string): Promise<Player[]> {
@@ -361,14 +446,15 @@ export class SupabaseApi implements GameApi {
   private games = new Map<string, GameEntry>();
   private gameClosing = new Map<string, Promise<unknown>>();
 
-  private acquireGame(code: string): GameEntry {
+  /** auth=false: 로그인 없이 공개 채널만 (TV). 같은 코드의 채널은 하나를 공유한다 */
+  private acquireGame(code: string, auth = true): GameEntry {
     let e = this.games.get(code);
     if (!e) {
       const entry: GameEntry = { refs: 0, ch: null, subscribed: false, listeners: new Set(), statusListeners: new Set(), lastBroadcast: {} };
       e = entry;
       this.games.set(code, entry);
       void (async () => {
-        try { await this.getUserId(); } catch { return; }
+        if (auth) { try { await this.getUserId(); } catch { return; } }
         await this.gameClosing.get(code); // 같은 topic 의 이전 채널 정리가 끝난 뒤에 연다
         if (this.games.get(code) !== entry) return; // 그 사이 해제됨
         const ch = this.sb.channel(`game:${code}`, { config: { broadcast: { self: false } } });
@@ -417,62 +503,88 @@ export class SupabaseApi implements GameApi {
   private sendGame(code: string, event: 'room' | 'answer' | 'players', payload: unknown) {
     const e = this.games.get(code);
     if (!e?.ch || !e.subscribed) return;
+    // 공용 채널은 로그인 없이도 들을 수 있으니 TV 열쇠(display_key)는 싣지 않는다. 받는 쪽은 이미 가진 값을 그대로 쓴다.
+    if (event === 'room' && payload && typeof payload === 'object') payload = { ...(payload as object), display_key: undefined };
     void e.ch.send({ type: 'broadcast', event, payload }).catch(() => undefined);
   }
 
-  // realtime-js 는 같은 topic 의 채널을 재사용한다. 이전 채널이 완전히 정리되기 전에 같은 topic 을
-  // 다시 열면 이미 구독된 채널이 돌아와 .on() 이 실패하므로, 정리가 끝난 뒤에 새로 연다.
+  // realtime-js 는 같은 topic 의 채널을 재사용한다 (두 번째 channel(topic) 은 이미 구독된 같은 객체를 돌려줘서 .on() 이 실패한다).
+  // 이제 모든 멤버가 "내 접속 알리기(track)"와 "접속 중인 사람 보기(watch)"를 함께 하므로 코드마다 채널 하나를 참조 수로 공유한다.
   private presenceClosing = new Map<string, Promise<unknown>>();
+  private presences = new Map<string, PresenceEntry>();
 
-  private closePresenceChannel(code: string, ch: RealtimeChannel) {
-    const p = this.sb.removeChannel(ch).catch(() => undefined);
-    this.presenceClosing.set(code, p);
+  private acquirePresence(code: string): PresenceEntry {
+    let e = this.presences.get(code);
+    if (!e) {
+      const entry: PresenceEntry = { refs: 0, ch: null, uid: '', subscribed: false, synced: false, trackers: 0, watchers: new Set() };
+      e = entry;
+      this.presences.set(code, entry);
+      void (async () => {
+        try { entry.uid = await this.getUserId(); } catch { return; }
+        await this.presenceClosing.get(code); // 같은 topic 의 이전 채널 정리가 끝난 뒤에 연다
+        if (this.presences.get(code) !== entry) return; // 그 사이 해제됨
+        // presence key = 내 uid → 접속 중인 id는 키 목록만 보면 안다
+        const ch = this.sb.channel(`presence:${code}`, { config: { presence: { key: entry.uid } } });
+        entry.ch = ch;
+        const emit = () => {
+          if (!entry.synced) return;
+          const ids = new Set(Object.keys(ch.presenceState()));
+          entry.watchers.forEach((w) => w(ids));
+        };
+        ch.on('presence', { event: 'sync' }, () => { entry.synced = true; emit(); })
+          .on('presence', { event: 'join' }, emit)
+          .on('presence', { event: 'leave' }, emit);
+        // 재연결 때마다 SUBSCRIBED 가 다시 오므로 그때마다 track 을 다시 건다
+        ch.subscribe((status) => {
+          entry.subscribed = status === 'SUBSCRIBED';
+          if (entry.subscribed && entry.trackers > 0) void ch.track({ id: entry.uid });
+        });
+      })();
+    }
+    e.refs++;
+    return e;
+  }
+
+  private releasePresence(code: string, entry: PresenceEntry) {
+    if (--entry.refs > 0) return;
+    if (this.presences.get(code) === entry) this.presences.delete(code);
+    if (entry.ch) {
+      this.presenceClosing.set(code, this.sb.removeChannel(entry.ch).catch(() => undefined));
+      entry.ch = null;
+    }
+    entry.subscribed = false;
   }
 
   trackPresence(code: string): () => void {
     let stopped = false;
-    let channel: RealtimeChannel | null = null;
-    let uid = '';
-    const track = () => { if (channel && !stopped) void channel.track({ id: uid }); };
-    const untrack = () => { if (channel) void channel.untrack(); };
-    void (async () => {
-      uid = await this.getUserId();
-      await this.presenceClosing.get(code);
-      if (stopped) return;
-      // presence key = 내 uid → 방장은 키 목록만 보면 접속 중인 id를 안다
-      const ch = this.sb.channel(`presence:${code}`, { config: { presence: { key: uid } } });
-      channel = ch;
-      // 재연결 때마다 SUBSCRIBED 가 다시 오므로 그때마다 track 을 다시 건다
-      ch.subscribe((status) => { if (status === 'SUBSCRIBED') track(); });
-    })();
+    const entry = this.acquirePresence(code);
+    entry.trackers++;
+    const track = () => { if (entry.ch && entry.subscribed && !stopped) void entry.ch.track({ id: entry.uid }); };
+    const untrack = () => { if (entry.ch) void entry.ch.untrack(); };
+    track();
     window.addEventListener('pagehide', untrack);
     window.addEventListener('pageshow', track);
     return () => {
       stopped = true;
       window.removeEventListener('pagehide', untrack);
       window.removeEventListener('pageshow', track);
-      if (channel) this.closePresenceChannel(code, channel);
+      entry.trackers--;
+      if (entry.trackers === 0 && entry.ch) void entry.ch.untrack().catch(() => undefined);
+      this.releasePresence(code, entry);
     };
   }
 
   watchPresence(code: string, onChange: (onlineIds: Set<string>) => void): () => void {
     let stopped = false;
-    let channel: RealtimeChannel | null = null;
-    void (async () => {
-      await this.getUserId();
-      await this.presenceClosing.get(code);
-      if (stopped) return;
-      const ch = this.sb.channel(`presence:${code}`);
-      channel = ch;
-      const emit = () => { if (!stopped) onChange(new Set(Object.keys(ch.presenceState()))); };
-      ch.on('presence', { event: 'sync' }, emit)
-        .on('presence', { event: 'join' }, emit)
-        .on('presence', { event: 'leave' }, emit)
-        .subscribe();
-    })();
+    const entry = this.acquirePresence(code);
+    const w = (ids: Set<string>) => { if (!stopped) onChange(ids); };
+    entry.watchers.add(w);
+    // 이미 동기화된 채널을 나중에 붙은 쪽도 바로 한 번 받게 한다
+    if (entry.ch && entry.synced) w(new Set(Object.keys(entry.ch.presenceState())));
     return () => {
       stopped = true;
-      if (channel) this.closePresenceChannel(code, channel);
+      entry.watchers.delete(w);
+      this.releasePresence(code, entry);
     };
   }
 
@@ -530,6 +642,17 @@ export class SupabaseApi implements GameApi {
 const DUP_WINDOW_MS = 1000;
 /** 방 닫기 신호를 보내려고 공용 채널이 붙기를 기다리는 최대 시간 */
 const CLOSE_WAIT_MS = 2500;
+
+interface PresenceEntry {
+  refs: number;
+  ch: RealtimeChannel | null;
+  uid: string;
+  subscribed: boolean;
+  /** 첫 presence sync 를 받았다 (그 전에는 watcher 에게 알리지 않는다) */
+  synced: boolean;
+  trackers: number;
+  watchers: Set<(onlineIds: Set<string>) => void>;
+}
 
 interface GameEntry {
   refs: number;

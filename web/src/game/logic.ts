@@ -311,3 +311,40 @@ export function planReset(playerIds: readonly string[], onlineIds: ReadonlySet<s
 export function roomNeedsReread(prev: Pick<Room, 'status' | 'target_index' | 'q_index'> | null, next: Pick<Room, 'status' | 'target_index' | 'q_index'>): boolean {
   return !prev || prev.status !== next.status || prev.target_index !== next.target_index || prev.q_index !== next.q_index;
 }
+
+export interface SubmissionState {
+  /** 기다려야 하는 사람 (오프라인은 빼되 대상자는 반드시) */
+  required: Set<string>;
+  /** 기다리는 중인 사람 (필수인데 아직 안 냄) */
+  notSubmitted: string[];
+  /** 오프라인이라 안 기다리는 미제출자 */
+  goneNotSubmitted: string[];
+  /** 필수 제출자 중 낸 수 */
+  submittedRequired: number;
+  /** 필수 제출자가 모두 냈다 (대상자 포함) */
+  everyone: boolean;
+  /** 대상자가 냈다 */
+  targetDone: boolean;
+}
+
+/**
+ * 제출 현황 계산. 제출한 사람 id 는 서버의 round_submissions 에서 온다 (선택지는 모른다).
+ * 방장은 이제 공개 전에 남의 답을 못 보므로 "대상자가 냈는지"도 이 목록으로 판단한다.
+ */
+export function submissionState(
+  targetId: string,
+  playerIds: readonly string[],
+  offline: ReadonlySet<string>,
+  submittedIds: readonly string[],
+): SubmissionState {
+  const done = new Set(submittedIds);
+  const required = new Set(requiredSubmitters(targetId, playerIds, offline));
+  return {
+    required,
+    notSubmitted: playerIds.filter((id) => required.has(id) && !done.has(id)),
+    goneNotSubmitted: playerIds.filter((id) => !required.has(id) && !done.has(id)),
+    submittedRequired: [...required].filter((id) => done.has(id)).length,
+    everyone: allSubmittedOnline(targetId, playerIds, offline, submittedIds.map((player_id) => ({ player_id }))),
+    targetDone: done.has(targetId),
+  };
+}

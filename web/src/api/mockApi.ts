@@ -1,11 +1,13 @@
 import { generateRoomCode, cleanName, planReset, isNameTaken, totalScores, DUPLICATE_NAME_MESSAGE } from '../game/logic';
 import { generateResultId, parseSnapshot, type ResultSnapshot } from '../game/resultSnapshot';
-import type { Answer, Choice, Player, Room, RoomPatch, Status } from '../game/types';
+import type { Answer, Board, Choice, Player, Room, RoomPatch, Status } from '../game/types';
+import { hostAwayMs } from '../hostAway';
 import { ApiError, type CreateRoomInput, type GameApi, type RoomEvent } from './GameApi';
 
 /**
  * localStorage + BroadcastChannel 기반 테스트용 백엔드.
- * supabase/migrations/0001_init.sql 의 RLS 규칙을 코드로 흉내 낸다.
+ * supabase/migrations/0001_init.sql + 0008_phone_first.sql 의 RLS 규칙을 코드로 흉내 낸다
+ * (공개 전에는 방장도 내 답만, round_submissions, get_board, take_over_host, transfer_host).
  * 같은 출처(origin)의 탭끼리 상태를 공유하고, 사용자 id는 탭(sessionStorage)별 uuid.
  */
 const PREFIX = 'wul:mock:v2:';
@@ -50,6 +52,8 @@ const STATUSES: Status[] = ['lobby', 'intro', 'choosing', 'reveal', 'talk', 'end
 function uuid(): string {
   return crypto.randomUUID();
 }
+const randomKey = () => uuid().replace(/-/g, '');
+const REVEALED: Status[] = ['reveal', 'talk', 'ended'];
 
 type MockMsg = { code: string; ev: RoomEvent };
 
@@ -181,6 +185,8 @@ export class MockApi implements GameApi {
       q_index: 0,
       question_id: null,
       round_questions: {},
+      display_key: randomKey(), // 0008: 기본값 replace(gen_random_uuid()::text, '-', '')
+      host_seen_at: new Date().toISOString(),
     };
     this.writeRoom(room);
     this.notify(code, { kind: 'any' });
@@ -289,15 +295,18 @@ export class MockApi implements GameApi {
     this.notify(code, { kind: 'answers' });
   }
 
+  /** answers_select (0008): 내 답은 언제나 / 공개(reveal/talk/ended) 이후에는 방 멤버(방장 포함)가 전부. 공개 전에는 방장도 남의 답을 못 본다 */
+  private canSeeAnswer(room: Room, uid: string, a: Answer): boolean {
+    if (a.player_id === uid) return true;
+    return REVEALED.includes(room.status) && (this.isPlayer(room.code, uid) || room.host_id === uid);
+  }
+
   async listAnswers(code: string, key: string): Promise<Answer[]> {
     await this.wait();
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return [];
-    const host = room.host_id === uid;
-    const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
-    // answers_select: 방장 / 내 답 / 참여자는 공개 이후
-    return listRows<Answer>(rowKey('answer', code, key, '')).filter((a) => host || a.player_id === uid || revealed);
+    return listRows<Answer>(rowKey('answer', code, key, '')).filter((a) => this.canSeeAnswer(room, uid, a));
   }
 
   async listAllAnswers(code: string): Promise<Answer[]> {
@@ -305,10 +314,82 @@ export class MockApi implements GameApi {
     const uid = await this.getUserId();
     const room = this.room(code);
     if (!room) return [];
-    const host = room.host_id === uid;
-    const revealed = this.isPlayer(code, uid) && ['reveal', 'talk', 'ended'].includes(room.status);
-    // answers_select 와 같은 규칙: 방장 / 내 답 / 참여자는 공개 이후
-    return listRows<Answer>(rowKey('answer', code, '')).filter((a) => host || a.player_id === uid || revealed);
+    return listRows<Answer>(rowKey('answer', code, '')).filter((a) => this.canSeeAnswer(room, uid, a));
+  }
+
+  /** 현재 라운드에 답을 낸 (지금 방에 있는) 참여자 id: 선택지는 담지 않는다 */
+  private submittedIds(code: string, room: Room): string[] {
+    const key = `${room.target_index}-${room.q_index}`;
+    const here = new Set(this.players(code).map((p) => p.id));
+    return listRows<Answer>(rowKey('answer', code, key, '')).map((a) => a.player_id).filter((id) => here.has(id));
+  }
+
+  /** round_submissions RPC: 방 멤버 또는 방장만 */
+  async roundSubmissions(code: string): Promise<string[]> {
+    await this.wait();
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (!this.isPlayer(code, uid) && room.host_id !== uid) throw new ApiError('forbidden', '방 참여자만 볼 수 있어요');
+    return this.submittedIds(code, room);
+  }
+
+  /** get_board RPC: 로그인 없이, 코드 + display_key 가 맞을 때만. 답은 공개 이후에만 담는다 */
+  async getBoard(code: string, key: string): Promise<Board | null> {
+    await this.wait();
+    const room = this.room(code);
+    if (!room || !key || room.display_key !== key) return null;
+    const { display_key: _drop, ...rest } = room as MockRoom;
+    void _drop;
+    const { _rev: _r, ...publicRoom } = rest as MockRoom;
+    void _r;
+    return {
+      room: publicRoom as Room,
+      players: this.players(code).map((p) => ({ room_code: code, id: p.id, name: p.name, score: p.score })),
+      submitted: this.submittedIds(code, room),
+      answers: REVEALED.includes(room.status) ? listRows<Answer>(rowKey('answer', code, '')) : [],
+    };
+  }
+
+  subscribeSignals(code: string, onSignal: () => void, onStatus?: (connected: boolean) => void): () => void {
+    return this.subscribe(code, () => onSignal(), onStatus);
+  }
+
+  /** host_heartbeat RPC: 방장이 아니면 아무 일도 안 한다. 알림은 보내지 않는다 (조용한 갱신) */
+  async hostHeartbeat(code: string): Promise<void> {
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room || room.host_id !== uid) return;
+    this.writeRoom({ ...room, host_seen_at: new Date().toISOString() });
+  }
+
+  /** take_over_host RPC: 참여자만, 방장이 awayMs 넘게 안 보일 때만 */
+  async takeOverHost(code: string): Promise<Room> {
+    await this.wait();
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (!this.isPlayer(code, uid)) throw new ApiError('forbidden', '방 참여자만 진행을 맡을 수 있어요');
+    if (room.host_id === uid) return room;
+    const seen = room.host_seen_at ? Date.parse(room.host_seen_at) : 0;
+    if (Date.now() - seen <= hostAwayMs()) throw new ApiError('conflict', '방장이 아직 접속 중이에요');
+    const updated = this.writeRoom({ ...room, host_id: uid, host_seen_at: new Date().toISOString() });
+    this.notify(code, { kind: 'room', room: updated });
+    return updated;
+  }
+
+  /** transfer_host RPC: 현재 방장만, 받는 사람은 참여자여야 한다 */
+  async transferHost(code: string, playerId: string): Promise<Room> {
+    await this.wait();
+    const uid = await this.getUserId();
+    const room = this.room(code);
+    if (!room) throw new ApiError('not_found', '방을 찾을 수 없어요');
+    if (room.host_id !== uid) throw new ApiError('forbidden', '방장만 진행을 넘길 수 있어요');
+    if (!this.isPlayer(code, playerId)) throw new ApiError('invalid', '그 사람은 이 방 참여자가 아니에요');
+    if (playerId === room.host_id) return room;
+    const updated = this.writeRoom({ ...room, host_id: playerId, host_seen_at: new Date().toISOString() });
+    this.notify(code, { kind: 'room', room: updated });
+    return updated;
   }
 
   async createResult(roomCode: string, payload: ResultSnapshot): Promise<string> {
