@@ -6,9 +6,8 @@ import { ConfirmModal, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
 import { isValidRoomCode, normalizeRoomCode } from '../game/logic';
 import { PACK_IDS, loadPack } from '../game/questions';
 
-/** 방장/참여자 화면과 API 구현 청크를 미리 받아 둔다 (이미 받았으면 아무 일도 안 한다). 실패해도 조용히 */
+/** 방(폰) 화면과 API 구현 청크를 미리 받아 둔다 (이미 받았으면 아무 일도 안 한다). 실패해도 조용히 */
 function prefetchRoutes() {
-  void import('./Host').catch(() => {});
   void import('./Join').catch(() => {});
   void ensureApi().catch(() => {});
 }
@@ -73,7 +72,7 @@ export default function Home() {
     setError(null);
     try {
       const room = await (await ensureApi()).createRoom({ pack_id: PACK_IDS[0] ?? 'daily', per_target: 3, level: 2 });
-      nav(`/host/${room.code}`);
+      nav(`/j/${room.code}`); // 만든 사람도 폰 화면에서 닉네임을 정하고 같이 플레이한다
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
@@ -131,7 +130,7 @@ export default function Home() {
       </header>
 
       {resume && (
-        <button className="btn primary big" onClick={() => nav(`/host/${resume}`)} data-testid="resume-room">
+        <button className="btn primary big" onClick={() => nav(`/j/${resume}`, { state: { member: true } })} data-testid="resume-room">
           진행 중인 방 {resume}로 돌아가기
         </button>
       )}
@@ -152,15 +151,15 @@ export default function Home() {
       )}
 
       <section className="card">
-        <h2>방장이에요</h2>
-        <p className="muted">큰 화면(공용 화면)에서 방을 만들어요.</p>
+        <h2>방을 만들래요</h2>
+        <p className="muted">내 폰에서 방을 만들고 같이 플레이해요. 큰 화면은 선택이에요.</p>
         <button className="btn primary big" onClick={create} onPointerDown={prefetchRoutes} disabled={busy} data-testid="create-room">
           {creating ? '만드는 중...' : '방 만들기'}
         </button>
       </section>
 
       <section className="card">
-        <h2>참여자예요</h2>
+        <h2>초대받았어요</h2>
         <form onSubmit={(e) => void join(e)}>
           <input
             className="input big"

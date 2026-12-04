@@ -370,3 +370,68 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
 .sfx-pill.is-off { color: var(--ink-3); }
 .host-head .sfx-pill { margin-left: 8px; }
 .room-tag .sfx-pill { margin-left: auto; }
+
+/* ── 폰 우선: 모두의 폰 화면 + 방장 폰의 "진행" 바 ── */
+.room-tag { flex-wrap: wrap; row-gap: 6px; }
+.room-tag .home-btn { align-self: center; }
+.room-id { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .head-progress { align-self: center; max-width: 100%; }
+/* 방장 폰: 진행 바를 맨 아래에 고정 (문서 흐름 안의 sticky 라서 내용을 가리지 않는다) */
+.player.has-bar > .stack { flex: 1 1 auto; justify-content: center; margin: 0; }
+.host-bar {
+  position: sticky; bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); z-index: 4; margin-top: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 14px;
+  background: var(--panel); border: 3px solid var(--gold); border-radius: 18px;
+  box-shadow: 0 6px 0 var(--gold-edge), 0 -12px 24px rgba(12, 10, 28, .45);
+}
+.host-bar.is-flow { position: static; box-shadow: 0 6px 0 var(--gold-edge); margin-bottom: 6px; }
+.host-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.host-bar-label { flex-shrink: 0; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.host-bar-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pill-btn { white-space: nowrap; padding: .3em .85em; font-size: 12px; font-weight: 800; border: 0; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); cursor: pointer; font-family: inherit; box-shadow: 0 2px 0 var(--panel-edge), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.pill-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.pill-btn:disabled { opacity: .5; cursor: default; }
+.pill-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.host-bar-body { display: flex; flex-direction: column; gap: 8px; }
+.bar-main { width: 100%; min-height: 52px; font-size: 18px; }
+.bar-progress { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; }
+.bar-progress strong { font-size: 20px; color: var(--gold); }
+.bar-hint { font-size: 13px; text-align: center; }
+.host-bar .target-gone { font-size: 14px; }
+.transfer-list { display: flex; flex-direction: column; gap: 10px; }
+.tv-sheet { align-items: center; text-align: center; max-height: 92vh; overflow: auto; font-size: 16px; }
+.tv-sheet h2 { font-size: 1.3em; color: var(--gold); }
+.tv-sheet .modal-msg { font-size: 14px; font-weight: 600; }
+.tv-sheet .qr { width: min(60vw, 240px); height: min(60vw, 240px); margin-bottom: 0; }
+.tv-url { word-break: break-all; }
+.tv-sheet .modal-actions { width: 100%; }
+
+.invite-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.player .qr { width: min(62vw, 250px); height: min(62vw, 250px); margin-bottom: 0; }
+.player .code { font-size: clamp(36px, 12vw, 56px); }
+.player .join-url { font-size: 11px; }
+.chips-title { font-size: 15px; color: var(--ink-2); }
+.player .names { justify-content: center; font-size: 15px; }
+.host-mark, .me-mark { font-size: .65em; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+.host-mark { background: var(--gold); color: var(--gold-ink); }
+.me-mark { background: var(--b); color: #fff; }
+.player .settings { font-size: 14px; justify-content: center; }
+.player .btn.big.share { margin-top: 4px; }
+
+/* 폰의 공개/이야기 화면: 카드·틀린 사람·점수판을 폰 크기로 */
+.phone-reveal { gap: 12px; width: 100%; }
+.phone-reveal .ab { max-width: 100%; padding: 6px 4px 12px; gap: 12px; }
+.phone-reveal .ab-item { width: auto; aspect-ratio: auto; min-height: 0; padding: 26px 8px 14px; font-size: clamp(14px, 4vw, 18px); flex: 1 1 0; }
+.phone-reveal .ab-item .tag { font-size: clamp(30px, 9vw, 44px); }
+.phone-reveal .wrong-names { font-size: clamp(26px, 8vw, 40px); }
+.phone-reveal .all-correct { font-size: clamp(24px, 7vw, 32px); }
+.phone-reveal .side-list { font-size: 14px; }
+.phone-reveal .talk { padding: 12px 14px; }
+.phone-reveal .talk h2 { font-size: 15px; }
+.phone-reveal .bigtext { font-size: clamp(18px, 5vw, 24px); }
+.phone-reveal .scoreboard { font-size: 14px; }
+.phone-reveal.is-suspense .phone-score { visibility: hidden; }
+.phone-reveal .phone-score { font-size: 17px; }
+
+/* TV(읽기 전용 큰 화면)는 방장 화면과 같은 스타일 (.host) */
+.tv .head-progress { margin-left: 8px; }

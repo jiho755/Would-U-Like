@@ -1,32 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError, getApi } from '../api';
-import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, scoreRound } from '../game/logic';
+import { cleanName, DUPLICATE_NAME_MESSAGE, isNameTaken, normalizeRoomCode, roundKey, scoreRound } from '../game/logic';
 import { computeAwards } from '../game/awards';
 import { AwardRanking, Highlights, MyAward, ResultShare, SaveImageButton, WinnerCard } from '../EndedBoard';
-import { getQuestion } from '../game/questions';
+import { LEVEL_LABELS, PACK_IDS, getQuestion, packLabel } from '../game/questions';
 import { usePack, useQuestion, useRoomPacksReady } from '../usePacks';
 import type { Choice } from '../game/types';
-import { roundKey } from '../game/logic';
 import { useRoomData } from '../useRoomData';
-import { HomeButton } from '../ConfirmHome';
-import { shareInvite } from '../share';
+import { useHostAway, useOfflinePlayers } from '../usePresence';
+import { ConfirmModal, HomeButton, LAST_HOST_KEY, forgetRoom } from '../ConfirmHome';
+import { copyInvite, joinUrl, shareInvite } from '../share';
 import { Cue, EndFx } from '../fx';
 import { playSfx } from '../sfx';
 import { SoundToggle } from '../SoundToggle';
 import { WaitCards } from '../WaitCards';
+import { PlayerChips, Qr, QuestionCards, Scoreboard, TalkBox, WrongBoard } from '../RoundViews';
+import { HostBar } from '../HostBar';
+import { useHostControls, useHostHeartbeat } from '../useHostControls';
+import { useRevealFx } from '../useRevealFx';
+import { useResultCreation } from '../useResultCreation';
 
+/**
+ * 폰 화면: 모두가 같은 화면으로 플레이한다 (큰 화면은 선택 사항).
+ * 방을 만든 사람(room.host_id === 내 id)의 폰에는 아래에 "진행" 바(HostBar)가 더 붙는다.
+ */
 export default function Join() {
   const code = normalizeRoomCode(useParams().code ?? '');
-  const { room, players, answers, allAnswers, myId, error, loaded, refresh, refreshSoon, addLocalAnswer, removeLocalAnswer, addLocalPlayer, holdReads } = useRoomData(code);
+  const data = useRoomData(code);
+  const { room, players, answers, submitted, allAnswers, myId, error, loaded, refresh, refreshing, reload, epoch, refreshSoon, addLocalAnswer, removeLocalAnswer, addLocalPlayer, holdReads, applyRoom } = data;
   // 홈에서 코드로 들어올 때 이미 이 방의 참여자임을 알았다면, 읽기가 끝나기 전에 이름 입력을 보여주지 않는다
   const knownMember = (useLocation().state as { member?: boolean } | null)?.member === true;
   const [name, setName] = useState('');
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null);
   const [kicked, setKicked] = useState(false);
   const wasMember = useRef(false);
   const seenRoom = useRef(false); // 방을 한 번이라도 본 뒤 사라지면 "방장이 닫음"
@@ -35,18 +46,31 @@ export default function Join() {
   const [playedBefore, setPlayedBefore] = useState(false);
 
   const isMember = !!myId && players.some((p) => p.id === myId);
-  // 입장한 사람은 접속 중임을 알린다 (방장 화면의 "나감" 표시용)
+  const isHost = !!room && !!myId && room.host_id === myId;
+  const status = room?.status;
+  const key = room ? roundKey(room.target_index, room.q_index) : '';
+  const targetId = room?.target_order[room.target_index] ?? '';
+  const playerIds = players.map((p) => p.id);
+
+  // 접속 상태: 모든 멤버가 서로의 접속을 본다 (방장이 비웠는지, 나간 사람을 기다리지 않기 위해). 방장 id 도 같이 본다
+  const watchIds = useMemo(() => [...new Set([...playerIds, ...(room ? [room.host_id] : [])])], [playerIds.join(','), room?.host_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { offline, synced } = useOfflinePlayers(code, watchIds, room != null, epoch);
+  const hostAway = useHostAway(room, offline, synced);
+  // 입장한 사람(과 방장)은 접속 중임을 알린다
   useEffect(() => {
-    if (!isMember) return;
+    if (!isMember && !isHost) return;
     return getApi().trackPresence(code);
-  }, [code, isMember]);
+  }, [code, isMember, isHost]);
+  useHostHeartbeat(code, isHost);
+  useEffect(() => {
+    if (isHost) localStorage.setItem(LAST_HOST_KEY, code);
+  }, [isHost, code]);
   // 있던 내 참여 기록이 사라지면 방장이 내보낸 것 (나가기는 홈으로 이동하므로 여기 오지 않음)
   useEffect(() => {
     if (isMember) { wasMember.current = true; setKicked(false); }
     else if (wasMember.current) { wasMember.current = false; setKicked(true); }
   }, [isMember]);
 
-  const status = room?.status;
   // 방의 팩을 알면 미리 읽어 둔다 (질문이 나올 때 바로 보이게). 질문 하나만 쓰므로 팩 하나만 받는다
   usePack(room?.pack_id);
   const question = useQuestion(room?.question_id);
@@ -58,6 +82,21 @@ export default function Join() {
   useEffect(() => {
     if (isMember && status && status !== 'lobby') setPlayedBefore(true);
   }, [isMember, status]);
+  useResultCreation(code, isHost ? room : null, applyRoom);
+
+  const target = players.find((p) => p.id === targetId);
+  const me = players.find((p) => p.id === myId);
+  const isTarget = !!me && target?.id === me.id;
+  const result = scoreRound(targetId, playerIds, answers);
+  const allCorrect = result.wrong.length === 0 && result.correct.length > 0;
+
+  // 공개 서스펜스: 방장 폰·TV 는 드럼롤+공개음+색종이, 다른 폰은 짧은 흔들림만
+  const sfxRole = isHost ? 'host' : 'player';
+  const fx = useRevealFx({ status, roundKey: key, role: sfxRole, allCorrect, players });
+  const controls = useHostControls({
+    code, room, players, submitted, offline, synced, data, onRevealStart: fx.start, onRevealUndo: fx.cancel,
+  });
+  const { actionError, setActionError } = controls;
 
   // 공개 단계에 들어온 뒤 2초가 지나면 (답이 적어도) 있는 그대로 보여준다
   const [revealSettled, setRevealSettled] = useState(false);
@@ -69,12 +108,17 @@ export default function Join() {
     return () => clearTimeout(t);
   }, [revealed, room?.target_index, room?.q_index]);
 
+  const roomClosed = room === null && seenRoom.current;
+  useEffect(() => {
+    if (roomClosed && !controls.closingByMe.current) forgetRoom(code);
+  }, [roomClosed, code]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const submitting = useRef(false); // 제출 연타 방지 (서버 응답이 올 때까지)
 
   if (room === undefined) {
     return <main className="page player"><p className="muted">{error ?? '불러오는 중...'}</p></main>;
   }
-  if (room === null && seenRoom.current) {
+  if (room === null && seenRoom.current && !controls.closingByMe.current) {
     return (
       <main className="page player" data-testid="room-closed">
         <h1>방장이 방을 닫았어요</h1>
@@ -93,11 +137,9 @@ export default function Join() {
     );
   }
 
-  const me = players.find((p) => p.id === myId);
-  const target = players.find((p) => p.id === room.target_order[room.target_index]);
-  const isTarget = !!me && target?.id === me.id;
-  const key = roundKey(room.target_index, room.q_index);
   const myAnswer = answers.find((a) => a.player_id === myId && a.round_key === key);
+  const nameOf = (id: string) => players.find((p) => p.id === id)?.name ?? '(나간 사람)';
+  const targetGone = !!target && offline.has(target.id);
 
   const join = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +177,8 @@ export default function Join() {
     void (async () => {
       let needRead = false;
       try {
+        // 방장 폰이면 방금 누른 "질문 보기"가 서버에 닿은 뒤에 보낸다 (아니면 아직 choosing 이 아니라고 거절된다). 화면은 이미 낙관적으로 바뀌었다.
+        await controls.flush();
         await getApi().submitAnswer(code, roundK, choice);
       } catch (e) {
         if (e instanceof ApiError && e.code === 'conflict') needRead = true; // 이미 제출 → 서버 기준으로 다시 읽기
@@ -157,6 +201,16 @@ export default function Join() {
   const localTaken = isNameTaken(name, players, myId) ? DUPLICATE_NAME_MESSAGE : null;
   const hint = nameError ?? localTaken;
 
+  const flashCopied = () => { setCopied(true); setTimeout(() => setCopied(false), 2000); };
+  const invite = () =>
+    void shareInvite(code).then((r) => {
+      if (r === 'copied') { setInviteMsg('링크를 복사했어요. 단톡방에 붙여넣어 주세요!'); flashCopied(); }
+      else setInviteMsg(r === 'failed' ? '공유하지 못했어요. 주소를 길게 눌러 복사해 주세요' : null);
+    });
+  const copyLink = async () => {
+    if (await copyInvite(code)) { setInviteMsg(null); flashCopied(); } else setInviteMsg('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요');
+  };
+
   let body: React.ReactNode;
 
   if (!me && knownMember && !loaded) {
@@ -171,6 +225,7 @@ export default function Join() {
           </div>
         )}
         {!kicked && <h1>이름을 알려주세요</h1>}
+        {!kicked && isHost && <p className="muted" data-testid="host-name-hint">방장도 같이 플레이해요. 이름을 정하면 초대 QR이 나와요.</p>}
         <input
           className="input big"
           placeholder="이름 (10자 이내)"
@@ -193,10 +248,23 @@ export default function Join() {
       </div>
     );
   } else if (room.status === 'lobby') {
+    const url = joinUrl(code);
     body = (
-      <div className="stack center" data-testid="player-lobby">
-        <WaitCards />
-        {playedBefore ? (
+      <div className={`stack center${isHost ? ' host-lobby' : ''}`} data-testid="player-lobby">
+        {isHost ? (
+          <section className="invite-panel">
+            <Qr url={url} />
+            <p className="code" data-testid="room-code">{code}</p>
+            <div className="share-row">
+              <button className="btn primary" onClick={invite} data-testid="share-link">링크 공유하기</button>
+              <button className="btn" onClick={() => void copyLink()} data-testid="copy-link">링크 복사</button>
+            </div>
+            {copied && <p className="ok" role="status" data-testid="copied-msg">복사됐어요!</p>}
+            {inviteMsg && !copied && <p className="error" role="alert">{inviteMsg}</p>}
+            <p className="muted small join-url" data-testid="join-url">{url}</p>
+          </section>
+        ) : <WaitCards />}
+        {playedBefore && !isHost ? (
           <>
             <h1 data-testid="next-round-wait">다음 판을 기다리는 중</h1>
             <p className="lead">{me.name}님, 방장이 시작할 때까지 기다려 주세요.</p>
@@ -204,20 +272,42 @@ export default function Join() {
         ) : (
           <>
             <h1>{me.name}님, 입장했어요</h1>
-            <p className="lead">방장이 시작할 때까지 기다려 주세요.</p>
+            <p className="lead">{isHost ? '친구들이 들어오면 아래 "시작하기"를 눌러요.' : '방장이 시작할 때까지 기다려 주세요.'}</p>
           </>
         )}
-        {players.length > 1 && <p className="muted">지금 {players.length}명</p>}
-        <button
-          className="btn big"
-          onClick={() => void shareInvite(code).then((r) => {
-            setInviteMsg(r === 'copied' ? '링크를 복사했어요. 단톡방에 붙여넣어 주세요!' : r === 'failed' ? '공유하지 못했어요' : null);
-          })}
-          data-testid="invite-btn"
-        >
-          친구 초대하기
-        </button>
-        {inviteMsg && <p className="muted" role="status" data-testid="invite-msg">{inviteMsg}</p>}
+        <h2 className="chips-title">참여자 {players.length}명</h2>
+        <PlayerChips
+          players={players} offline={offline} hostId={room.host_id} myId={myId}
+          onKick={isHost ? (p) => setKickTarget(p) : undefined}
+          emptyText="QR을 찍거나 코드를 입력해 입장해 주세요"
+        />
+        {isHost ? (
+          <div className="settings">
+            <label>
+              팩
+              <select value={room.pack_id} onChange={(e) => void controls.update({ pack_id: e.target.value })} data-testid="pack-select">
+                {PACK_IDS.map((id) => <option key={id} value={id}>{packLabel(id)}</option>)}
+              </select>
+            </label>
+            <label>
+              수위
+              <select value={room.level} onChange={(e) => void controls.update({ level: Number(e.target.value) })} data-testid="level-select">
+                {[1, 2, 3].map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
+              </select>
+            </label>
+            <label>
+              대상자당 질문
+              <select value={room.per_target} onChange={(e) => void controls.update({ per_target: Number(e.target.value) })} data-testid="per-target-select">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}개</option>)}
+              </select>
+            </label>
+          </div>
+        ) : (
+          <>
+            <button className="btn big" onClick={invite} data-testid="invite-btn">친구 초대하기</button>
+            {inviteMsg && <p className="muted" role="status" data-testid="invite-msg">{inviteMsg}</p>}
+          </>
+        )}
       </div>
     );
   } else if (room.status === 'intro') {
@@ -225,12 +315,14 @@ export default function Join() {
       <div className="stack center">
         <WaitCards />
         {isTarget && <Cue trigger={`target-${room.target_index}`} vibrate="target" role="player" />}
+        <Cue trigger={`intro-${room.target_index}`} sfx="deal" role={sfxRole} />
         <p className="muted">이번 주인공은</p>
-        <h1 className="huge pop-bounce" key={room.target_index}>{isTarget ? '바로 나!' : target?.name}</h1>
+        <h1 className="huge pop-bounce" key={room.target_index} data-testid="intro-heading">{isTarget ? '바로 나!' : target?.name}</h1>
         <p className="lead">{isTarget ? '곧 질문이 나와요. 이 순간만은 솔직해지기!' : '잠시 후 질문이 나와요'}</p>
       </div>
     );
   } else if (room.status === 'choosing') {
+    const submittedCount = <p className="muted" data-testid="submit-count">제출 {controls.sub.submittedRequired}/{controls.sub.required.size}</p>;
     if (!question) {
       body = <p className="muted">질문을 불러오는 중...</p>;
     } else if (myAnswer) {
@@ -238,13 +330,15 @@ export default function Join() {
         <div className="stack center" data-testid="submitted">
           <WaitCards />
           <h1>제출 완료!</h1>
-          <p className="lead">공용 화면을 봐주세요</p>
+          <p className="lead">{isHost ? '다 모이면 아래 "공개하기"를 눌러요' : '다른 사람들을 기다리는 중이에요'}</p>
+          {!isHost && submittedCount}
           <p className="muted">내가 고른 것: {myAnswer.choice === 'A' ? question.a : question.b}</p>
         </div>
       );
     } else {
       body = (
         <div className="stack">
+          <Cue trigger={`deal-${key}`} sfx="deal" role={sfxRole} />
           <p className="lead center">{isTarget ? '이 순간만은 솔직해지기!' : `${target?.name}는 뭘 골랐을까?`}</p>
           <div className="choice-row">
             <button className="btn choice a" onPointerDown={tapDown} onClick={(e) => { if (e.detail === 0) playSfx('tap', 'player'); submit('A'); }} data-testid="choice-A">
@@ -254,61 +348,100 @@ export default function Join() {
               <span className="tag">B</span>{question.b}
             </button>
           </div>
+          {!isHost && submittedCount}
         </div>
       );
     }
   } else if (room.status === 'reveal' || room.status === 'talk') {
-    const result = scoreRound(target?.id ?? '', players.map((p) => p.id), answers);
+    const talk = room.status === 'talk';
     const mine = answers.find((a) => a.player_id === myId);
-    let verdict: React.ReactNode;
     // 공개 신호가 먼저 도착하고 전체 답은 곧 이어 읽힌다: 대상자 답이 들어오기 전엔 판정하지 않는다
-    if (!revealSettled && answers.length <= 1) verdict = <h1 className="muted" data-testid="verdict-loading">결과 확인 중...</h1>;
+    const loading = !revealSettled && answers.length <= 1;
+    let verdict: React.ReactNode;
+    if (fx.suspended) verdict = <h1 className="muted" data-testid="verdict-suspense">두구두구…</h1>;
+    else if (loading) verdict = <h1 className="muted" data-testid="verdict-loading">결과 확인 중...</h1>;
     else if (isTarget) verdict = <h1>{result.correct.length}명이 맞혔어요</h1>;
     else if (!mine) verdict = <h1>이번엔 못 냈어요</h1>;
     else if (result.correct.includes(myId!)) verdict = <h1 className="ok" data-testid="verdict">맞았어요!</h1>;
     else verdict = <h1 className="bad" data-testid="verdict">틀렸어요</h1>;
-    const cue = !isTarget && mine && (revealSettled || answers.length > 1) ? (result.correct.includes(myId!) ? 'correct' : 'wrong') : null;
+    const cue = !fx.suspended && !isTarget && mine && !loading ? (result.correct.includes(myId!) ? 'correct' : 'wrong') : null;
     body = (
-      <div className="stack center">
+      <div className={`stack center reveal-col phone-reveal${talk ? ' is-talk' : ''}${fx.suspended ? ' is-suspense' : ''}`}>
         {cue && <Cue trigger={`${key}-${cue}`} sfx={cue} vibrate={cue} role="player" />}
         {verdict}
-        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점</p>
-        <p className="muted">{room.status === 'talk' ? '이야기 타임! 공용 화면을 봐주세요' : '공용 화면을 봐주세요'}</p>
+        <p className="lead phone-score">내 점수 <strong data-testid="my-score">{me.score}</strong>점</p>
+        <p className="muted">{target?.name}의 선택</p>
+        {question && <QuestionCards question={question} choice={result.targetChoice} suspense={fx.suspended} />}
+        {loading && !fx.suspended ? null : <WrongBoard result={result} nameOf={nameOf} />}
+        {talk && question && <TalkBox targetName={target?.name} question={question} />}
+        <Scoreboard players={players} from={fx.scoreBefore} animate={!fx.suspended} />
       </div>
     );
   } else {
-    const mine = awards?.players.find((p) => p.playerId === me.id);
+    const mineAward = awards?.players.find((p) => p.playerId === me.id);
     body = (
       <div className="stack center ended">
         <h1>게임 끝!</h1>
         {awards && <EndFx celebrate={awards.winnerIds.includes(me.id)} role="player" />}
-        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점{mine ? ` (${mine.rank}등)` : ''}</p>
-        {mine && <MyAward me={mine} />}
+        <p className="lead">내 점수 <strong data-testid="my-score">{me.score}</strong>점{mineAward ? ` (${mineAward.rank}등)` : ''}</p>
+        {mineAward && <MyAward me={mineAward} />}
         {awards && <WinnerCard awards={awards} />}
         {awards && <AwardRanking awards={awards} meId={me.id} />}
         {awards && <Highlights awards={awards} />}
         {awards && <ResultShare awards={awards} resultId={room.result_id} />}
         {awards && <SaveImageButton awards={awards} date={new Date()} />}
-        <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>
+        {!isHost && <p className="muted" data-testid="wait-again">방장이 한 판 더를 누르면 자동으로 이어져요</p>}
       </div>
     );
   }
 
+  const inGame = room.status !== 'lobby' && room.status !== 'ended';
   return (
-    <main className="page player" data-testid="player-page">
+    <main className={`page player${isHost && me ? ' has-bar' : ''}`} data-testid="player-page" onClickCapture={fx.skip}>
       <header className="room-tag">
         <HomeButton
-          label="나가기"
-          confirm={!!me && room.status !== 'lobby' && room.status !== 'ended'}
-          message="홈으로 가도 참여 기록은 그대로 남아요. 같은 링크로 다시 들어오면 이어서 할 수 있어요."
-          testId="leave-btn"
-          beforeLeave={me && room.status === 'lobby' ? () => getApi().removePlayer(code, me.id) : undefined}
+          label={isHost ? '홈' : '나가기'}
+          confirm={!!me && inGame}
+          message={isHost ? '홈으로 가도 방은 그대로 남아요. 홈에서 다시 돌아올 수 있어요.' : '홈으로 가도 참여 기록은 그대로 남아요. 같은 링크로 다시 들어오면 이어서 할 수 있어요.'}
+          testId={isHost ? 'home-btn' : 'leave-btn'}
+          beforeLeave={!isHost && me && room.status === 'lobby' ? () => getApi().removePlayer(code, me.id) : undefined}
         />
-        <span>방 {code}{me ? ` · ${me.name}` : ''}</span>
+        <button type="button" className="home-btn" disabled={refreshing} onClick={() => void reload()} data-testid="refresh-btn">
+          {refreshing ? '읽는 중...' : '새로고침'}
+        </button>
+        <span className="room-id">방 {code}{me ? ` · ${me.name}` : ''}</span>
         <SoundToggle role="player" />
       </header>
+      {inGame && (
+        <p className="head-progress" data-testid="head-progress">
+          질문 {room.q_index + 1}/{room.per_target} · 주인공 {room.target_index + 1}/{room.target_order.length}
+        </p>
+      )}
+      {hostAway && !isHost && !!me && (
+        <div className="target-gone" data-testid="host-away">
+          <span>방장이 자리를 비웠어요</span>
+          <button className="btn" disabled={controls.busy} onClick={() => void controls.takeOver()} data-testid="take-over">진행 맡기</button>
+        </div>
+      )}
       {body}
       {(actionError || error) && <p className="error" role="alert">{actionError ?? error}</p>}
+      {isHost && me && (
+        <HostBar code={code} room={room} players={players} offline={offline} controls={controls} targetGone={targetGone} target={target} />
+      )}
+      {kickTarget && (
+        <ConfirmModal
+          message={`${kickTarget.name}님을 내보낼까요? 내보내도 같은 코드로 다시 들어올 수 있어요.`}
+          confirmLabel="내보내기"
+          danger
+          onConfirm={() => {
+            const k = kickTarget;
+            setKickTarget(null);
+            void controls.kick(k.id);
+          }}
+          onCancel={() => setKickTarget(null)}
+          testIds={{ modal: 'kick-modal', confirm: 'kick-confirm', cancel: 'kick-cancel' }}
+        />
+      )}
     </main>
   );
 }
