@@ -304,6 +304,7 @@ export const ko = {
   'guide.introTitle': '한 줄 소개',
   'guide.introText': '친구 한 명이 밸런스게임 질문에 솔직하게 고르면, 나머지는 그 친구가 뭘 골랐을지 맞히는 게임이에요. "너 마음, 내가 제일 잘 알지!"',
   'guide.privacy': '개인정보처리방침',
+  'guide.terms': '이용약관',
   'guide.s0.title': '준비물',
   'guide.s0.i0': '참여자 각자의 폰 (앱 설치 없이 링크로 들어와요)',
   'guide.s0.i1': '큰 화면은 선택이에요. 태블릿·TV·노트북이 있으면 "TV로 보기"로 같이 띄울 수 있어요.',

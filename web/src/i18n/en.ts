@@ -306,6 +306,7 @@ export const en: Record<keyof typeof ko, string> = {
   'guide.introTitle': 'In one line',
   'guide.introText': 'One friend answers a balance-game question honestly, and everyone else guesses what they picked. "I know you better than anyone!"',
   'guide.privacy': 'Privacy policy (Korean)',
+  'guide.terms': 'Terms of service (Korean)',
   'guide.s0.title': 'What you need',
   'guide.s0.i0': "Everyone's own phone (no app to install, just open the link)",
   'guide.s0.i1': 'A big screen is optional. If you have a tablet, TV or laptop, use "Show on TV" to put it up too.',

@@ -48,6 +48,8 @@ export default function Guide() {
 
       <footer className="guide-foot">
         <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-testid="privacy-link">{t('guide.privacy')}</a>
+        <span aria-hidden="true"> · </span>
+        <a href="./terms.html" target="_blank" rel="noopener noreferrer" data-testid="terms-link">{t('guide.terms')}</a>
       </footer>
     </main>
   );
