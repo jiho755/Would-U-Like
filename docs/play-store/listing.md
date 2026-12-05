@@ -32,12 +32,16 @@
 ■ 이런 점이 좋아요
 • 폰만 있으면 OK - 보드게임도, 준비물도 필요 없어요.
 • 링크로 바로 참여 - 친구들은 앱 설치 없이 브라우저로 들어올 수 있어요.
-• 6개 테마 팩 - 일상, 친구, 직장, 가족, 교회, 연인
+• 일상팩 무료 - 설치하자마자 바로 즐길 수 있어요.
+• 테마 팩 5종 (인앱 구매) - 친구, 직장, 가족, 교회, 연인. 팩마다 120개 안팎의 질문, 한 번 사면 계속 써요.
+• 전체 팩 묶음 - 5개 팩을 한 번에, 따로 사는 것보다 저렴하게
+• 방장이 연 팩은 같은 방 친구들 모두 함께 즐겨요. (친구들은 살 필요 없어요)
 • 순한맛 · 중간맛 · 매운맛 - 모임 분위기에 맞춰 수위를 골라요. (과하지 않은 딜레마 위주, 선정적인 내용 없음)
 • 누가 틀렸을까? - 공개 순간 틀린 사람 이름이 짠! 정답자는 점수 획득
 • 결과 공유 - 우승자와 "모두를 속인 순간" 하이라이트를 링크·이미지로 공유
 • TV로 보기 - 태블릿, TV, 노트북에 크게 띄워 다 같이 볼 수 있어요. (선택)
 • 진행 넘기기 - 만든 사람이 먼저 가야 해도 다른 사람이 이어서 진행해요.
+• 한국어 / English - 홈 화면에서 언어를 바꿀 수 있어요.
 
 ■ 이럴 때 추천해요
 • 친구 모임, 회식 2차, MT·워크숍 아이스브레이킹
@@ -46,8 +50,43 @@
 
 ■ 개인정보
 회원가입이 없어요. 닉네임만 입력하면 되고, 방은 24시간 뒤 자동으로 사라져요. 광고와 추적 도구도 없어요.
+구매한 팩은 앱을 다시 설치해도 같은 Google 계정이면 "구매 복원"으로 돌아와요.
 
 친구들과 모이는 자리에서 지금 한 판 해 보세요. 니픽내픽!
+```
+
+## 영어 등록정보 (번역 추가 → English (United States))
+- 앱 이름 (30자): `Nipick Naepick: Balance Game` (28자)
+- 간단한 설명 (80자): `Guess your friend's pick! A party balance game you play with just your phones.` (78자)
+- 자세한 설명:
+```
+"I know you better than anyone!"
+
+Nipick Naepick is a party balance game you can start in seconds.
+One player (the picker) secretly chooses A or B. Everyone else guesses what they picked. The moment the wrong guesses are revealed, the laughs begin!
+
+■ How to play
+1. One person creates a room (and plays too!).
+2. Friends join with a link or QR code.
+3. Take turns being the picker and choose A or B.
+4. Everyone else guesses the picker's choice.
+5. At the end, see who knows everyone best.
+
+■ Why you'll love it
+• Just phones - no cards, no setup.
+• Join by link - friends can play in the browser without installing.
+• Everyday pack free - start playing right away.
+• 5 theme packs (in-app purchase) - Friends, Work, Family, Church, Couples. About 120 questions each. Buy once, keep forever.
+• All Packs Bundle - all 5 packs for less.
+• A pack opened by the host works for everyone in the room. Friends don't need to buy it.
+• Mild, Medium or Spicy - pick the level that fits your group. No explicit content.
+• Share results - winner and highlights as a link or image.
+• Big-screen view - show it on a TV, tablet or laptop (optional).
+• Korean / English - switch on the home screen.
+
+■ Privacy
+No sign-up. Just a nickname. Rooms disappear after 24 hours. No ads, no trackers.
+Bought packs come back with "Restore purchases" on the same Google account.
 ```
 
 ## 카테고리
