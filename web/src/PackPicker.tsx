@@ -188,6 +188,9 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
               <>
                 <h2 className="pack-title">{view.pack ? t('pack.confirmTitle', { name: confirmName }) : t('pack.confirmBundleTitle')}</h2>
                 <p className="pack-confirm-desc">{view.pack ? t('pack.confirmDesc') : t('pack.confirmBundleDesc')}</p>
+                <p className="pack-refund-note" data-testid="pack-refund-note">
+                  {t('pack.refundNote')} <a href="./terms.html" target="_blank" rel="noopener noreferrer">{t('pack.refundTerms')}</a>
+                </p>
                 {msgEl}
                 <div className="modal-actions">
                   <button type="button" className="btn" onClick={() => { setMsg(null); setView({ kind: 'list' }); }} disabled={busy} data-testid="pack-back">{t('pack.back')}</button>

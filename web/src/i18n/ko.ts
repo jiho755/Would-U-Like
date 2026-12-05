@@ -370,6 +370,8 @@ export const ko = {
   'pack.confirmDesc': '한 번 사면 계속 쓸 수 있어요. 열어 둔 팩은 방장이 바뀌어도 이 방에서 계속 쓸 수 있어요.',
   'pack.confirmBundleTitle': '전체 팩 열기',
   'pack.confirmBundleDesc': '친구·직장·가족·교회·연인 5개 팩이 모두 열려요. 한 번 사면 계속 쓸 수 있어요.',
+  'pack.refundNote': '디지털 콘텐츠라 구매하면 바로 열려서 청약철회가 제한될 수 있어요. 환불은 Google Play 환불 정책을 따라요.',
+  'pack.refundTerms': '이용약관',
   'pack.buy': '{price}에 구매',
   'pack.fullPrice': '정가 {price}',
   'pack.buying': '결제 중...',

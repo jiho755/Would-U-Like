@@ -372,6 +372,8 @@ export const en: Record<keyof typeof ko, string> = {
   'pack.confirmDesc': 'Buy once and keep it. A pack you unlock stays usable in this room even if the host changes.',
   'pack.confirmBundleTitle': 'Unlock all packs',
   'pack.confirmBundleDesc': 'Unlocks all 5 packs: Friends, Work, Family, Church and Couples. Buy once and keep them.',
+  'pack.refundNote': 'This is digital content that unlocks right after purchase, so cancellation may be limited. Refunds follow the Google Play refund policy.',
+  'pack.refundTerms': 'Terms',
   'pack.buy': 'Buy for {price}',
   'pack.fullPrice': 'Regular price {price}',
   'pack.buying': 'Paying...',
