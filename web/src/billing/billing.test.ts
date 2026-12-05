@@ -77,6 +77,21 @@ describe('mock billing', () => {
   });
 });
 
+describe('mock billing 할인', () => {
+  it('mockDiscount=1 이면 pack_all 에만 정가가 붙고, 가격 캐시로 이어진다', async () => {
+    const b = await import('./billing');
+    const m = b.createMockBilling('?mockDiscount=1');
+    const p = await m.getProducts(['pack_all', 'pack_friends']);
+    expect(p[0]).toMatchObject({ id: 'pack_all', price: '₩3,900', fullPrice: '₩5,000' });
+    expect(p[1].fullPrice).toBeUndefined();
+    expect((await b.createMockBilling('').getProducts(['pack_all']))[0].fullPrice).toBeUndefined();
+    b._setBilling(m);
+    const info = await b.loadPriceInfo();
+    expect(info.prices.pack_all).toBe('₩3,900');
+    expect(info.fullPrices).toEqual({ pack_all: '₩5,000' });
+  });
+});
+
 describe('buyProduct (결제 → 서버 확인 → 보유 팩)', () => {
   it('단일 팩: 구매 전에는 유료 팩 방을 못 만들고, 구매하면 열린다', async () => {
     const { b } = await mockBilling();

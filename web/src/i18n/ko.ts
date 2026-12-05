@@ -370,6 +370,7 @@ export const ko = {
   'pack.confirmBundleTitle': '전체 팩 열기',
   'pack.confirmBundleDesc': '친구·직장·가족·교회·연인 5개 팩이 모두 열려요. 한 번 사면 계속 쓸 수 있어요.',
   'pack.buy': '{price}에 구매',
+  'pack.fullPrice': '정가 {price}',
   'pack.buying': '결제 중...',
   'pack.verifying': '구매를 확인하는 중...',
   'pack.pending': '결제가 아직 승인 대기 중이에요. 승인되면 "구매 복원"을 눌러 주세요',

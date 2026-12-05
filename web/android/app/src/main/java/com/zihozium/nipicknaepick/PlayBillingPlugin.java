@@ -29,7 +29,8 @@ import java.util.List;
 
 /**
  * Google Play 결제 (일회성 상품 INAPP). 설계: docs/billing-design.md §4
- * - getProducts({ids}) → {products:[{id,title,price,priceMicros,currency}]}
+ * - getProducts({ids}) → {products:[{id,title,price,priceMicros,currency,fullPrice?,fullPriceMicros?,offerToken?}]}
+ *   (할인 제안이 있으면 가장 싼 제안의 가격이 price, 정가가 fullPrice. 구매도 그 제안 토큰으로 띄운다)
  * - purchase({productId}) → {status:'purchased'|'pending'|'cancelled'|'error', purchaseToken?, orderId?, message?}
  * - getPurchases() → {purchases:[{productId,purchaseToken,state,acknowledged}]}
  * consume / acknowledge 는 하지 않는다: 서버(verify-purchase)가 구매를 확인한 뒤 acknowledge 한다.
@@ -152,6 +153,46 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
         });
     }
 
+    /** 고른 제안 (offerToken 은 null 일 수 있다) + 정가(목록의 최고가) */
+    private static final class ChosenOffer {
+        final String token;
+        final String formattedPrice;
+        final long priceMicros;
+        final String currency;
+        final String fullFormattedPrice;
+        final long fullPriceMicros;
+        ChosenOffer(String token, String formattedPrice, long priceMicros, String currency, String fullFormattedPrice, long fullPriceMicros) {
+            this.token = token;
+            this.formattedPrice = formattedPrice;
+            this.priceMicros = priceMicros;
+            this.currency = currency;
+            this.fullFormattedPrice = fullFormattedPrice;
+            this.fullPriceMicros = fullPriceMicros;
+        }
+    }
+
+    /**
+     * 일회성 상품의 제안 고르기: 받을 수 있는 제안(할인 포함) 중 가장 싼 것. 정가 = 목록의 최고가.
+     * 목록이 없거나 비면 기본 구매 옵션(getOneTimePurchaseOfferDetails)으로, 토큰 없이. 둘 다 없으면 null.
+     */
+    private static ChosenOffer pickOffer(ProductDetails details) {
+        List<ProductDetails.OneTimePurchaseOfferDetails> offers = details.getOneTimePurchaseOfferDetailsList();
+        if (offers == null || offers.isEmpty()) {
+            ProductDetails.OneTimePurchaseOfferDetails base = details.getOneTimePurchaseOfferDetails();
+            if (base == null) return null;
+            return new ChosenOffer(null, base.getFormattedPrice(), base.getPriceAmountMicros(), base.getPriceCurrencyCode(),
+                base.getFormattedPrice(), base.getPriceAmountMicros());
+        }
+        ProductDetails.OneTimePurchaseOfferDetails lowest = offers.get(0);
+        ProductDetails.OneTimePurchaseOfferDetails highest = offers.get(0);
+        for (ProductDetails.OneTimePurchaseOfferDetails o : offers) {
+            if (o.getPriceAmountMicros() < lowest.getPriceAmountMicros()) lowest = o;
+            if (o.getPriceAmountMicros() > highest.getPriceAmountMicros()) highest = o;
+        }
+        return new ChosenOffer(lowest.getOfferToken(), lowest.getFormattedPrice(), lowest.getPriceAmountMicros(), lowest.getPriceCurrencyCode(),
+            highest.getFormattedPrice(), highest.getPriceAmountMicros());
+    }
+
     @PluginMethod
     public void getProducts(final PluginCall call) {
         final List<String> ids = new ArrayList<>();
@@ -175,14 +216,19 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                 if (error != null) { call.reject(error); return; }
                 JSArray products = new JSArray();
                 for (ProductDetails d : list) {
-                    ProductDetails.OneTimePurchaseOfferDetails offer = d.getOneTimePurchaseOfferDetails();
+                    ChosenOffer offer = pickOffer(d);
                     if (offer == null) continue;
                     JSObject o = new JSObject();
                     o.put("id", d.getProductId());
                     o.put("title", d.getTitle());
-                    o.put("price", offer.getFormattedPrice());
-                    o.put("priceMicros", offer.getPriceAmountMicros());
-                    o.put("currency", offer.getPriceCurrencyCode());
+                    o.put("price", offer.formattedPrice);
+                    o.put("priceMicros", offer.priceMicros);
+                    o.put("currency", offer.currency);
+                    if (offer.fullPriceMicros > offer.priceMicros) {
+                        o.put("fullPrice", offer.fullFormattedPrice);
+                        o.put("fullPriceMicros", offer.fullPriceMicros);
+                    }
+                    if (offer.token != null) o.put("offerToken", offer.token);
                     products.put(o);
                 }
                 JSObject out = new JSObject();
@@ -247,7 +293,10 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
                     Activity activity = getActivity();
                     if (activity == null) { resolveStatus(call, "error", "no activity", null); return; }
                     List<BillingFlowParams.ProductDetailsParams> pdp = new ArrayList<>();
-                    pdp.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details).build());
+                    BillingFlowParams.ProductDetailsParams.Builder pdpBuilder = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details);
+                    ChosenOffer offer = pickOffer(details);
+                    if (offer != null && offer.token != null) pdpBuilder.setOfferToken(offer.token);
+                    pdp.add(pdpBuilder.build());
                     BillingFlowParams flow = BillingFlowParams.newBuilder().setProductDetailsParamsList(pdp).build();
                     pendingCall = call;
                     pendingProductId = productId;

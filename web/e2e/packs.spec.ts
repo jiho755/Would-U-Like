@@ -94,6 +94,18 @@ test('mockBilling: 전체 팩 묶음을 사면 모든 팩이 보유로 바뀌고
   await expect(host.getByTestId('pack-btn')).toContainText('연인');
 });
 
+test('mockDiscount: 묶음 행과 구매 확인에 정가가 취소선으로 같이 보인다', async ({ context }) => {
+  const { host } = await createRoomAsHost(context, '가나', `${BILLING}&mockDiscount=1`);
+  await openSheet(host);
+  await expect(host.getByTestId('pack-bundle')).toContainText('₩3,900');
+  await expect(host.getByTestId('pack-bundle-full')).toHaveText('₩5,000');
+  await expect(host.getByTestId('pack-bundle-full')).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(host.getByTestId('pack-opt-friends').locator('s')).toHaveCount(0);
+  await host.getByTestId('pack-bundle').click();
+  await expect(host.getByTestId('pack-buy')).toContainText('₩3,900에 구매');
+  await expect(host.getByTestId('pack-buy-full')).toHaveText('₩5,000');
+});
+
 test('결제 대기/취소/서버 설정 전 안내, 복원할 내역 없음', async ({ context }) => {
   const pending = await createRoomAsHost(context, '가나', `${BILLING}&mockBillingMode=pending`);
   await buyPack(pending.host, 'work');

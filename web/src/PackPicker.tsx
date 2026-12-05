@@ -3,7 +3,7 @@ import { useT } from './i18n';
 import { packLabel } from './game/questions';
 import type { Room } from './game/types';
 import { ALL_PACKS, BUNDLE_PRODUCT, PLAY_URL, FALLBACK_PRICES, isFreePack, ownsAllPaid, productOf } from './billing/catalog';
-import { buyProduct, getBilling, loadPrices, restorePurchases, type BuyOutcome } from './billing/billing';
+import { buyProduct, getBilling, loadPriceInfo, restorePurchases, type BuyOutcome } from './billing/billing';
 import { refreshOwnedPacks, useOwnedPacks } from './billing/useOwnedPacks';
 
 type PackState = 'free' | 'opened' | 'owned' | 'locked';
@@ -22,6 +22,7 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: 'list' });
   const [prices, setPrices] = useState<Record<string, string>>(FALLBACK_PRICES);
+  const [fullPrices, setFullPrices] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<null | 'paying' | 'verifying' | 'restoring'>(null);
   const [notice, setNotice] = useState(false); // 웹: 앱 안내
   const [msg, setMsg] = useState<Msg | null>(null);
@@ -30,12 +31,13 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
   const stateOf = (id: string): PackState =>
     isFreePack(id) ? 'free' : unlocked.includes(id) ? 'opened' : owned.includes(id) ? 'owned' : 'locked';
   const priceOf = (product: string) => prices[product] ?? FALLBACK_PRICES[product] ?? '';
+  const fullPriceOf = (product: string) => fullPrices[product] ?? '';
   const busy = stage !== null;
 
   useEffect(() => {
     if (!open) return;
     void refreshOwnedPacks(); // 열 때마다 최신 보유 팩 (다른 기기에서 산 것 등)
-    if (billing.kind !== 'none') void loadPrices().then(setPrices);
+    if (billing.kind !== 'none') void loadPriceInfo().then((i) => { setPrices(i.prices); setFullPrices(i.fullPrices); });
   }, [open, billing.kind]);
 
   const openSheet = () => { setView({ kind: 'list' }); setNotice(false); setMsg(null); setOpen(true); };
@@ -146,7 +148,12 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
                         >
                           <span className="pack-row-name">{selected ? '✓ ' : ''}{packLabel(id)}</span>
                           <span className={`pack-row-state ${st}`}>
-                            {st === 'free' ? t('pack.free') : st === 'opened' ? t('pack.opened') : st === 'owned' ? t('pack.owned') : priceOf(productOf(id)!)}
+                            {st === 'free' ? t('pack.free') : st === 'opened' ? t('pack.opened') : st === 'owned' ? t('pack.owned') : (
+                              <>
+                                {priceOf(productOf(id)!)}
+                                {fullPriceOf(productOf(id)!) && <> <s className="pack-full-price" data-testid={`pack-full-${id}`} aria-label={t('pack.fullPrice', { price: fullPriceOf(productOf(id)!) })}>{fullPriceOf(productOf(id)!)}</s></>}
+                              </>
+                            )}
                           </span>
                         </button>
                       </li>
@@ -157,7 +164,10 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
                   <button type="button" className="pack-row pack-bundle" onClick={bundle} disabled={busy} data-testid="pack-bundle">
                     <span className="pack-row-text">
                       <span className="pack-row-name">{t('pack.bundleTitle')}</span>
-                      <span className="pack-row-desc">{t('pack.bundleDesc', { price: priceOf(BUNDLE_PRODUCT) })}</span>
+                      <span className="pack-row-desc">
+                        {t('pack.bundleDesc', { price: priceOf(BUNDLE_PRODUCT) })}
+                        {fullPriceOf(BUNDLE_PRODUCT) && <> <s className="pack-full-price" data-testid="pack-bundle-full" aria-label={t('pack.fullPrice', { price: fullPriceOf(BUNDLE_PRODUCT) })}>{fullPriceOf(BUNDLE_PRODUCT)}</s></>}
+                      </span>
                     </span>
                   </button>
                 )}
@@ -183,6 +193,9 @@ export function PackPicker({ room, onPick }: { room: Room; onPick: (packId: stri
                   <button type="button" className="btn" onClick={() => { setMsg(null); setView({ kind: 'list' }); }} disabled={busy} data-testid="pack-back">{t('pack.back')}</button>
                   <button type="button" className="btn primary" onClick={() => void buy()} disabled={busy} data-testid="pack-buy">
                     {t('pack.buy', { price: priceOf(view.product) })}
+                    {fullPriceOf(view.product) && (
+                      <small className="pack-buy-full"><s className="pack-full-price" data-testid="pack-buy-full" aria-label={t('pack.fullPrice', { price: fullPriceOf(view.product) })}>{fullPriceOf(view.product)}</s></small>
+                    )}
                   </button>
                 </div>
               </>

@@ -5,7 +5,7 @@ import { PRODUCT_IDS, FALLBACK_PRICES, packsOf } from './catalog';
 import { refreshOwnedPacks } from './useOwnedPacks';
 
 /** Play 결제 로컬 플러그인 (android/.../PlayBillingPlugin.java) */
-export interface BillingProduct { id: string; title: string; price: string; priceMicros: number; currency: string }
+export interface BillingProduct { id: string; title: string; price: string; priceMicros: number; currency: string; fullPrice?: string; fullPriceMicros?: number; offerToken?: string }
 export type PurchaseStatus = 'purchased' | 'pending' | 'cancelled' | 'error';
 export interface PurchaseResult { status: PurchaseStatus; purchaseToken?: string; orderId?: string; message?: string }
 export interface BillingPurchase { productId: string; purchaseToken: string; state: 'purchased' | 'pending' | 'unspecified'; acknowledged: boolean }
@@ -43,6 +43,7 @@ const nativeBilling: Billing = {
   getPurchases: async () => (await PlayBilling.getPurchases()).purchases ?? [],
 };
 
+const MOCK_FULL_PRICE = '₩5,000';
 const MOCK_PURCHASES_KEY = 'wul:mock:billing:purchases';
 
 /**
@@ -51,14 +52,19 @@ const MOCK_PURCHASES_KEY = 'wul:mock:billing:purchases';
  * 주소의 mockBillingMode 로 동작을 바꾼다: pending(승인 대기) / cancel(취소) / unconfigured(서버 설정 전) / error.
  */
 export function createMockBilling(search: string = typeof window === 'undefined' ? '' : window.location.search): Billing {
-  const mode = new URLSearchParams(search).get('mockBillingMode') ?? '';
+  const qs = new URLSearchParams(search);
+  const mode = qs.get('mockBillingMode') ?? '';
+  const discount = qs.get('mockDiscount') === '1'; // pack_all 에 정가(₩5,000)가 붙은 할인 상품
   const read = (): BillingPurchase[] => {
     try { return JSON.parse(sessionStorage.getItem(MOCK_PURCHASES_KEY) ?? '[]') as BillingPurchase[]; } catch { return []; }
   };
   return {
     kind: 'mock',
     getProducts: async (ids) =>
-      ids.map((id) => ({ id, title: id, price: FALLBACK_PRICES[id] ?? '', priceMicros: 0, currency: 'KRW' })),
+      ids.map((id): BillingProduct => ({
+        id, title: id, price: FALLBACK_PRICES[id] ?? '', priceMicros: 0, currency: 'KRW',
+        ...(discount && id === 'pack_all' ? { fullPrice: MOCK_FULL_PRICE, fullPriceMicros: 5_000_000 } : {}),
+      })),
     purchase: async (productId) => {
       if (mode === 'cancel') return { status: 'cancelled' };
       if (mode === 'error') return { status: 'error', message: 'mock error' };
@@ -95,18 +101,30 @@ export function _setBilling(b: Billing | null): void {
 
 // ---- 가격 ------------------------------------------------------------------
 
-let priceCache: Promise<Record<string, string>> | null = null;
+export interface PriceInfo { prices: Record<string, string>; fullPrices: Record<string, string> }
 
-/** 상품 id → 표시 가격. Play 에서 못 받으면 대체 가격 */
-export function loadPrices(): Promise<Record<string, string>> {
+let priceCache: Promise<PriceInfo> | null = null;
+
+/** 상품 id → 표시 가격 + (할인 중이면) 정가. Play 에서 못 받으면 대체 가격 */
+export function loadPriceInfo(): Promise<PriceInfo> {
   priceCache ??= (async () => {
     const prices = { ...FALLBACK_PRICES };
+    const fullPrices: Record<string, string> = {};
     try {
-      for (const p of await getBilling().getProducts(PRODUCT_IDS)) if (p.price) prices[p.id] = p.price;
+      for (const p of await getBilling().getProducts(PRODUCT_IDS)) {
+        if (!p.price) continue;
+        prices[p.id] = p.price;
+        if (p.fullPrice && p.fullPrice !== p.price) fullPrices[p.id] = p.fullPrice;
+      }
     } catch { /* 대체 가격 */ }
-    return prices;
+    return { prices, fullPrices };
   })();
   return priceCache;
+}
+
+/** 상품 id → 표시 가격 */
+export async function loadPrices(): Promise<Record<string, string>> {
+  return (await loadPriceInfo()).prices;
 }
 
 // ---- 구매 흐름 ---------------------------------------------------------------

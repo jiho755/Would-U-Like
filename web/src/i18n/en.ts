@@ -372,6 +372,7 @@ export const en: Record<keyof typeof ko, string> = {
   'pack.confirmBundleTitle': 'Unlock all packs',
   'pack.confirmBundleDesc': 'Unlocks all 5 packs: Friends, Work, Family, Church and Couples. Buy once and keep them.',
   'pack.buy': 'Buy for {price}',
+  'pack.fullPrice': 'Regular price {price}',
   'pack.buying': 'Paying...',
   'pack.verifying': 'Checking your purchase...',
   'pack.pending': 'Your payment is still waiting for approval. Once it is approved, tap "Restore purchases"',
